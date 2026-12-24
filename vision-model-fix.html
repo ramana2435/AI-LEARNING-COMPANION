@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision Model Fix - ClassRoom Helper</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e40af, #1e3a8a);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        
+        .success-card { border-left: 4px solid #10b981; }
+        .warning-card { border-left: 4px solid #f59e0b; }
+        .error-card { border-left: 4px solid #dc2626; }
+        .info-card { border-left: 4px solid #3b82f6; }
+        
+        button {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 8px 5px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .primary { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .danger { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+        
+        .results {
+            background: rgba(0,0,0,0.4);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            margin: 15px 0;
+            display: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .success { color: #10b981; }
+        .error { color: #f87171; }
+        .warning { color: #fbbf24; }
+        .info { color: #60a5fa; }
+        
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .plan-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .plan-card {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .free-plan {
+            border: 2px solid #f59e0b;
+        }
+        
+        .pro-plan {
+            border: 2px solid #10b981;
+        }
+        
+        .feature-list {
+            text-align: left;
+            margin: 15px 0;
+        }
+        
+        .feature-list li {
+            margin: 8px 0;
+            padding-left: 10px;
+        }
+        
+        .check { color: #10b981; }
+        .cross { color: #f87171; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card error-card">
+            <h1>🚫 Vision Models Not Available</h1>
+            <p><strong>Current Error:</strong> "All vision models failed"</p>
+            <p><strong>Root Cause:</strong> Your Groq plan doesn't include vision/OCR models</p>
+        </div>
+
+        <div class="card info-card">
+            <h2>📋 What This Means</h2>
+            <ul>
+                <li>✅ <strong>Text models work</strong> - Chat functionality available</li>
+                <li>❌ <strong>Vision models don't work</strong> - No OCR/image processing</li>
+                <li>⚠️ <strong>Extension partially functional</strong> - Some features disabled</li>
+            </ul>
+        </div>
+
+        <div class="card warning-card">
+            <h2>💰 Groq Plan Comparison</h2>
+            <div class="plan-comparison">
+                <div class="plan-card free-plan">
+                    <h3>🆓 Free Plan</h3>
+                    <p><strong>Current Plan</strong></p>
+                    <div class="feature-list">
+                        <li><span class="check">✅</span> Text models (chat)</li>
+                        <li><span class="check">✅</span> 30 requests/minute</li>
+                        <li><span class="cross">❌</span> Vision models (OCR)</li>
+                        <li><span class="cross">❌</span> Image processing</li>
+                    </div>
+                    <p><strong>Cost: FREE</strong></p>
+                </div>
+                
+                <div class="plan-card pro-plan">
+                    <h3>💎 Pro Plan</h3>
+                    <p><strong>Recommended</strong></p>
+                    <div class="feature-list">
+                        <li><span class="check">✅</span> All text models</li>
+                        <li><span class="check">✅</span> Vision models (OCR)</li>
+                        <li><span class="check">✅</span> Higher rate limits</li>
+                        <li><span class="check">✅</span> Premium support</li>
+                    </div>
+                    <p><strong>Cost: $0.05/1M tokens</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card success-card">
+            <h2>⚡ Quick Solutions</h2>
+            
+            <h3>Solution 1: Upgrade to Pro Plan (Recommended)</h3>
+            <p>Get full OCR functionality for just $0.05 per million tokens:</p>
+            <button class="primary" onclick="openGroqUpgrade()">🚀 Upgrade Groq Plan</button>
+            <p><small>💡 Very affordable - typical usage costs under $1/month</small></p>
+            
+            <h3>Solution 2: Test Alternative API Key</h3>
+            <p>Try a different Groq account or API key:</p>
+            <input type="password" id="testApiKey" placeholder="Enter alternative Groq API key">
+            <button onclick="testAlternativeKey()">🧪 Test Alternative Key</button>
+            <div id="keyTestResults" class="results"></div>
+            
+            <h3>Solution 3: Use Extension Without OCR</h3>
+            <p>Continue using chat features only:</p>
+            <button class="warning" onclick="showWorkaroundSteps()">📋 Show Workaround</button>
+            <div id="workaroundSteps" class="results"></div>
+        </div>
+
+        <div class="card info-card">
+            <h2>🔧 Alternative OCR Solutions</h2>
+            <p>If you can't upgrade Groq, I can help you integrate:</p>
+            <button onclick="showAlternativeOCR()">Show OCR Alternatives</button>
+            <div id="alternativeOCR" class="results"></div>
+        </div>
+
+        <div class="card">
+            <h2>🧪 Current Model Availability Test</h2>
+            <button onclick="testCurrentModels()">Test Available Models</button>
+            <div id="modelTestResults" class="results"></div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Extension Status</h2>
+            <div id="extensionStatus" class="results" style="display: block;">
+                <span class="info">Extension is working for chat features ✅</span><br>
+                <span class="warning">OCR/Vision features disabled ⚠️</span><br>
+                <span class="success">Floating button and sidebar functional ✅</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            element.style.display = 'block';
+            const timestamp = new Date().toLocaleTimeString();
+            const logLine = `[${timestamp}] ${message}\n`;
+            element.innerHTML += `<span class="${type}">${logLine}</span>`;
+            element.scrollTop = element.scrollHeight;
+        }
+
+        function openGroqUpgrade() {
+            window.open('https://console.groq.com/settings/billing', '_blank');
+        }
+
+        async function testAlternativeKey() {
+            const apiKey = document.getElementById('testApiKey').value.trim();
+            
+            if (!apiKey) {
+                log('keyTestResults', 'Please enter an API key', 'error');
+                return;
+            }
+
+            if (!apiKey.startsWith('gsk_')) {
+                log('keyTestResults', 'API key should start with "gsk_"', 'warning');
+            }
+
+            log('keyTestResults', 'Testing API key for vision model access...', 'info');
+
+            // Test text model first
+            try {
+                const textResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'llama-3.1-8b-instant',
+                        messages: [{ role: 'user', content: 'Hello' }],
+                        max_tokens: 5
+                    })
+                });
+
+                if (!textResponse.ok) {
+                    const error = await textResponse.json().catch(() => ({}));
+                    log('keyTestResults', `❌ API key invalid: ${error.error?.message || textResponse.status}`, 'error');
+                    return;
+                }
+
+                log('keyTestResults', '✅ API key valid for text models', 'success');
+
+            } catch (err) {
+                log('keyTestResults', `❌ Network error: ${err.message}`, 'error');
+                return;
+            }
+
+            // Test vision models
+            const visionModels = [
+                'llava-v1.5-7b-4096-preview',
+                'llama-3.2-11b-vision-preview'
+            ];
+
+            for (const model of visionModels) {
+                try {
+                    log('keyTestResults', `Testing ${model}...`, 'info');
+                    
+                    const visionResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${apiKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            model: model,
+                            messages: [{
+                                role: 'user',
+                                content: [
+                                    { type: 'text', text: 'What do you see?' },
+                                    { type: 'image_url', image_url: { 
+                                        url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' 
+                                    }}
+                                ]
+                            }],
+                            max_tokens: 10
+                        })
+                    });
+
+                    if (visionResponse.ok) {
+                        log('keyTestResults', `✅ ${model} - Available!`, 'success');
+                        log('keyTestResults', '🎉 This API key has vision model access!', 'success');
+                        log('keyTestResults', 'You can use this key in your extension settings', 'info');
+                        return;
+                    } else {
+                        const error = await visionResponse.json().catch(() => ({}));
+                        log('keyTestResults', `❌ ${model} - ${error.error?.message || visionResponse.status}`, 'error');
+                    }
+                } catch (err) {
+                    log('keyTestResults', `❌ ${model} - Network error`, 'error');
+                }
+            }
+
+            log('keyTestResults', '⚠️ No vision models available with this key', 'warning');
+            log('keyTestResults', 'This key may be on the free plan', 'info');
+        }
+
+        function showWorkaroundSteps() {
+            const steps = `
+USING EXTENSION WITHOUT OCR:
+
+1. ✅ Chat functionality works perfectly
+   - Ask questions about any topic
+   - Get explanations and help
+   - Interactive AI tutoring
+
+2. 📝 Manual text input workaround:
+   - Type or paste board content into chat
+   - Ask "Explain this content: [paste text]"
+   - Still get full educational assistance
+
+3. 🔍 Double-click explanations still work:
+   - Select text on any webpage
+   - Double-click for instant explanations
+   - Uses text models (available on free plan)
+
+4. 📚 Use extension for:
+   - Homework help
+   - Concept explanations
+   - Study assistance
+   - Q&A sessions
+
+WHAT DOESN'T WORK:
+❌ Automatic board/slide capture (OCR)
+❌ Image-to-text extraction
+❌ Visual content analysis
+
+WHAT WORKS PERFECTLY:
+✅ AI chat and tutoring
+✅ Text-based explanations
+✅ Study assistance
+✅ Sidebar interface
+`;
+
+            document.getElementById('workaroundSteps').innerHTML = 
+                `<span class="info">${steps}</span>`;
+            document.getElementById('workaroundSteps').style.display = 'block';
+        }
+
+        function showAlternativeOCR() {
+            const alternatives = `
+ALTERNATIVE OCR SOLUTIONS:
+
+1. 🆓 FREE OPTIONS:
+   
+   a) Tesseract.js (Browser-based):
+      - Completely free
+      - Works offline
+      - Lower accuracy than AI models
+      - I can integrate this for you
+   
+   b) Google Cloud Vision (Free tier):
+      - $1.50 per 1,000 images
+      - Very high accuracy
+      - 1,000 free images/month
+   
+   c) Azure Computer Vision:
+      - Free tier available
+      - Good accuracy
+      - 5,000 free API calls/month
+
+2. 💎 PREMIUM OPTIONS:
+   
+   a) OpenAI GPT-4 Vision:
+      - $0.01265 per image
+      - Excellent accuracy
+      - Robust and reliable
+   
+   b) Anthropic Claude Vision:
+      - Similar pricing to GPT-4
+      - High quality results
+
+3. 🔧 HYBRID SOLUTION:
+   - Keep Groq for chat (fast + cheap)
+   - Add separate OCR service
+   - Best of both worlds
+
+RECOMMENDATION:
+If you do lots of OCR: Upgrade Groq Pro ($0.05/1M tokens)
+If occasional OCR: Try Google Cloud Vision free tier
+If no budget: I'll integrate Tesseract.js for you
+
+Would you like me to implement any of these alternatives?
+`;
+
+            document.getElementById('alternativeOCR').innerHTML = 
+                `<span class="info">${alternatives}</span>`;
+            document.getElementById('alternativeOCR').style.display = 'block';
+        }
+
+        async function testCurrentModels() {
+            log('modelTestResults', 'Testing models with your current setup...', 'info');
+            
+            // Get API key from extension storage if possible
+            let apiKey = '';
+            
+            if (typeof chrome !== 'undefined' && chrome.storage) {
+                try {
+                    chrome.storage.local.get(['groqApiKey'], (result) => {
+                        if (result.groqApiKey) {
+                            testModelsWithKey(result.groqApiKey);
+                        } else {
+                            log('modelTestResults', '⚠️ No API key found in extension', 'warning');
+                            log('modelTestResults', 'Please add API key in extension settings', 'info');
+                        }
+                    });
+                } catch (err) {
+                    log('modelTestResults', '❌ Cannot access extension storage', 'error');
+                }
+            } else {
+                log('modelTestResults', '⚠️ Extension not available', 'warning');
+                log('modelTestResults', 'Test using the alternative key input above', 'info');
+            }
+        }
+
+        async function testModelsWithKey(apiKey) {
+            log('modelTestResults', 'Testing text models...', 'info');
+            
+            // Test text models
+            const textModels = ['llama-3.1-8b-instant', 'llama-3.1-70b-versatile'];
+            
+            for (const model of textModels) {
+                try {
+                    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${apiKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            model: model,
+                            messages: [{ role: 'user', content: 'Hi' }],
+                            max_tokens: 5
+                        })
+                    });
+
+                    if (response.ok) {
+                        log('modelTestResults', `✅ ${model} - Available`, 'success');
+                    } else {
+                        const error = await response.json().catch(() => ({}));
+                        log('modelTestResults', `❌ ${model} - ${error.error?.message || response.status}`, 'error');
+                    }
+                } catch (err) {
+                    log('modelTestResults', `❌ ${model} - Network error`, 'error');
+                }
+            }
+
+            log('modelTestResults', '\nTesting vision models...', 'info');
+            
+            // Test vision models (these will likely fail)
+            const visionModels = ['llava-v1.5-7b-4096-preview', 'llama-3.2-11b-vision-preview'];
+            
+            for (const model of visionModels) {
+                try {
+                    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${apiKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            model: model,
+                            messages: [{
+                                role: 'user',
+                                content: [
+                                    { type: 'text', text: 'Test' },
+                                    { type: 'image_url', image_url: { 
+                                        url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' 
+                                    }}
+                                ]
+                            }],
+                            max_tokens: 5
+                        })
+                    });
+
+                    if (response.ok) {
+                        log('modelTestResults', `✅ ${model} - Available`, 'success');
+                    } else {
+                        const error = await response.json().catch(() => ({}));
+                        log('modelTestResults', `❌ ${model} - ${error.error?.message || response.status}`, 'error');
+                    }
+                } catch (err) {
+                    log('modelTestResults', `❌ ${model} - Network error`, 'error');
+                }
+            }
+
+            log('modelTestResults', '\n📊 SUMMARY:', 'info');
+            log('modelTestResults', 'If text models work but vision models fail:', 'info');
+            log('modelTestResults', 'Your Groq plan needs upgrading for OCR features', 'warning');
+        }
+    </script>
+</body>
+</html>

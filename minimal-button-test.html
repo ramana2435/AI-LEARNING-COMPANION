@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Minimal Button Test</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      background: #0a0c14;
+      color: white;
+      font-family: system-ui;
+      padding: 40px;
+      pointer-events: auto !important;
+    }
+    
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+      background: #1a1d2e;
+      padding: 30px;
+      border-radius: 12px;
+      pointer-events: auto !important;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin: 10px 0;
+      pointer-events: auto !important;
+    }
+    
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+    }
+    
+    .result {
+      background: #2d3548;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      min-height: 40px;
+    }
+    
+    .success { color: #10b981; font-weight: bold; }
+    .fail { color: #ef4444; font-weight: bold; }
+  </style>
+</head>
+<body>
+  
+  <div class="container">
+    <h1>🧪 Minimal Button Test</h1>
+    <p style="margin: 20px 0; color: #94a3b8;">
+      If these buttons DON'T work, your browser has a serious issue.
+      If they DO work, the problem is specific to the extension.
+    </p>
+    
+    <hr style="border: 1px solid #2d3548; margin: 20px 0;">
+    
+    <h3>Test 1: Inline onclick</h3>
+    <button onclick="document.getElementById('r1').innerHTML = '<span class=success>✅ Inline onclick works!</span>'; alert('Success 1');">
+      Click Me - Test 1
+    </button>
+    <div id="r1" class="result">Waiting for click...</div>
+    
+    <h3 style="margin-top: 20px;">Test 2: addEventListener</h3>
+    <button id="btn2">Click Me - Test 2</button>
+    <div id="r2" class="result">Waiting for click...</div>
+    
+    <h3 style="margin-top: 20px;">Test 3: Same CSS as Extension</h3>
+    <div style="position: relative; background: rgba(10,12,20,.96); padding: 30px; border-radius: 8px; pointer-events: auto !important;">
+      <button onclick="document.getElementById('r3').innerHTML = '<span class=success>✅ Extension-style button works!</span>'; alert('Success 3');" style="pointer-events: auto !important;">
+        Open Extension Settings (Simulated)
+      </button>
+      <div id="r3" class="result">Waiting for click...</div>
+    </div>
+    
+    <hr style="border: 1px solid #2d3548; margin: 20px 0;">
+    
+    <div id="final-result" style="margin-top: 20px; padding: 20px; background: #2d3548; border-radius: 8px; display: none;">
+      <h3 style="color: #10b981;">RESULTS</h3>
+      <p id="final-text"></p>
+    </div>
+    
+  </div>
+
+  <script>
+    console.log('🧪 Minimal test page loaded');
+    
+    let results = { test1: false, test2: false, test3: false };
+    
+    // Override the onclick handlers to also track results
+    const originalAlert = window.alert;
+    window.alert = function(msg) {
+      if (msg.includes('Success 1')) results.test1 = true;
+      if (msg.includes('Success 2')) results.test2 = true;
+      if (msg.includes('Success 3')) results.test3 = true;
+      checkAllDone();
+      originalAlert(msg);
+    };
+    
+    // Test 2: addEventListener
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('DOMContentLoaded fired');
+      
+      const btn2 = document.getElementById('btn2');
+      btn2.addEventListener('click', () => {
+        document.getElementById('r2').innerHTML = '<span class="success">✅ addEventListener works!</span>';
+        alert('Success 2');
+      });
+      console.log('addEventListener attached');
+    });
+    
+    function checkAllDone() {
+      const done = results.test1 && results.test2 && results.test3;
+      if (done) {
+        setTimeout(() => {
+          const finalDiv = document.getElementById('final-result');
+          finalDiv.style.display = 'block';
+          document.getElementById('final-text').innerHTML = `
+            <strong style="color: #10b981;">✅ ALL TESTS PASSED!</strong><br><br>
+            Your browser CAN handle clicks properly.<br>
+            The problem is specific to the ClassRoom Helper extension.<br><br>
+            <strong>Next step:</strong> Test the extension on YouTube.<br>
+            If extension buttons still don't work, the issue is:<br>
+            - iframe isolation<br>
+            - YouTube CSS interference<br>
+            - Extension-specific code bug
+          `;
+        }, 500);
+      }
+    }
+    
+    console.log('Minimal test ready');
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 6 Telugu Test - JavaScript Arrays Lecture</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .lecture-content {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .formula {
+            background: #fff3cd;
+            padding: 10px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .test-instructions {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .test-instructions h2 {
+            margin-top: 0;
+            color: #0c5460;
+        }
+        .test-instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .test-instructions li {
+            margin: 8px 0;
+        }
+        .success-criteria {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .success-criteria h3 {
+            margin-top: 0;
+            color: #155724;
+        }
+        .expected-output {
+            background: #fff;
+            border: 2px dashed #28a745;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-instructions">
+            <h2>🧪 Phase 6 Testing Instructions</h2>
+            <ol>
+                <li><strong>Open DoubtTree Extension</strong> sidebar</li>
+                <li>Go to <strong>"Class Notes"</strong> tab</li>
+                <li>Click <strong>"Start Class Session"</strong></li>
+                <li>Select Language: <strong>తెలుగు (Telugu)</strong></li>
+                <li>Let it run for <strong>30 seconds</strong> (speech will capture the content below)</li>
+                <li>Take <strong>1-2 screenshots</strong> of the code blocks</li>
+                <li>Click <strong>"End Class & Generate Notes"</strong></li>
+                <li>Wait for Groq to generate notes</li>
+                <li>Compare output with success criteria below</li>
+            </ol>
+        </div>
+
+        <h1>Lecture: JavaScript Array Methods</h1>
+        
+        <div class="lecture-content">
+            <p>
+                Hello students! Today we're going to learn about JavaScript array methods. 
+                Arrays are fundamental data structures in JavaScript. They allow us to store 
+                multiple values in a single variable.
+            </p>
+            
+            <p>
+                Let me show you the map method. The map method creates a new array by applying 
+                a function to each element. Here's an example:
+            </p>
+            
+            <div class="code-block">
+const numbers = [1, 2, 3, 4, 5];
+const doubled = numbers.map(num => num * 2);
+console.log(doubled); // [2, 4, 6, 8, 10]
+            </div>
+            
+            <p>
+                The filter method is used to create a new array with elements that pass a test. 
+                It's very useful for data filtering operations.
+            </p>
+            
+            <div class="code-block">
+const ages = [12, 18, 25, 30, 16];
+const adults = ages.filter(age => age >= 18);
+console.log(adults); // [18, 25, 30]
+            </div>
+            
+            <p>
+                Now let's talk about computational complexity. The time complexity of accessing 
+                an array element by index is constant time.
+            </p>
+            
+            <div class="formula">
+Time Complexity: O(1) for array access
+Space Complexity: O(n) where n is array length
+            </div>
+            
+            <p>
+                The reduce method is powerful for aggregation. It reduces an array to a single value 
+                by applying a function cumulatively.
+            </p>
+            
+            <div class="code-block">
+const prices = [10.99, 25.50, 8.75];
+const total = prices.reduce((sum, price) => sum + price, 0);
+console.log(total); // 45.24
+            </div>
+            
+            <p>
+                Important points to remember: The forEach method doesn't return a new array, 
+                while map, filter, and reduce do. The spread operator can be used with arrays 
+                like this: [...array]. Always use const for arrays unless you need to reassign them.
+            </p>
+            
+            <p>
+                For API calls, you can use fetch with Promise.all to handle multiple requests:
+            </p>
+            
+            <div class="code-block">
+const urls = ['api/users', 'api/posts'];
+const responses = await Promise.all(
+    urls.map(url => fetch(url))
+);
+            </div>
+        </div>
+
+        <div class="success-criteria">
+            <h3>✅ Success Criteria for Telugu Output</h3>
+            
+            <p><strong>The generated notes MUST have:</strong></p>
+            
+            <div class="expected-output">
+<strong>Title:</strong> జావాస్క్రిప్ట్ Array Methods (or similar)
+
+<strong>Overview:</strong> 
+ఈ రోజు మనం JavaScript array methods గురించి నేర్చుకుంటాము... 
+(Full paragraph in Telugu script explaining the topic)
+
+<strong>Learning Objectives:</strong>
+• map method యొక్క ఉపయోగం అర్థం చేసుకోవడం
+• filter method తో data filtering చేయడం నేర్చుకోవడం
+(In Telugu with preserved technical terms)
+
+<strong>Section Content:</strong>
+JavaScript లో arrays అనేవి... (Telugu explanations)
+
+<strong>Preserved Technical Content:</strong>
+✓ Code blocks exactly as shown: `const numbers = [1, 2, 3, 4, 5];`
+✓ Formulas preserved: `O(1)`, `O(n)`
+✓ Technical terms: JavaScript, map, filter, reduce, forEach, API, fetch, Promise.all
+✓ Function names: console.log(), reduce(), map()
+✓ URLs: 'api/users', 'api/posts'
+
+<strong>Key Points (in Telugu):</strong>
+• forEach method కొత్త array return చేయదు
+• map, filter, reduce methods కొత్త arrays create చేస్తాయి
+(Technical terms preserved, explanations in Telugu)
+            </div>
+
+            <p><strong>❌ FAILURE if:</strong></p>
+            <ul>
+                <li>Entire content is in English</li>
+                <li>Only title is in Telugu</li>
+                <li>Code is corrupted or translated</li>
+                <li>Technical terms are translated: "జావాస్క్రిప్ట్" instead of "JavaScript"</li>
+                <li>Formulas are broken: "ఓ(1)" instead of "O(1)"</li>
+                <li>No structured sections</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Simulate speech for testing (optional - can be read by extension)
+        const lectureScript = `
+Hello students! Today we're going to learn about JavaScript array methods. 
+Arrays are fundamental data structures in JavaScript. They allow us to store 
+multiple values in a single variable.
+
+Let me show you the map method. The map method creates a new array by applying 
+a function to each element.
+
+The filter method is used to create a new array with elements that pass a test. 
+It's very useful for data filtering operations.
+
+Now let's talk about computational complexity. The time complexity of accessing 
+an array element by index is constant time. O of 1 for array access.
+
+The reduce method is powerful for aggregation. It reduces an array to a single value 
+by applying a function cumulatively.
+
+Important points to remember: The forEach method doesn't return a new array, 
+while map, filter, and reduce do. The spread operator can be used with arrays.
+Always use const for arrays unless you need to reassign them.
+
+For API calls, you can use fetch with Promise.all to handle multiple requests.
+        `;
+
+        console.log('📚 Phase 6 Test Page Loaded');
+        console.log('📝 Lecture content ready for capture');
+        console.log('🎯 Expected: Telugu output with preserved technical terms');
+    </script>
+</body>
+</html>

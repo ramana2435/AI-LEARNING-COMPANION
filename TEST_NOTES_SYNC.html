@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Class Notes Sync</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      padding: 20px;
+      background: #1a1a2e;
+      color: #fff;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    button {
+      background: #7c3aed;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 10px 5px;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #6d28d9;
+    }
+    .section {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border: 1px solid #0f3460;
+    }
+    .status {
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+      font-weight: 600;
+    }
+    .success { background: #10b981; }
+    .error { background: #ef4444; }
+    .info { background: #3b82f6; }
+    pre {
+      background: #0f1419;
+      padding: 15px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+    .notes-list {
+      display: grid;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .note-card {
+      background: #0f3460;
+      padding: 15px;
+      border-radius: 6px;
+      border-left: 4px solid #7c3aed;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 Class Notes Sync Tester</h1>
+
+    <div class="section">
+      <h2>Step 1: Send Test Note</h2>
+      <p>This will simulate the extension sending class notes to the API</p>
+      <button onclick="sendTestNote()">📤 Send Test Class Note</button>
+      <div id="send-status"></div>
+    </div>
+
+    <div class="section">
+      <h2>Step 2: Fetch Notes from API</h2>
+      <p>This will fetch notes that the website would display</p>
+      <button onclick="fetchNotes()">📥 Fetch Notes</button>
+      <div id="fetch-status"></div>
+      <div id="notes-display" class="notes-list"></div>
+    </div>
+
+    <div class="section">
+      <h2>Step 3: Check Website</h2>
+      <p>Open DoubtTree and check if notes appear in Notes module</p>
+      <button onclick="window.open('http://localhost:3000', '_blank')">🌐 Open DoubtTree</button>
+    </div>
+  </div>
+
+  <script>
+    async function sendTestNote() {
+      const statusDiv = document.getElementById('send-status');
+      statusDiv.innerHTML = '<div class="status info">Sending...</div>';
+
+      const testNote = {
+        sessionId: 'test_' + Date.now(),
+        title: `Test Class Notes - ${new Date().toLocaleString()}`,
+        content: `# Test Class Notes
+
+## 📚 Topics Covered
+
+### 1. JavaScript Arrays
+- Array creation and initialization
+- Array methods: push, pop, shift, unshift
+- Array iteration: forEach, map, filter, reduce
+
+### 2. Key Concepts
+\`\`\`javascript
+const numbers = [1, 2, 3, 4, 5];
+const doubled = numbers.map(n => n * 2);
+console.log(doubled); // [2, 4, 6, 8, 10]
+\`\`\`
+
+### 3. Important Points
+- Arrays are zero-indexed
+- Array methods can be chained
+- Use const for arrays that won't be reassigned
+
+## 💡 Summary
+Arrays are fundamental data structures in JavaScript.`,
+        language: 'English',
+        sessionDuration: 1800000, // 30 minutes
+        captureStats: {
+          speechChunks: 5,
+          ocrChunks: 3,
+          visualCaptures: 2
+        },
+        timestamp: Date.now()
+      };
+
+      try {
+        const response = await fetch('http://localhost:3000/api/sync/notes', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(testNote)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          statusDiv.innerHTML = `
+            <div class="status success">✅ Success! Note sent successfully</div>
+            <pre>${JSON.stringify(data, null, 2)}</pre>
+          `;
+        } else {
+          statusDiv.innerHTML = `
+            <div class="status error">❌ Failed: ${data.error}</div>
+          `;
+        }
+      } catch (error) {
+        statusDiv.innerHTML = `
+          <div class="status error">❌ Network Error: ${error.message}</div>
+          <p>Make sure the server is running on http://localhost:3000</p>
+        `;
+      }
+    }
+
+    async function fetchNotes() {
+      const statusDiv = document.getElementById('fetch-status');
+      const notesDiv = document.getElementById('notes-display');
+      
+      statusDiv.innerHTML = '<div class="status info">Fetching...</div>';
+      notesDiv.innerHTML = '';
+
+      try {
+        const response = await fetch('http://localhost:3000/api/sync/notes');
+        const data = await response.json();
+
+        if (data.success) {
+          statusDiv.innerHTML = `
+            <div class="status success">✅ Found ${data.count} notes</div>
+          `;
+
+          if (data.data && data.data.length > 0) {
+            notesDiv.innerHTML = data.data.map(note => `
+              <div class="note-card">
+                <h3>${note.title}</h3>
+                <p style="font-size: 12px; color: #aaa; margin: 5px 0;">
+                  ${new Date(note.createdAt).toLocaleString()} • ${note.metadata?.language}
+                </p>
+                <div style="margin-top: 10px; font-size: 14px;">
+                  ${note.content.substring(0, 200)}...
+                </div>
+                <div style="margin-top: 10px;">
+                  ${note.tags.map(tag => `<span style="
+                    background: rgba(124,58,237,0.2);
+                    color: #a78bfa;
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    font-size: 11px;
+                    margin-right: 5px;
+                  ">${tag}</span>`).join('')}
+                </div>
+              </div>
+            `).join('');
+          } else {
+            notesDiv.innerHTML = '<p style="color: #aaa;">No notes found. Send a test note first!</p>';
+          }
+        } else {
+          statusDiv.innerHTML = `
+            <div class="status error">❌ Failed: ${data.error}</div>
+          `;
+        }
+      } catch (error) {
+        statusDiv.innerHTML = `
+          <div class="status error">❌ Network Error: ${error.message}</div>
+          <p>Make sure the server is running on http://localhost:3000</p>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

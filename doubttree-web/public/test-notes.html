@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Notes Saving</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .notes-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .note-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        .note-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .note-type {
+            color: #667eea;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .note-content {
+            color: #666;
+            white-space: pre-wrap;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗒️ Notes Saving Test</h1>
+        <p>This page tests if notes are being saved to localStorage correctly.</p>
+        
+        <button onclick="checkLocalStorage()">Check LocalStorage</button>
+        <button onclick="clearAllData()">Clear All Data</button>
+        
+        <div id="status"></div>
+        <div id="notes-list" class="notes-list"></div>
+        <div id="raw-data"></div>
+    </div>
+
+    <script>
+        function checkLocalStorage() {
+            const statusDiv = document.getElementById('status');
+            const notesListDiv = document.getElementById('notes-list');
+            const rawDataDiv = document.getElementById('raw-data');
+            
+            statusDiv.innerHTML = '<div class="status info">🔍 Checking localStorage...</div>';
+            
+            try {
+                // Check if Zustand persist key exists
+                const storeKeys = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key) storeKeys.push(key);
+                }
+                
+                console.log('All localStorage keys:', storeKeys);
+                
+                // Look for app-store or similar key
+                const appStoreKey = storeKeys.find(key => 
+                    key.includes('app-store') || 
+                    key.includes('doubttree') || 
+                    key.includes('zustand')
+                );
+                
+                if (!appStoreKey) {
+                    statusDiv.innerHTML = '<div class="status error">❌ No app store found in localStorage!</div>';
+                    rawDataDiv.innerHTML = '<pre>Available keys: ' + JSON.stringify(storeKeys, null, 2) + '</pre>';
+                    return;
+                }
+                
+                const storeData = localStorage.getItem(appStoreKey);
+                if (!storeData) {
+                    statusDiv.innerHTML = '<div class="status error">❌ App store key exists but no data!</div>';
+                    return;
+                }
+                
+                const parsedData = JSON.parse(storeData);
+                console.log('Parsed store data:', parsedData);
+                
+                const state = parsedData.state || parsedData;
+                const topics = state.topics || [];
+                
+                statusDiv.innerHTML = `<div class="status success">✅ Found ${topics.length} topics in localStorage!</div>`;
+                
+                // Display all notes from all topics
+                let totalNotes = 0;
+                let notesHTML = '<h3>All Notes:</h3>';
+                
+                topics.forEach(topic => {
+                    if (topic.notes && topic.notes.length > 0) {
+                        totalNotes += topic.notes.length;
+                        notesHTML += `<h4 style="color: #667eea; margin-top: 20px;">Topic: ${topic.name} (${topic.notes.length} notes)</h4>`;
+                        
+                        topic.notes.forEach(note => {
+                            notesHTML += `
+                                <div class="note-item">
+                                    <div class="note-title">${note.title}</div>
+                                    <div class="note-type">${note.type}</div>
+                                    <div class="note-content">${note.content}</div>
+                                    <div style="color: #999; font-size: 11px; margin-top: 10px;">
+                                        Created: ${new Date(note.createdAt).toLocaleString()}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                });
+                
+                if (totalNotes === 0) {
+                    notesHTML += '<p style="color: #999; text-align: center; padding: 20px;">No notes found yet. Create a note in the app!</p>';
+                } else {
+                    statusDiv.innerHTML = `<div class="status success">✅ Found ${totalNotes} notes across ${topics.length} topics!</div>`;
+                }
+                
+                notesListDiv.innerHTML = notesHTML;
+                
+                // Show raw data
+                rawDataDiv.innerHTML = '<h3>Raw Data:</h3><pre>' + JSON.stringify(state, null, 2) + '</pre>';
+                
+            } catch (error) {
+                console.error('Error checking localStorage:', error);
+                statusDiv.innerHTML = '<div class="status error">❌ Error: ' + error.message + '</div>';
+            }
+        }
+        
+        function clearAllData() {
+            if (confirm('⚠️ This will delete ALL DoubtTree data. Are you sure?')) {
+                localStorage.clear();
+                document.getElementById('status').innerHTML = '<div class="status success">✅ All data cleared! Refresh the main app.</div>';
+                document.getElementById('notes-list').innerHTML = '';
+                document.getElementById('raw-data').innerHTML = '';
+            }
+        }
+        
+        // Auto-check on load
+        window.onload = checkLocalStorage;
+        
+        // Auto-refresh every 3 seconds
+        setInterval(checkLocalStorage, 3000);
+    </script>
+</body>
+</html>

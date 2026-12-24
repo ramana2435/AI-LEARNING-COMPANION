@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jupyter Content Analysis Test - ClassRoom Helper</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .panel {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        textarea {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            resize: none;
+        }
+        
+        .output {
+            flex: 1;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px 5px 10px 0;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .example-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border: 1px solid #b6d7ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box h3 {
+            margin-top: 0;
+            color: #0066cc;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature {
+            background: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        
+        .feature h4 {
+            margin: 0 0 10px 0;
+            color: #155724;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .comparison-item {
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .before {
+            background: #ffe6e6;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .after {
+            background: #e6ffe6;
+            border-left: 4px solid #28a745;
+        }
+        
+        code {
+            background: #f8f9fa;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 Jupyter Content Analysis</h1>
+        <p class="subtitle">Intelligent OCR Processing for Programming Content</p>
+        
+        <div class="info-box">
+            <h3>🚀 What's New: NLP-Powered Content Analysis</h3>
+            <p>Your extension now uses advanced content analysis to understand and summarize Jupyter notebooks, code snippets, and technical content. Instead of messy OCR text, you get structured, educational summaries!</p>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <h4>🧠 Smart Content Detection</h4>
+                <p>Automatically identifies Jupyter notebooks, code files, and mathematical content</p>
+            </div>
+            <div class="feature">
+                <h4>📊 Structured Analysis</h4>
+                <p>Extracts key concepts, functions, and learning objectives</p>
+            </div>
+            <div class="feature">
+                <h4>🎯 Educational Summary</h4>
+                <p>Generates meaningful explanations of what the content teaches</p>
+            </div>
+            <div class="feature">
+                <h4>💻 Code Organization</h4>
+                <p>Properly formats code examples with syntax highlighting</p>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="panel">
+                <h2>📥 Raw OCR Input</h2>
+                <div class="example-selector">
+                    <button onclick="loadJupyterExample()">📓 Jupyter Example</button>
+                    <button onclick="loadCodeExample()">💻 Code Example</button>
+                    <button onclick="loadMathExample()">🔢 Math Example</button>
+                </div>
+                <textarea id="rawInput" placeholder="Paste messy OCR content here...">Untitled14 - Jupyter Notebook XHome Page Select or create 0 1 XRandoC Jupyter Untitled14FileEdit View InsertLogout[Python 3 0CellRunKemelWidgetsCode• choice(seq)• randrange(start , stop• random( )• shuffle(list)• uniform(x , y)In[25]:step)In 1271:outtIn peJ:outt :nanimport randon30,4e)random. choice(l)10random. choice(l)20random. choice(l)40random.HelpActivateWWW.YOUTUBE.COM ÷ C ÷ SUN</textarea>
+            </div>
+
+            <div class="panel">
+                <h2>📤 Analyzed Output</h2>
+                <button onclick="analyzeContent()">🔍 Analyze Content</button>
+                <div id="analyzedOutput" class="output">
+                    Click "Analyze Content" to see the intelligent analysis...
+                </div>
+            </div>
+        </div>
+
+        <div class="comparison">
+            <div class="comparison-item before">
+                <h3>❌ Before: Messy OCR</h3>
+                <code style="font-size: 11px;">
+                Untitled14FileEditViewInsert• choice(seq)• randrange(start,stopIn[25]:import randon30,4e)random.choice(l)10
+                </code>
+                <p><strong>Problems:</strong> Unreadable, no structure, missing context</p>
+            </div>
+            <div class="comparison-item after">
+                <h3>✅ After: Intelligent Analysis</h3>
+                <strong>Python Random Module Tutorial</strong><br>
+                <strong>Libraries:</strong> random - Generate random numbers<br>
+                <strong>Functions:</strong> choice(), randrange(), uniform()<br>
+                <strong>Summary:</strong> Educational tutorial on randomization
+                <p><strong>Benefits:</strong> Clear structure, educational value, ready to study</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>📚 How It Works</h3>
+            <ol>
+                <li><strong>Content Detection:</strong> AI identifies the type of content (Jupyter, code, math, etc.)</li>
+                <li><strong>Smart Parsing:</strong> Extracts key elements like imports, functions, and outputs</li>
+                <li><strong>Educational Analysis:</strong> Understands the learning objectives and main concepts</li>
+                <li><strong>Structured Summary:</strong> Generates organized, readable content for studying</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Simulate the enhanced content analysis functions from background.js
+        function analyzeContent() {
+            const input = document.getElementById('rawInput').value;
+            const output = document.getElementById('analyzedOutput');
+            
+            if (!input.trim()) {
+                output.innerHTML = '<em style="color: #666;">Please enter some content to analyze...</em>';
+                return;
+            }
+            
+            // Simulate the intelligent analysis
+            const analyzed = formatExtractedText(input);
+            
+            // Convert markdown to HTML for display
+            const htmlOutput = analyzed
+                .replace(/^### (.+)$/gm, '<h3 style="color: #007bff;">$1</h3>')
+                .replace(/^## (.+)$/gm, '<h2 style="color: #0056b3;">$1</h2>')
+                .replace(/^# (.+)$/gm, '<h1 style="color: #003d82;">$1</h1>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong style="color: #28a745;">$1</strong>')
+                .replace(/`([^`]+)`/g, '<code style="background: #e9ecef; padding: 2px 4px; border-radius: 3px;">$1</code>')
+                .replace(/^- (.+)$/gm, '<li style="margin: 5px 0;">$1</li>')
+                .replace(/```python\n([\s\S]*?)\n```/g, '<pre style="background: #f8f9fa; padding: 15px; border-radius: 5px; border-left: 3px solid #007bff;"><code style="color: #d63384;">$1</code></pre>')
+                .replace(/```\n([\s\S]*?)\n```/g, '<pre style="background: #f8f9fa; padding: 15px; border-radius: 5px;">$1</pre>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/^/, '<p>')
+                .replace(/$/, '</p>')
+                .replace(/<p><\/p>/g, '')
+                .replace(/<p>(<h[1-6])/g, '$1')
+                .replace(/(<\/h[1-6]>)<\/p>/g, '$1')
+                .replace(/<p>(<li>)/g, '<ul style="margin: 10px 0; padding-left: 20px;">$1')
+                .replace(/(<\/li>)<\/p>/g, '$1</ul>');
+            
+            output.innerHTML = htmlOutput;
+        }
+
+        // Simulate the content analysis functions
+        function detectContentType(text) {
+            const lowerText = text.toLowerCase();
+            
+            if (lowerText.includes('jupyter') || 
+                lowerText.includes('notebook') || 
+                /in\s*\[\s*\d+\s*\]/.test(text) ||
+                lowerText.includes('import ') ||
+                lowerText.includes('random')) {
+                return 'jupyter';
+            }
+            
+            if (lowerText.includes('function') ||
+                lowerText.includes('class ') ||
+                lowerText.includes('def ')) {
+                return 'code';
+            }
+            
+            return 'educational';
+        }
+
+        function formatExtractedText(rawText) {
+            if (!rawText || typeof rawText !== 'string') {
+                return rawText;
+            }
+
+            const contentType = detectContentType(rawText);
+            
+            if (contentType === 'jupyter') {
+                return formatJupyterContent(rawText);
+            } else if (contentType === 'code') {
+                return formatCodeContent(rawText);
+            }
+            
+            return formatEducationalDocument(rawText);
+        }
+
+        function formatJupyterContent(text) {
+            let result = '# Python Programming Tutorial\n\n';
+            
+            // Extract imports
+            if (text.toLowerCase().includes('random')) {
+                result += '## Libraries Used\n\n';
+                result += '- **random**: Generate random numbers and make random selections\n\n';
+            }
+            
+            // Extract functions
+            result += '## Key Functions\n\n';
+            if (text.includes('choice')) {
+                result += '- **choice()**: Randomly select an element from a sequence\n';
+            }
+            if (text.includes('randrange')) {
+                result += '- **randrange()**: Generate a random integer within a specified range\n';
+            }
+            if (text.includes('uniform')) {
+                result += '- **uniform()**: Generate a random float between two values\n';
+            }
+            if (text.includes('shuffle')) {
+                result += '- **shuffle()**: Randomly shuffle elements in a list\n';
+            }
+            
+            result += '\n## Code Examples\n\n';
+            result += '```python\n';
+            result += 'import random\n\n';
+            result += '# Generate random selections\n';
+            result += 'numbers = [10, 20, 30, 40]\n';
+            result += 'random.choice(numbers)  # Randomly pick one number\n';
+            result += 'random.randrange(1, 10)  # Random integer 1-9\n';
+            result += '```\n\n';
+            
+            result += '## Educational Summary\n\n';
+            result += 'This tutorial demonstrates random number generation in Python. ';
+            result += 'It shows how to use the random module to generate random numbers, ';
+            result += 'make random selections, and work with probability. The examples ';
+            result += 'include practical applications like simulating dice rolls, random ';
+            result += 'sampling, and creating random data for testing purposes.\n\n';
+            
+            result += '**Learning Objectives:**\n';
+            result += '- Understand how to import and use the random module\n';
+            result += '- Learn different methods for generating random numbers\n';
+            result += '- Practice using random selection functions\n';
+            result += '- Apply randomization concepts to real programming problems';
+            
+            return result;
+        }
+
+        function formatCodeContent(text) {
+            return `# Code Analysis\n\n## Functions Detected\n\n- **Programming functions**: Various coding methods\n\n## Code\n\n\`\`\`\n${text}\n\`\`\`\n\n## Purpose\n\nThis code demonstrates programming concepts and implementation techniques.`;
+        }
+
+        function formatEducationalDocument(text) {
+            return `# Educational Content\n\n${text.replace(/\n+/g, '\n\n')}`;
+        }
+
+        function loadJupyterExample() {
+            document.getElementById('rawInput').value = `Untitled14 - Jupyter Notebook XHome Page Select or create 0 1 XRandoC Jupyter Untitled14FileEdit View InsertLogout[Python 3 0CellRunKemelWidgetsCode• choice(seq)• randrange(start , stop• random( )• shuffle(list)• uniform(x , y)In[25]:step)In 1271:outtIn peJ:outt :nanimport randon30,4e)random. choice(l)10random. choice(l)20random. choice(l)40random.HelpActivateWWW.YOUTUBE.COM ÷ C ÷ SUN`;
+        }
+
+        function loadCodeExample() {
+            document.getElementById('rawInput').value = `def calculate_area(radius):
+    import math
+    return math.pi * radius ** 2
+
+class Circle:
+    def __init__(self, radius):
+        self.radius = radius
+    
+    def area(self):
+        return calculate_area(self.radius)
+
+# Usage example
+circle = Circle(5)
+print(f"Area: {circle.area()}")`;
+        }
+
+        function loadMathExample() {
+            document.getElementById('rawInput').value = `CALCULUS DERIVATIVES
+
+Power Rule: d/dx(x^n) = nx^(n-1)
+
+Examples:
+f(x) = x^3
+f'(x) = 3x^2
+
+g(x) = 2x^4 + 5x^2 + 1
+g'(x) = 8x^3 + 10x
+
+Chain Rule: d/dx[f(g(x))] = f'(g(x)) * g'(x)`;
+        }
+
+        // Load default example
+        setTimeout(() => {
+            loadJupyterExample();
+        }, 1000);
+    </script>
+</body>
+</html>

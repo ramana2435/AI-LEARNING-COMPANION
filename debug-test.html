@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassRoom Helper Debug Test</title>
+    <script src="chrome-mock.js"></script>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 20px;
+            background: #111;
+            color: #fff;
+        }
+        .debug-info {
+            background: #222;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        button {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        #debug-log {
+            background: #000;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>ClassRoom Helper Floating Button Debug</h1>
+    
+    <div class="debug-info">
+        <h2>Debug Controls</h2>
+        <button onclick="testButtonClick()">Test Button Click</button>
+        <button onclick="testOpenSidebar()">Test Open Sidebar Directly</button>
+        <button onclick="testSidebarState()">Check Sidebar State</button>
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+
+    <div class="debug-info">
+        <h2>Debug Log</h2>
+        <div id="debug-log"></div>
+    </div>
+
+    <div class="debug-info">
+        <h2>Expected Elements</h2>
+        <p>Floating Button ID: <span id="btn-exists">Checking...</span></p>
+        <p>Sidebar iframe ID: <span id="sidebar-exists">Checking...</span></p>
+        <p>Tooltip ID: <span id="tooltip-exists">Checking...</span></p>
+    </div>
+
+    <script>
+        let debugLog = document.getElementById('debug-log');
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.textContent += `[${timestamp}] ${message}\n`;
+            debugLog.scrollTop = debugLog.scrollHeight;
+            console.log(`[ClassRoom Helper Debug] ${message}`);
+        }
+
+        function clearLog() {
+            debugLog.textContent = '';
+        }
+
+        function checkElements() {
+            const button = document.getElementById('classroom-helper-capture-btn');
+            const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+            const tooltip = document.getElementById('classroom-helper-tooltip');
+            
+            document.getElementById('btn-exists').textContent = button ? 'Found ✓' : 'Not Found ✗';
+            document.getElementById('sidebar-exists').textContent = sidebar ? 'Found ✓' : 'Not Found ✗';
+            document.getElementById('tooltip-exists').textContent = tooltip ? 'Found ✓' : 'Not Found ✗';
+            
+            return { button, sidebar, tooltip };
+        }
+
+        function testButtonClick() {
+            log('Testing button click...');
+            const elements = checkElements();
+            
+            if (elements.button) {
+                log('Button found, triggering click event');
+                elements.button.click();
+                
+                setTimeout(() => {
+                    const sidebarOpen = elements.sidebar && elements.sidebar.classList.contains('open');
+                    log(`After click - Sidebar open: ${sidebarOpen}`);
+                }, 100);
+            } else {
+                log('ERROR: Button not found!');
+            }
+        }
+
+        function testOpenSidebar() {
+            log('Testing openSidebar function directly...');
+            
+            // Try to access the openSidebar function from the global scope
+            if (typeof window.openSidebar === 'function') {
+                log('Found openSidebar function, calling it...');
+                window.openSidebar();
+            } else {
+                log('openSidebar function not found in global scope');
+                
+                // Try to simulate the sidebar opening manually
+                const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+                const button = document.getElementById('classroom-helper-capture-btn');
+                const tooltip = document.getElementById('classroom-helper-tooltip');
+                
+                if (sidebar) {
+                    log('Manually adding "open" class to sidebar');
+                    sidebar.classList.add('open');
+                    
+                    if (button) button.classList.add('sidebar-open');
+                    if (tooltip) tooltip.classList.add('sidebar-open');
+                    
+                    log('Manual sidebar opening complete');
+                } else {
+                    log('ERROR: Sidebar iframe not found');
+                }
+            }
+        }
+
+        function testSidebarState() {
+            log('Checking current sidebar state...');
+            const elements = checkElements();
+            
+            if (elements.sidebar) {
+                const isOpen = elements.sidebar.classList.contains('open');
+                const rightPosition = window.getComputedStyle(elements.sidebar).right;
+                log(`Sidebar classes: ${elements.sidebar.className}`);
+                log(`Sidebar right position: ${rightPosition}`);
+                log(`Is sidebar open: ${isOpen}`);
+            }
+            
+            if (elements.button) {
+                log(`Button classes: ${elements.button.className}`);
+            }
+        }
+
+        // Override console methods to capture content.js logs
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+
+        console.log = function(...args) {
+            if (args[0] && args[0].includes && args[0].includes('ClassRoom Helper')) {
+                log(`CONSOLE.LOG: ${args.join(' ')}`);
+            }
+            return originalConsoleLog.apply(console, args);
+        };
+
+        console.error = function(...args) {
+            log(`CONSOLE.ERROR: ${args.join(' ')}`);
+            return originalConsoleError.apply(console, args);
+        };
+
+        console.warn = function(...args) {
+            if (args[0] && args[0].includes && args[0].includes('ClassRoom Helper')) {
+                log(`CONSOLE.WARN: ${args.join(' ')}`);
+            }
+            return originalConsoleWarn.apply(console, args);
+        };
+
+        // Initial check
+        window.addEventListener('load', () => {
+            log('Page loaded, checking initial state...');
+            checkElements();
+            
+            // Check again after content.js has had time to load
+            setTimeout(() => {
+                log('Checking elements after 1 second...');
+                checkElements();
+            }, 1000);
+        });
+
+        // Monitor for element changes
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'childList') {
+                    mutation.addedNodes.forEach((node) => {
+                        if (node.nodeType === 1 && node.id && node.id.includes('classroom-helper')) {
+                            log(`Element added: ${node.id}`);
+                            checkElements();
+                        }
+                    });
+                }
+            });
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    </script>
+
+    <!-- Load the content script -->
+    <script src="content.js"></script>
+</body>
+</html>

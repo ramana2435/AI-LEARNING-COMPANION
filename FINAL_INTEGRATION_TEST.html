@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌳 DoubtTree Integration - Final Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin: 0;
+            background: linear-gradient(45deg, #ffd700, #ffeb3b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .test-content {
+            background: rgba(255, 255, 255, 0.95);
+            color: #2c3e50;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            line-height: 1.7;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .selectable {
+            background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin: 2px;
+            font-weight: 600;
+        }
+        .selectable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(120deg, #ffeaa7 0%, #fab1a0 100%);
+        }
+        .instructions {
+            background: rgba(46, 204, 113, 0.2);
+            border: 2px solid #2ecc71;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .status-box {
+            background: rgba(52, 152, 219, 0.2);
+            border: 2px solid #3498db;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .success { border-color: #27ae60; background: rgba(39, 174, 96, 0.2); }
+        .error { border-color: #e74c3c; background: rgba(231, 76, 60, 0.2); }
+        .step {
+            margin: 10px 0;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #f39c12;
+        }
+        .highlight-demo {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌳 DoubtTree Integration Test</h1>
+            <p>Comprehensive test for extension → web app integration</p>
+        </div>
+
+        <div class="instructions">
+            <h2>📋 How to Test</h2>
+            <div class="step">1️⃣ <strong>Ensure extension is reloaded</strong> (chrome://extensions/ → ClassRoom Helper → Reload)</div>
+            <div class="step">2️⃣ <strong>Look for violet button</strong> at bottom-right of this page</div>
+            <div class="step">3️⃣ <strong>Highlight any colored text below</strong> (drag to select)</div>
+            <div class="step">4️⃣ <strong>DoubtTree popup should appear</strong> in sidebar</div>
+            <div class="step">5️⃣ <strong>Click "🚀 Open in DoubtTree"</strong> to test web app connection</div>
+        </div>
+
+        <div class="test-content">
+            <h2>🧠 Machine Learning & AI Concepts</h2>
+            <div class="highlight-demo">
+                <p>
+                    <span class="selectable">Artificial Intelligence</span> is transforming how we approach complex problems. 
+                    Key concepts include <span class="selectable">Machine Learning</span>, which enables systems to learn from data, 
+                    and <span class="selectable">Deep Learning</span>, which uses <span class="selectable">Neural Networks</span> 
+                    with multiple layers.
+                </p>
+                
+                <p>
+                    <span class="selectable">Supervised Learning</span> uses labeled data to train models, while 
+                    <span class="selectable">Unsupervised Learning</span> finds patterns in unlabeled datasets. 
+                    <span class="selectable">Reinforcement Learning</span> learns through interaction with an environment.
+                </p>
+                
+                <h3>🔬 Advanced Topics</h3>
+                <p>
+                    <span class="selectable">Computer Vision</span> enables machines to interpret visual information, 
+                    <span class="selectable">Natural Language Processing</span> handles human language understanding, 
+                    and <span class="selectable">Generative AI</span> creates new content like text, images, and code.
+                </p>
+                
+                <p>
+                    Popular frameworks include <span class="selectable">TensorFlow</span>, <span class="selectable">PyTorch</span>, 
+                    and <span class="selectable">Scikit-learn</span>. Key algorithms are <span class="selectable">Random Forest</span>, 
+                    <span class="selectable">Support Vector Machines</span>, and <span class="selectable">Gradient Boosting</span>.
+                </p>
+
+                <h3>🎯 Real-World Applications</h3>
+                <p>
+                    AI powers <span class="selectable">Recommendation Systems</span> in e-commerce, 
+                    <span class="selectable">Autonomous Vehicles</span> for transportation, 
+                    <span class="selectable">Medical Diagnosis</span> in healthcare, and 
+                    <span class="selectable">Financial Modeling</span> for investment decisions.
+                </p>
+            </div>
+        </div>
+
+        <div class="status-box" id="status">
+            <strong>🔍 Test Status:</strong> Ready to test - highlight any colored text above
+        </div>
+
+        <div class="instructions">
+            <h2>✅ Expected Results</h2>
+            <div class="step">📱 <strong>Sidebar Opens</strong>: Extension sidebar appears on the right</div>
+            <div class="step">🌳 <strong>DoubtTree Popup</strong>: Shows selected text and topic fields</div>
+            <div class="step">🎯 <strong>Parent Topic</strong>: Auto-detects or defaults to "Machine Learning"</div>
+            <div class="step">📝 <strong>Child Topic</strong>: Suggests name based on selected text</div>
+            <div class="step">🚀 <strong>Web App Opens</strong>: localhost:3000 with structured topics</div>
+            <div class="step">💬 <strong>AI Chat</strong>: Independent workspace for the specific topic</div>
+        </div>
+
+        <div class="status-box">
+            <strong>🔧 Troubleshooting:</strong><br>
+            • No violet button? → Extension not loaded (reload extension)<br>
+            • No popup? → Check console (F12) for errors<br>
+            • Web app doesn't open? → Verify localhost:3000 is running<br>
+            • Console logs → Look for "ClassRoom Helper: Text selected" messages
+        </div>
+
+        <div class="instructions">
+            <h2>🎊 Success Flow</h2>
+            <div class="step">1. Select "Neural Networks" → Parent: "Machine Learning", Child: "Neural Networks"</div>
+            <div class="step">2. Web app creates: Machine Learning → Neural Networks</div>
+            <div class="step">3. AI chat knows ONLY about Neural Networks</div>
+            <div class="step">4. Can create child doubts: Neural Networks → Backpropagation</div>
+            <div class="step">5. Each topic has independent AI memory and workspace</div>
+        </div>
+    </div>
+
+    <script>
+        let selectionCount = 0;
+        let lastSelection = '';
+
+        // Monitor text selection
+        document.addEventListener('mouseup', (e) => {
+            setTimeout(() => {
+                const selectedText = window.getSelection().toString().trim();
+                
+                if (selectedText && selectedText !== lastSelection && selectedText.length > 3) {
+                    lastSelection = selectedText;
+                    selectionCount++;
+                    
+                    updateStatus(`Selection #${selectionCount}: "${selectedText}" - Waiting for popup...`);
+                    
+                    // Check for popup after delay
+                    setTimeout(() => {
+                        updateStatus(`Selection #${selectionCount}: "${selectedText}" - Check sidebar for DoubtTree popup`, 'success');
+                    }, 2000);
+                }
+            }, 200);
+        });
+
+        // Monitor extension presence
+        setTimeout(() => {
+            const extensionBtn = document.getElementById('classroom-helper-capture-btn');
+            if (extensionBtn) {
+                updateStatus('✅ ClassRoom Helper extension detected! Ready to test.', 'success');
+            } else {
+                updateStatus('❌ ClassRoom Helper extension not found. Please reload the extension.', 'error');
+            }
+        }, 3000);
+
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.innerHTML = `<strong>🔍 Test Status:</strong> ${message}`;
+            status.className = `status-box ${type}`;
+        }
+
+        // Listen for extension messages
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.action) {
+                console.log('Extension message:', event.data);
+                if (event.data.action.includes('doubttree') || event.data.action.includes('popup')) {
+                    updateStatus('🌳 DoubtTree popup communication detected!', 'success');
+                }
+            }
+        });
+
+        console.log('🌳 DoubtTree Integration Test loaded');
+        console.log('📝 Highlight any colored text to test the popup functionality');
+        
+        // Auto-select first term for demo
+        setTimeout(() => {
+            const firstSelectable = document.querySelector('.selectable');
+            if (firstSelectable) {
+                updateStatus('💡 Tip: Try highlighting "Machine Learning" or any other colored text');
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

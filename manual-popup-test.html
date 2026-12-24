@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manual DoubtTree Popup Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f8ff; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .button { 
+            background: #007bff; color: white; padding: 12px 24px; 
+            border: none; border-radius: 8px; cursor: pointer; 
+            font-size: 16px; margin: 10px 5px; transition: all 0.3s;
+        }
+        .button:hover { background: #0056b3; transform: translateY(-1px); }
+        .button.success { background: #28a745; }
+        .button.danger { background: #dc3545; }
+        .status { 
+            padding: 15px; margin: 10px 0; border-radius: 8px; 
+            border: 2px solid; font-weight: 500;
+        }
+        .success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border-color: #bee5eb; color: #0c5460; }
+        .debug { 
+            background: #000; color: #0f0; padding: 15px; 
+            font-family: 'Courier New', monospace; font-size: 12px;
+            border-radius: 8px; margin: 10px 0; max-height: 200px; overflow-y: auto;
+        }
+        .test-section { 
+            background: white; padding: 20px; margin: 15px 0; 
+            border-radius: 10px; border: 1px solid #ddd; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Manual DoubtTree Popup Test</h1>
+        <p>This test manually triggers the DoubtTree popup to isolate issues</p>
+        
+        <div class="status info" id="extension-status">
+            <strong>Extension Status:</strong> Checking...
+        </div>
+
+        <div class="test-section">
+            <h2>🚀 Manual Popup Triggers</h2>
+            <p>Click these buttons to test different aspects:</p>
+            
+            <button class="button" onclick="testExtensionPresence()">
+                🔍 Check Extension
+            </button>
+            
+            <button class="button" onclick="testSidebarOpen()">
+                📱 Open Sidebar
+            </button>
+            
+            <button class="button" onclick="testPopupMessage()">
+                🌳 Send Popup Message
+            </button>
+            
+            <button class="button" onclick="testFullFlow()">
+                ⚡ Full Flow Test
+            </button>
+            
+            <button class="button danger" onclick="clearLogs()">
+                🗑️ Clear Logs
+            </button>
+        </div>
+
+        <div class="test-section">
+            <h2>📝 Simulated Text Selection</h2>
+            <p>Test the text selection flow with predefined text:</p>
+            
+            <button class="button success" onclick="simulateSelection('machine learning algorithms')">
+                Test: "machine learning algorithms"
+            </button>
+            
+            <button class="button success" onclick="simulateSelection('neural network architectures')">
+                Test: "neural network architectures"
+            </button>
+            
+            <button class="button success" onclick="simulateSelection('deep learning models')">
+                Test: "deep learning models"
+            </button>
+        </div>
+
+        <div class="debug" id="debug-log">
+            <div><strong>🐛 Debug Log:</strong></div>
+            <div id="log-content">Ready for testing...</div>
+        </div>
+
+        <div class="test-section">
+            <h2>📋 Manual Steps if Buttons Fail</h2>
+            <ol>
+                <li>Open browser console (F12)</li>
+                <li>Look for violet extension button (bottom-right)</li>
+                <li>Click the button to open sidebar</li>
+                <li>In console, type: <code>window.classroomHelperDebug.openSidebar()</code></li>
+                <li>Then type: <code>document.getElementById('classroom-helper-sidebar-iframe').contentWindow.postMessage({action:'showDoubtTreePopup',selectedText:'test text',source:'manual'}, '*')</code></li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        let logCount = 0;
+        
+        function log(message, type = 'info') {
+            const logContent = document.getElementById('log-content');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            
+            let color = type === 'error' ? '#ff4444' : 
+                       type === 'success' ? '#44ff44' : 
+                       type === 'warning' ? '#ffaa00' : '#00ff00';
+            
+            entry.style.color = color;
+            entry.innerHTML = `[${time}] ${message}`;
+            logContent.appendChild(entry);
+            
+            logCount++;
+            if (logCount > 100) {
+                logContent.removeChild(logContent.firstChild);
+                logCount--;
+            }
+            
+            logContent.scrollTop = logContent.scrollHeight;
+            console.log(`[Manual Test] ${message}`);
+        }
+
+        function testExtensionPresence() {
+            log('🔍 Testing extension presence...');
+            
+            const btn = document.getElementById('classroom-helper-capture-btn');
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            const status = document.getElementById('extension-status');
+            
+            if (btn && iframe) {
+                log('✅ Extension elements found!', 'success');
+                status.innerHTML = '<strong>Extension Status:</strong> ✅ Loaded correctly';
+                status.className = 'status success';
+                
+                log(`Button classes: ${btn.className}`);
+                log(`Iframe classes: ${iframe.className}`);
+                
+                return true;
+            } else {
+                log('❌ Extension elements missing!', 'error');
+                status.innerHTML = '<strong>Extension Status:</strong> ❌ Not loaded properly';
+                status.className = 'status error';
+                
+                log('💡 Solution: Go to chrome://extensions/ → ClassRoom Helper → RELOAD');
+                return false;
+            }
+        }
+
+        function testSidebarOpen() {
+            log('📱 Testing sidebar open...');
+            
+            if (!testExtensionPresence()) return;
+            
+            const btn = document.getElementById('classroom-helper-capture-btn');
+            
+            if (btn) {
+                log('🖱️ Clicking extension button to open sidebar');
+                btn.click();
+                
+                setTimeout(() => {
+                    const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+                    if (iframe && iframe.classList.contains('open')) {
+                        log('✅ Sidebar opened successfully!', 'success');
+                    } else {
+                        log('❌ Sidebar did not open', 'error');
+                    }
+                }, 1000);
+            }
+        }
+
+        function testPopupMessage() {
+            log('🌳 Testing popup message...');
+            
+            if (!testExtensionPresence()) return;
+            
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            
+            if (!iframe) {
+                log('❌ Sidebar iframe not found', 'error');
+                return;
+            }
+            
+            if (!iframe.classList.contains('open')) {
+                log('📱 Sidebar not open, opening first...');
+                testSidebarOpen();
+                setTimeout(() => testPopupMessage(), 2000);
+                return;
+            }
+            
+            const testMessage = {
+                action: 'showDoubtTreePopup',
+                selectedText: 'manual test message',
+                source: 'manual-test'
+            };
+            
+            log('📤 Sending popup message to sidebar...');
+            log(`Message: ${JSON.stringify(testMessage)}`);
+            
+            try {
+                iframe.contentWindow.postMessage(testMessage, '*');
+                log('✅ Message sent successfully!', 'success');
+                log('🔍 Check sidebar for DoubtTree popup');
+            } catch (error) {
+                log(`❌ Error sending message: ${error}`, 'error');
+            }
+        }
+
+        function simulateSelection(text) {
+            log(`📝 Simulating selection: "${text}"`);
+            
+            // Create a temporary element with the text
+            const temp = document.createElement('div');
+            temp.textContent = text;
+            temp.style.position = 'absolute';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            
+            // Select the text
+            const range = document.createRange();
+            range.selectNodeContents(temp);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            
+            log(`✅ Text selected: "${selection.toString()}"`);
+            
+            // Trigger mouseup event to simulate selection
+            const event = new MouseEvent('mouseup', { bubbles: true });
+            document.dispatchEvent(event);
+            
+            // Clean up
+            setTimeout(() => {
+                document.body.removeChild(temp);
+                selection.removeAllRanges();
+            }, 1000);
+        }
+
+        function testFullFlow() {
+            log('⚡ Testing full flow...');
+            
+            // Step 1: Check extension
+            if (!testExtensionPresence()) {
+                log('❌ Cannot proceed - extension not loaded', 'error');
+                return;
+            }
+            
+            // Step 2: Open sidebar
+            setTimeout(() => {
+                log('📱 Step 2: Opening sidebar...');
+                testSidebarOpen();
+                
+                // Step 3: Send popup message
+                setTimeout(() => {
+                    log('🌳 Step 3: Sending popup message...');
+                    testPopupMessage();
+                    
+                    // Step 4: Simulate text selection
+                    setTimeout(() => {
+                        log('📝 Step 4: Simulating text selection...');
+                        simulateSelection('artificial intelligence systems');
+                    }, 2000);
+                }, 2000);
+            }, 1000);
+        }
+
+        function clearLogs() {
+            document.getElementById('log-content').innerHTML = 'Logs cleared...';
+            logCount = 0;
+        }
+
+        // Listen for messages
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.action) {
+                log(`📨 Received message: ${event.data.action}`, 'success');
+            }
+        });
+
+        // Initialize
+        log('🚀 Manual popup test initialized');
+        setTimeout(testExtensionPresence, 2000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtTree Popup Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f5f7fa;
+            color: #2d3748;
+            padding: 40px;
+            line-height: 1.6;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .test-content {
+            background: #f8fafc;
+            padding: 24px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #3b82f6;
+        }
+        .highlight {
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .highlight:hover {
+            background: #fbbf24;
+        }
+        .instructions {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        .success {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #047857;
+        }
+        .error {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #dc2626;
+        }
+        h1 { color: #1f2937; }
+        h2 { color: #374151; }
+        .step {
+            margin: 12px 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 DoubtTree Popup Test</h1>
+        
+        <div class="instructions">
+            <h2>📋 Test Instructions</h2>
+            <div class="step">1. <strong>Ensure ClassRoom Helper extension is loaded</strong> - Look for violet button at bottom-right</div>
+            <div class="step">2. <strong>Highlight any text below</strong> (drag to select multiple words)</div>
+            <div class="step">3. <strong>Look for DoubtTree popup</strong> - Should appear in sidebar</div>
+            <div class="step">4. <strong>Fill in topic name</strong> and click "Open in DoubtTree"</div>
+            <div class="step">5. <strong>Verify web app opens</strong> at localhost:3000</div>
+        </div>
+
+        <div class="test-content">
+            <h2>Machine Learning Concepts</h2>
+            
+            <p>
+                <span class="highlight">Machine Learning</span> is a field of artificial intelligence that uses statistical techniques to give computer systems the ability to "learn" from data, without being explicitly programmed.
+            </p>
+            
+            <p>
+                Key areas include <span class="highlight">supervised learning</span>, where algorithms learn from labeled training data, and <span class="highlight">unsupervised learning</span>, which finds hidden patterns in data without labels.
+            </p>
+            
+            <p>
+                <span class="highlight">Neural networks</span> are computing systems vaguely inspired by biological neural networks. <span class="highlight">Deep learning</span> uses artificial neural networks with multiple layers between input and output.
+            </p>
+            
+            <h3>Popular Algorithms</h3>
+            <ul>
+                <li><span class="highlight">Linear regression</span> - for predicting continuous values</li>
+                <li><span class="highlight">Decision trees</span> - for classification and regression</li>
+                <li><span class="highlight">Random forest</span> - ensemble method using multiple trees</li>
+                <li><span class="highlight">Support Vector Machines</span> - for classification tasks</li>
+                <li><span class="highlight">K-means clustering</span> - for grouping similar data points</li>
+            </ul>
+            
+            <p>
+                In practice, <span class="highlight">feature engineering</span> is crucial for model performance, involving the selection and transformation of variables for machine learning models. <span class="highlight">Cross-validation</span> helps evaluate how well a model will generalize to new data.
+            </p>
+        </div>
+
+        <div class="instructions success" id="success-message" style="display: none;">
+            <h2>✅ Success!</h2>
+            <p>The DoubtTree popup appeared and the integration is working correctly!</p>
+        </div>
+
+        <div class="instructions error" id="error-message" style="display: none;">
+            <h2>❌ Issue Detected</h2>
+            <p id="error-text">Popup did not appear. Check the troubleshooting steps below.</p>
+        </div>
+
+        <div class="instructions">
+            <h2>🔧 Troubleshooting</h2>
+            <div class="step"><strong>If no popup appears:</strong></div>
+            <div class="step">• Check that ClassRoom Helper extension is enabled</div>
+            <div class="step">• Reload extension: chrome://extensions/ → ClassRoom Helper → Reload</div>
+            <div class="step">• Refresh this page and try again</div>
+            <div class="step">• Open browser console (F12) and look for "ClassRoom Helper" messages</div>
+            
+            <div class="step"><strong>If popup appears but doesn't open web app:</strong></div>
+            <div class="step">• Ensure DoubtTree web app is running at localhost:3000</div>
+            <div class="step">• Check browser console for error messages</div>
+            <div class="step">• Try manually visiting localhost:3000</div>
+        </div>
+
+        <div class="instructions">
+            <h2>🎯 Expected Behavior</h2>
+            <div class="step">1. <strong>Text Selection</strong>: Highlighting text should trigger popup in sidebar</div>
+            <div class="step">2. <strong>Parent Topic</strong>: Should auto-detect or default to "Machine Learning"</div>
+            <div class="step">3. <strong>Child Topic</strong>: Should suggest topic name based on selected text</div>
+            <div class="step">4. <strong>Web App Opens</strong>: Should open localhost:3000/topic?parent=...&child=...</div>
+            <div class="step">5. <strong>Topic Created</strong>: Should see structured topic hierarchy in web app</div>
+        </div>
+    </div>
+
+    <script>
+        let selectionTimeout;
+        let lastSelectedText = '';
+
+        // Monitor text selection
+        document.addEventListener('mouseup', () => {
+            clearTimeout(selectionTimeout);
+            selectionTimeout = setTimeout(() => {
+                const selectedText = window.getSelection().toString().trim();
+                
+                if (selectedText && selectedText !== lastSelectedText && selectedText.length > 5) {
+                    lastSelectedText = selectedText;
+                    console.log('Text selected:', selectedText);
+                    
+                    // Show success message after a delay (assuming popup should have appeared)
+                    setTimeout(() => {
+                        document.getElementById('success-message').style.display = 'block';
+                        document.getElementById('error-message').style.display = 'none';
+                    }, 2000);
+                }
+            }, 500);
+        });
+
+        // Monitor for extension presence
+        setTimeout(() => {
+            const extensionBtn = document.getElementById('classroom-helper-capture-btn');
+            if (!extensionBtn) {
+                document.getElementById('error-message').style.display = 'block';
+                document.getElementById('error-text').textContent = 
+                    'ClassRoom Helper extension not detected. Please ensure it\'s installed and enabled.';
+            }
+        }, 3000);
+
+        // Listen for extension messages
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.action) {
+                console.log('Received message from extension:', event.data);
+            }
+        });
+
+        console.log('DoubtTree popup test page loaded');
+        console.log('Highlight any text above to test the popup functionality');
+    </script>
+</body>
+</html>

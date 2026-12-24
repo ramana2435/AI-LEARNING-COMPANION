@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Extension Loading Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f8ff; }
+        .status { padding: 15px; margin: 10px 0; border-radius: 8px; border: 2px solid; font-weight: 500; }
+        .success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        .warning { background: #fff3cd; border-color: #ffeaa7; color: #856404; }
+        .info { background: #d1ecf1; border-color: #bee5eb; color: #0c5460; }
+        .button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .code { background: #f8f9fa; padding: 10px; border-radius: 5px; font-family: monospace; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔍 ClassRoom Helper - Extension Loading Test</h1>
+    
+    <div class="status info">
+        <h3>🎯 This page checks if your extension is loaded correctly</h3>
+        <p>After reloading the extension, refresh this page to see updated results.</p>
+    </div>
+    
+    <div id="extension-status" class="status warning">
+        <strong>Extension Status:</strong> Testing...
+    </div>
+    
+    <div id="console-check" class="status info" style="display:none;">
+        <strong>Console Messages:</strong>
+        <div id="console-messages" class="code">Waiting for extension messages...</div>
+    </div>
+    
+    <div class="status info">
+        <h3>📋 Test Instructions:</h3>
+        <ol>
+            <li>Go to <strong>chrome://extensions/</strong></li>
+            <li>Find <strong>ClassRoom Helper</strong></li>
+            <li>Click <strong>RELOAD</strong> button</li>
+            <li>Come back to this page and refresh (F5)</li>
+            <li>Look for success messages below</li>
+        </ol>
+    </div>
+    
+    <button class="button" onclick="runTest()">🔍 Run Test Again</button>
+    <button class="button" onclick="showConsole()">👀 Show Console Messages</button>
+    <button class="button" onclick="location.reload()">🔄 Refresh Page</button>
+    
+    <div id="debug-info" style="margin-top: 20px;"></div>
+
+    <script>
+        let testResults = [];
+        
+        function log(message) {
+            console.log(`[Extension Test] ${message}`);
+            testResults.push(`${new Date().toLocaleTimeString()}: ${message}`);
+        }
+        
+        function updateStatus(message, type, elementId = 'extension-status') {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.innerHTML = `<strong>Extension Status:</strong> ${message}`;
+                element.className = `status ${type}`;
+            }
+        }
+        
+        function runTest() {
+            log('Running extension test...');
+            testResults = [];
+            
+            // Test 1: Check for extension button
+            const extensionBtn = document.getElementById('classroom-helper-capture-btn');
+            if (extensionBtn) {
+                log('✅ Extension button found - extension loaded');
+                updateStatus('✅ Extension loaded successfully - button found', 'success');
+                
+                // Test 2: Check button properties
+                log(`Button classes: ${extensionBtn.className}`);
+                log(`Button visible: ${extensionBtn.offsetWidth > 0 && extensionBtn.offsetHeight > 0}`);
+                
+                // Test 3: Check for sidebar iframe
+                const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+                if (sidebar) {
+                    log('✅ Sidebar iframe found');
+                    
+                    // Test 4: Try clicking the button
+                    try {
+                        log('Testing button click...');
+                        extensionBtn.click();
+                        
+                        setTimeout(() => {
+                            if (sidebar.classList.contains('open')) {
+                                log('✅ Button click successful - sidebar opened');
+                                updateStatus('🎉 Extension fully functional - all tests passed!', 'success');
+                            } else {
+                                log('⚠️ Button clicked but sidebar did not open');
+                                updateStatus('⚠️ Extension loaded but sidebar not opening', 'warning');
+                            }
+                        }, 1000);
+                        
+                    } catch (error) {
+                        log(`❌ Button click failed: ${error}`);
+                        updateStatus('❌ Extension loaded but button not working', 'error');
+                    }
+                } else {
+                    log('❌ Sidebar iframe not found');
+                    updateStatus('⚠️ Extension partially loaded - missing sidebar', 'warning');
+                }
+                
+            } else {
+                log('❌ Extension button not found');
+                updateStatus('❌ Extension not loaded or not working', 'error');
+                
+                // Additional checks
+                if (typeof chrome === 'undefined') {
+                    log('❌ Chrome APIs not available');
+                } else if (!chrome.runtime) {
+                    log('❌ Chrome runtime not available');
+                } else if (!chrome.runtime.id) {
+                    log('❌ Extension context invalid');
+                } else {
+                    log(`✅ Chrome extension context available: ${chrome.runtime.id}`);
+                }
+            }
+            
+            // Show console messages
+            setTimeout(showConsole, 500);
+        }
+        
+        function showConsole() {
+            const consoleDiv = document.getElementById('console-check');
+            const messagesDiv = document.getElementById('console-messages');
+            
+            if (testResults.length > 0) {
+                messagesDiv.innerHTML = testResults.join('<br>');
+                consoleDiv.style.display = 'block';
+            } else {
+                messagesDiv.innerHTML = 'No test results yet. Click "Run Test Again" first.';
+                consoleDiv.style.display = 'block';
+            }
+        }
+        
+        // Auto-run test on page load
+        window.addEventListener('load', () => {
+            setTimeout(runTest, 2000);
+        });
+        
+        // Listen for extension messages
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.action) {
+                log(`📨 Extension message received: ${event.data.action}`);
+            }
+        });
+        
+        log('Extension test page loaded');
+    </script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groq Model Tester - ClassRoom Helper</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #111;
+            color: #fff;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .test-section {
+            background: #222;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            border-radius: 4px;
+        }
+        
+        button {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background: #6d28d9;
+        }
+        
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            background: #000;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        
+        .success { color: #51cf66; }
+        .error { color: #ff6b6b; }
+        .info { color: #74c0fc; }
+        .warning { color: #ffd43b; }
+        
+        .model-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .model-item {
+            background: #333;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .model-item.testing {
+            background: #4a5568;
+        }
+        
+        .model-item.success {
+            background: #2d5a41;
+        }
+        
+        .model-item.error {
+            background: #5a2d2d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Groq Model Availability Tester</h1>
+        <p>Test which Groq models are currently available with your API key.</p>
+        
+        <div class="test-section">
+            <h2>API Key Setup</h2>
+            <input type="password" id="apiKey" placeholder="Enter your Groq API key (gsk_...)">
+            <button onclick="saveApiKey()">Save API Key</button>
+            <div id="apiStatus" class="results">No API key provided</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Vision Models (for OCR)</h2>
+            <p>These models are used for extracting text from board images:</p>
+            <div id="visionModels" class="model-list">
+                <div class="model-item" data-model="llama-3.2-11b-vision-preview">
+                    <strong>llama-3.2-11b-vision-preview</strong><br>
+                    <small>Llama 3.2 Vision</small><br>
+                    <span class="status">Not tested</span>
+                </div>
+                <div class="model-item" data-model="llava-v1.5-7b-4096-preview">
+                    <strong>llava-v1.5-7b-4096-preview</strong><br>
+                    <small>LLaVA Multimodal</small><br>
+                    <span class="status">Not tested</span>
+                </div>
+            </div>
+            <button onclick="testVisionModels()">Test Vision Models</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Text Models (for Chat & Explanations)</h2>
+            <p>These models are used for chatbot and text explanations:</p>
+            <div id="textModels" class="model-list">
+                <div class="model-item" data-model="llama-3.1-8b-instant">
+                    <strong>llama-3.1-8b-instant</strong><br>
+                    <small>Fast Chat Model</small><br>
+                    <span class="status">Not tested</span>
+                </div>
+                <div class="model-item" data-model="llama-3.1-70b-versatile">
+                    <strong>llama-3.1-70b-versatile</strong><br>
+                    <small>Large Explanation Model</small><br>
+                    <span class="status">Not tested</span>
+                </div>
+            </div>
+            <button onclick="testTextModels()">Test Text Models</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test Results</h2>
+            <div id="testResults" class="results">Click test buttons above to check model availability...</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Alternative Models</h2>
+            <p>If the above models don't work, try these alternatives:</p>
+            <div id="alternativeModels" class="model-list">
+                <div class="model-item" data-model="llama-3.2-90b-vision-preview">
+                    <strong>llama-3.2-90b-vision-preview</strong><br>
+                    <small>Larger Vision Model</small><br>
+                    <span class="status">Not tested</span>
+                </div>
+                <div class="model-item" data-model="llama-3.1-405b-reasoning">
+                    <strong>llama-3.1-405b-reasoning</strong><br>
+                    <small>Largest Text Model</small><br>
+                    <span class="status">Not tested</span>
+                </div>
+            </div>
+            <button onclick="testAlternativeModels()">Test Alternative Models</button>
+        </div>
+    </div>
+
+    <script>
+        let apiKey = '';
+        const results = document.getElementById('testResults');
+        const apiStatus = document.getElementById('apiStatus');
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            const logLine = `[${timestamp}] ${message}\n`;
+            
+            results.innerHTML += `<span class="${className}">${logLine}</span>`;
+            results.scrollTop = results.scrollHeight;
+            
+            console.log(message);
+        }
+        
+        function saveApiKey() {
+            apiKey = document.getElementById('apiKey').value.trim();
+            if (apiKey.startsWith('gsk_')) {
+                apiStatus.innerHTML = '<span class="success">API key saved ✓</span>';
+                log('API key saved successfully', 'success');
+            } else {
+                apiStatus.innerHTML = '<span class="error">Invalid API key format</span>';
+                log('Invalid API key format - should start with gsk_', 'error');
+            }
+        }
+        
+        async function testModel(modelName, isVision = false) {
+            if (!apiKey) {
+                log('Please provide an API key first', 'error');
+                return false;
+            }
+            
+            const modelElement = document.querySelector(`[data-model="${modelName}"]`);
+            if (modelElement) {
+                modelElement.classList.add('testing');
+                modelElement.querySelector('.status').textContent = 'Testing...';
+            }
+            
+            log(`Testing model: ${modelName}`, 'info');
+            
+            try {
+                const messages = isVision ? [
+                    {
+                        role: 'user',
+                        content: [
+                            { type: 'text', text: 'What do you see in this image?' },
+                            { 
+                                type: 'image_url', 
+                                image_url: { 
+                                    url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' 
+                                } 
+                            }
+                        ]
+                    }
+                ] : [
+                    { role: 'user', content: 'Say "Hello" in response.' }
+                ];
+                
+                const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: modelName,
+                        messages: messages,
+                        max_tokens: 10,
+                        temperature: 0.1
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const reply = data.choices?.[0]?.message?.content || 'No response';
+                    log(`✓ ${modelName}: SUCCESS - "${reply.substring(0, 50)}..."`, 'success');
+                    
+                    if (modelElement) {
+                        modelElement.classList.remove('testing');
+                        modelElement.classList.add('success');
+                        modelElement.querySelector('.status').textContent = '✓ Available';
+                    }
+                    
+                    return true;
+                } else {
+                    const error = await response.json().catch(() => ({ error: { message: `HTTP ${response.status}` } }));
+                    const errorMsg = error.error?.message || 'Unknown error';
+                    log(`✗ ${modelName}: ERROR - ${errorMsg}`, 'error');
+                    
+                    if (modelElement) {
+                        modelElement.classList.remove('testing');
+                        modelElement.classList.add('error');
+                        modelElement.querySelector('.status').textContent = `✗ ${errorMsg}`;
+                    }
+                    
+                    return false;
+                }
+            } catch (err) {
+                log(`✗ ${modelName}: NETWORK ERROR - ${err.message}`, 'error');
+                
+                if (modelElement) {
+                    modelElement.classList.remove('testing');
+                    modelElement.classList.add('error');
+                    modelElement.querySelector('.status').textContent = `✗ Network Error`;
+                }
+                
+                return false;
+            }
+        }
+        
+        async function testVisionModels() {
+            log('=== Testing Vision Models ===', 'info');
+            await testModel('llama-3.2-11b-vision-preview', true);
+            await testModel('llava-v1.5-7b-4096-preview', true);
+        }
+        
+        async function testTextModels() {
+            log('=== Testing Text Models ===', 'info');
+            await testModel('llama-3.1-8b-instant', false);
+            await testModel('llama-3.1-70b-versatile', false);
+        }
+        
+        async function testAlternativeModels() {
+            log('=== Testing Alternative Models ===', 'info');
+            await testModel('llama-3.2-90b-vision-preview', true);
+            await testModel('llama-3.1-405b-reasoning', false);
+        }
+        
+        // Load API key from localStorage if available
+        const savedKey = localStorage.getItem('groq-api-key');
+        if (savedKey) {
+            document.getElementById('apiKey').value = savedKey;
+            apiKey = savedKey;
+            apiStatus.innerHTML = '<span class="success">Loaded saved API key ✓</span>';
+        }
+        
+        // Save API key to localStorage
+        document.getElementById('apiKey').addEventListener('input', (e) => {
+            const key = e.target.value.trim();
+            if (key) {
+                localStorage.setItem('groq-api-key', key);
+            }
+        });
+        
+        log('Model tester loaded. Enter your API key and click test buttons.', 'info');
+    </script>
+</body>
+</html>

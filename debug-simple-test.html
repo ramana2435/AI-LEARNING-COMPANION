@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple DoubtTree Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+        .test-text { background: #f0f8ff; padding: 20px; margin: 10px 0; border-radius: 8px; }
+        .debug { background: #000; color: #0f0; padding: 10px; font-family: monospace; margin: 10px 0; border-radius: 4px; }
+        .highlight { background: yellow; padding: 2px; cursor: pointer; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>🔍 DoubtTree Debug - Simple Test</h1>
+    
+    <div class="status" id="extension-status">
+        <strong>Extension Status:</strong> Checking...
+    </div>
+    
+    <div class="test-text">
+        <h2>Select any of this text to test:</h2>
+        <p>Try selecting: <span class="highlight">machine learning algorithms</span> or <span class="highlight">neural network architectures</span></p>
+        <p>Also test: <span class="highlight">deep learning models</span> and <span class="highlight">artificial intelligence systems</span></p>
+    </div>
+    
+    <div class="debug" id="debug-log">
+        <div><strong>Debug Log:</strong></div>
+        <div id="log-output">Ready for testing...</div>
+    </div>
+    
+    <div class="status">
+        <strong>Instructions:</strong><br>
+        1. Look for violet button (bottom-right) ✓<br>
+        2. Highlight text above (drag to select multiple words) ✓<br>
+        3. Check if sidebar opens ✓<br>
+        4. Look for DoubtTree popup in sidebar ✓
+    </div>
+
+    <script>
+        function log(message) {
+            const output = document.getElementById('log-output');
+            const time = new Date().toLocaleTimeString();
+            output.innerHTML += `<br>[${time}] ${message}`;
+            output.scrollTop = output.scrollHeight;
+            console.log(`[DoubtTree Debug] ${message}`);
+        }
+
+        // Check extension
+        function checkExtension() {
+            const btn = document.getElementById('classroom-helper-capture-btn');
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            const status = document.getElementById('extension-status');
+            
+            if (btn && iframe) {
+                status.innerHTML = '<strong>Extension Status:</strong> ✅ Loaded correctly';
+                status.className = 'status success';
+                log('✅ Extension elements found');
+                return true;
+            } else {
+                status.innerHTML = '<strong>Extension Status:</strong> ❌ Not loaded properly';
+                status.className = 'status error';
+                log('❌ Extension elements missing');
+                return false;
+            }
+        }
+
+        // Monitor text selection
+        document.addEventListener('mouseup', () => {
+            setTimeout(() => {
+                const text = window.getSelection().toString().trim();
+                
+                if (!text) {
+                    log('📝 No text selected');
+                    return;
+                }
+                
+                log(`📝 Selected: "${text}" (${text.length} chars)`);
+                
+                if (text.length < 5) {
+                    log('⚠️ Text too short (< 5 chars)');
+                    return;
+                }
+                
+                if (text.split(' ').length < 2) {
+                    log('⚠️ Single word (use double-click for explanations)');
+                    return;
+                }
+                
+                log('✅ Valid selection - should trigger DoubtTree popup');
+                
+                // Check if extension responds
+                const extensionLoaded = checkExtension();
+                if (!extensionLoaded) {
+                    log('❌ Cannot trigger popup - extension not loaded');
+                    return;
+                }
+                
+                // Wait and check for sidebar/popup
+                setTimeout(() => {
+                    const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+                    if (sidebar && sidebar.classList.contains('open')) {
+                        log('✅ Sidebar opened successfully');
+                        
+                        // Try to check popup (may not be accessible due to iframe)
+                        log('🔍 Checking for DoubtTree popup in sidebar...');
+                        log('💡 Look for popup inside the sidebar on the right');
+                    } else if (sidebar) {
+                        log('❌ Sidebar exists but not opened');
+                    } else {
+                        log('❌ Sidebar not found');
+                    }
+                }, 1000);
+                
+            }, 100);
+        });
+
+        // Listen for messages from extension
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.action) {
+                log(`📨 Extension message: ${event.data.action}`);
+            }
+        });
+
+        log('🚀 Debug test initialized');
+        setTimeout(checkExtension, 2000);
+    </script>
+</body>
+</html>

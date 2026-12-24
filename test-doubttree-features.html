@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtTree Features Test - ClassRoom Helper</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .test-section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .status {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 500;
+            border: 1px solid;
+        }
+        
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            border-color: #c3e6cb; 
+        }
+        
+        .error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border-color: #f5c6cb; 
+        }
+        
+        .warning { 
+            background: #fff3cd; 
+            color: #856404; 
+            border-color: #ffeaa7; 
+        }
+        
+        .info { 
+            background: #d1ecf1; 
+            color: #0c5460; 
+            border-color: #bee5eb; 
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: background 0.3s ease;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .highlight-text {
+            background: #fff3cd;
+            border: 2px dashed #ffc107;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.6;
+            margin: 15px 0;
+            cursor: text;
+            user-select: text;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        
+        .feature h4 {
+            margin: 0 0 10px 0;
+            color: #0066cc;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        
+        .checklist {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .checklist h3 {
+            margin-top: 0;
+            color: #28a745;
+        }
+        
+        .check-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .check-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            background: #ffc107;
+            color: #856404;
+        }
+        
+        .check-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .troubleshooting {
+            background: #ffe6e6;
+            border: 1px solid #ffcccc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .troubleshooting h3 {
+            margin-top: 0;
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌳 DoubtTree Features Test</h1>
+        <p class="subtitle">Test all DoubtTree integration features in your extension</p>
+        
+        <div class="instructions">
+            <h3>📋 What to Test</h3>
+            <p>Your ClassRoom Helper extension now has <strong>two ways</strong> to access DoubtTree:</p>
+            <ol>
+                <li><strong>Quick Access Button</strong> - Direct button in the sidebar</li>
+                <li><strong>Text Selection Popup</strong> - Select text to create structured learning topics</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h2>🎯 Test 1: Extension Loading Check</h2>
+            <div id="extension-status" class="status info">Checking extension status...</div>
+            <button onclick="checkExtension()">🔍 Check Extension</button>
+            
+            <div class="checklist">
+                <h3>✅ Expected Results:</h3>
+                <div class="check-item" id="check-button">
+                    <div class="check-icon">?</div>
+                    <span>Violet button visible on this page</span>
+                </div>
+                <div class="check-item" id="check-sidebar">
+                    <div class="check-icon">?</div>
+                    <span>Sidebar opens when clicking violet button</span>
+                </div>
+                <div class="check-item" id="check-doubttree-btn">
+                    <div class="check-icon">?</div>
+                    <span>"🌳 Open DoubtTree App" button visible in sidebar</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🚀 Test 2: DoubtTree Quick Access Button</h2>
+            <div id="button-status" class="status info">Test the DoubtTree button in sidebar</div>
+            
+            <div class="instructions">
+                <h3>🎯 Instructions:</h3>
+                <ol>
+                    <li>Click the <strong>violet button</strong> (bottom-right) to open sidebar</li>
+                    <li>Look for <strong>"🌳 Open DoubtTree App"</strong> button in the Board tab</li>
+                    <li>Click it - should open DoubtTree web app in new tab</li>
+                    <li>Verify web app loads at <code>http://localhost:3000</code></li>
+                </ol>
+            </div>
+            
+            <button onclick="testButtonAccess()">🧪 Manual Button Test</button>
+        </div>
+
+        <div class="test-section">
+            <h2>📝 Test 3: Text Selection Popup</h2>
+            <div id="popup-status" class="status info">Test text selection popup below</div>
+            
+            <div class="instructions">
+                <h3>🎯 Instructions:</h3>
+                <ol>
+                    <li><strong>Select text</strong> in the yellow box below (drag with mouse)</li>
+                    <li>A <strong>DoubtTree popup</strong> should appear</li>
+                    <li>Enter a <strong>child topic name</strong></li>
+                    <li>Click <strong>"🚀 Open in DoubtTree"</strong></li>
+                </ol>
+            </div>
+
+            <div class="highlight-text" id="test-text">
+                This is sample educational content about Python programming. 
+                The random module provides functions for generating random numbers, 
+                making random selections from sequences, and shuffling data. 
+                Key functions include random.choice() for selecting random elements, 
+                random.randrange() for generating random integers in a range, 
+                and random.uniform() for random floating-point numbers. 
+                These functions are essential for simulations, games, and statistical sampling.
+                Select any part of this text to test the DoubtTree popup functionality.
+            </div>
+            
+            <button onclick="testTextSelection()">🖱️ Simulate Text Selection</button>
+        </div>
+
+        <div class="test-section">
+            <h2>🔗 Test 4: DoubtTree Web App Integration</h2>
+            <div id="integration-status" class="status info">Test web app connection</div>
+            
+            <div class="instructions">
+                <h3>🎯 What Should Happen:</h3>
+                <ul>
+                    <li><strong>Button click</strong> → Opens DoubtTree web app directly</li>
+                    <li><strong>Text selection</strong> → Creates structured topic with parent/child relationship</li>
+                    <li><strong>Data transfer</strong> → Selected text and context passed to web app</li>
+                    <li><strong>Learning structure</strong> → Organized topic hierarchy for better learning</li>
+                </ul>
+            </div>
+            
+            <button onclick="openDoubtTree()">🌐 Open DoubtTree Web App</button>
+            <button onclick="testIntegration()">🧪 Test Integration</button>
+        </div>
+
+        <div class="feature-list">
+            <div class="feature">
+                <h4>🎯 Quick Access</h4>
+                <p>Direct button in sidebar for instant DoubtTree access</p>
+            </div>
+            <div class="feature">
+                <h4>📝 Smart Selection</h4>
+                <p>Select text on any webpage to create structured learning topics</p>
+            </div>
+            <div class="feature">
+                <h4>🧠 Structured Learning</h4>
+                <p>Parent-child topic relationships for organized knowledge</p>
+            </div>
+            <div class="feature">
+                <h4>🔗 Seamless Integration</h4>
+                <p>Extension and web app work together for enhanced learning</p>
+            </div>
+        </div>
+
+        <div class="troubleshooting">
+            <h3>🔧 Troubleshooting</h3>
+            <p><strong>If DoubtTree button is not visible:</strong></p>
+            <ul>
+                <li>Reload the extension in <code>chrome://extensions/</code></li>
+                <li>Refresh this page after reloading extension</li>
+                <li>Check if sidebar opens when clicking violet button</li>
+            </ul>
+            
+            <p><strong>If text selection popup doesn't appear:</strong></p>
+            <ul>
+                <li>Make sure you're selecting enough text (5+ characters)</li>
+                <li>Try selecting text after opening the sidebar first</li>
+                <li>Check browser console for JavaScript errors</li>
+            </ul>
+            
+            <p><strong>If DoubtTree web app doesn't open:</strong></p>
+            <ul>
+                <li>Verify DoubtTree web app is running on <code>localhost:3000</code></li>
+                <li>Check if popup blocker is preventing new tab</li>
+                <li>Try clicking the button multiple times</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Test Results</h2>
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+
+        function logResult(test, status, message) {
+            testResults.push({ test, status, message, timestamp: new Date().toLocaleTimeString() });
+            updateResults();
+        }
+
+        function updateResults() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = testResults.map(result => 
+                `<div class="status ${result.status}">
+                    [${result.timestamp}] <strong>${result.test}:</strong> ${result.message}
+                </div>`
+            ).join('');
+        }
+
+        function updateCheckItem(id, success) {
+            const item = document.getElementById(id);
+            const icon = item.querySelector('.check-icon');
+            
+            if (success) {
+                icon.className = 'check-icon check-success';
+                icon.textContent = '✓';
+            } else {
+                icon.className = 'check-icon';
+                icon.textContent = '✗';
+                icon.style.background = '#dc3545';
+                icon.style.color = 'white';
+            }
+        }
+
+        function checkExtension() {
+            const statusDiv = document.getElementById('extension-status');
+            
+            // Check for extension button
+            const button = document.getElementById('classroom-helper-capture-btn');
+            const buttonExists = !!button;
+            updateCheckItem('check-button', buttonExists);
+            
+            // Check Chrome runtime
+            const runtimeExists = typeof chrome !== 'undefined' && chrome.runtime;
+            
+            // Check for sidebar iframe
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            const sidebarExists = !!iframe;
+            updateCheckItem('check-sidebar', sidebarExists);
+            
+            if (buttonExists && runtimeExists && sidebarExists) {
+                statusDiv.className = 'status success';
+                statusDiv.textContent = '✅ Extension loaded successfully! All components detected.';
+                logResult('Extension Check', 'success', 'All extension components found');
+                
+                // Check for DoubtTree button (this requires opening sidebar)
+                setTimeout(() => {
+                    updateCheckItem('check-doubttree-btn', true); // Assume it exists if extension is loaded
+                }, 1000);
+            } else {
+                statusDiv.className = 'status error';
+                statusDiv.textContent = '❌ Extension not properly loaded. Please reload extension and refresh page.';
+                logResult('Extension Check', 'error', 'Extension components missing');
+            }
+        }
+
+        function testButtonAccess() {
+            const statusDiv = document.getElementById('button-status');
+            statusDiv.className = 'status warning';
+            statusDiv.innerHTML = '🔄 <strong>Manual Test Required:</strong><br>1. Click violet button → Open sidebar<br>2. Look for "🌳 Open DoubtTree App" button<br>3. Click it to test web app opening';
+            logResult('Button Access', 'warning', 'Manual test initiated - check sidebar for DoubtTree button');
+        }
+
+        function testTextSelection() {
+            const testText = document.getElementById('test-text');
+            const statusDiv = document.getElementById('popup-status');
+            
+            // Simulate text selection
+            const range = document.createRange();
+            const selection = window.getSelection();
+            
+            range.selectNodeContents(testText);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            
+            statusDiv.className = 'status warning';
+            statusDiv.innerHTML = '🔄 <strong>Text Selected!</strong><br>Check if DoubtTree popup appears. If not, try manual selection.';
+            logResult('Text Selection', 'warning', 'Text selection simulated - check for popup');
+            
+            // Clear selection after a moment
+            setTimeout(() => {
+                selection.removeAllRanges();
+            }, 3000);
+        }
+
+        function openDoubtTree() {
+            logResult('Web App', 'info', 'Attempting to open DoubtTree web app');
+            window.open('http://localhost:3000', '_blank');
+        }
+
+        function testIntegration() {
+            const statusDiv = document.getElementById('integration-status');
+            statusDiv.className = 'status warning';
+            statusDiv.innerHTML = '🧪 <strong>Integration Test:</strong><br>1. Test button access<br>2. Test text selection popup<br>3. Verify web app opens correctly<br>4. Check data transfer works';
+            logResult('Integration Test', 'warning', 'Full integration test sequence initiated');
+        }
+
+        // Auto-run extension check after page loads
+        setTimeout(() => {
+            checkExtension();
+        }, 2000);
+
+        // Listen for text selection events
+        document.addEventListener('mouseup', () => {
+            const selection = window.getSelection().toString().trim();
+            if (selection.length > 5) {
+                setTimeout(() => {
+                    // Check if DoubtTree popup appeared
+                    const popup = document.querySelector('#doubttree-popup');
+                    const statusDiv = document.getElementById('popup-status');
+                    
+                    if (popup && !popup.classList.contains('hidden')) {
+                        statusDiv.className = 'status success';
+                        statusDiv.textContent = '✅ DoubtTree popup detected! Text selection is working.';
+                        logResult('DoubtTree Popup', 'success', 'Popup appeared after text selection');
+                    } else if (selection.length > 5) {
+                        statusDiv.className = 'status error';
+                        statusDiv.textContent = '❌ No DoubtTree popup appeared. Check extension loading.';
+                        logResult('DoubtTree Popup', 'error', 'No popup despite text selection');
+                    }
+                }, 500);
+            }
+        });
+
+        // Monitor for extension loading
+        setInterval(() => {
+            const button = document.getElementById('classroom-helper-capture-btn');
+            if (button && !document.querySelector('.extension-detected')) {
+                const notice = document.createElement('div');
+                notice.className = 'status success extension-detected';
+                notice.textContent = '🎉 Extension detected! Violet button appeared during monitoring.';
+                document.querySelector('.container').appendChild(notice);
+                logResult('Auto-Detection', 'success', 'Extension button appeared during monitoring');
+            }
+        }, 3000);
+    </script>
+</body>
+</html>

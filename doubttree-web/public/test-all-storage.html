@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtTree - Complete Storage Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin: 0 0 10px 0;
+        }
+        .subtitle {
+            color: #666;
+            margin: 0;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button.danger {
+            background: #e74c3c;
+        }
+        button.danger:hover {
+            background: #c0392b;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            color: #667eea;
+            margin: 0 0 15px 0;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        .stat-value {
+            color: #333;
+            font-weight: bold;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .items-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .item {
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+        .item-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .item-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        .emoji {
+            font-size: 24px;
+        }
+        .health-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .health-good {
+            background: #28a745;
+            box-shadow: 0 0 8px rgba(40, 167, 69, 0.5);
+        }
+        .health-bad {
+            background: #dc3545;
+            box-shadow: 0 0 8px rgba(220, 53, 69, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 DoubtTree Storage Health Check</h1>
+            <p class="subtitle">Real-time monitoring of all stored data</p>
+            <div class="controls">
+                <button onclick="checkStorage()">🔄 Refresh Now</button>
+                <button onclick="exportData()">💾 Export Data</button>
+                <button onclick="clearAllData()" class="danger">🗑️ Clear All Data</button>
+            </div>
+            <div id="main-status"></div>
+        </div>
+
+        <div class="grid">
+            <!-- Topics Card -->
+            <div class="card">
+                <h2><span class="emoji">📚</span> Topics</h2>
+                <div id="topics-stats"></div>
+                <div id="topics-list" class="items-list"></div>
+            </div>
+
+            <!-- Notes Card -->
+            <div class="card">
+                <h2><span class="emoji">📝</span> Notes</h2>
+                <div id="notes-stats"></div>
+                <div id="notes-list" class="items-list"></div>
+            </div>
+
+            <!-- Flashcards Card -->
+            <div class="card">
+                <h2><span class="emoji">🎴</span> Flashcards</h2>
+                <div id="flashcards-stats"></div>
+                <div id="flashcards-list" class="items-list"></div>
+            </div>
+
+            <!-- Chat History Card -->
+            <div class="card">
+                <h2><span class="emoji">💬</span> Chat History</h2>
+                <div id="chat-stats"></div>
+                <div id="chat-list" class="items-list"></div>
+            </div>
+
+            <!-- Storage Info Card -->
+            <div class="card">
+                <h2><span class="emoji">💾</span> Storage Info</h2>
+                <div id="storage-info"></div>
+            </div>
+
+            <!-- System Health Card -->
+            <div class="card">
+                <h2><span class="emoji">🏥</span> System Health</h2>
+                <div id="health-info"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let storeData = null;
+
+        function checkStorage() {
+            const mainStatus = document.getElementById('main-status');
+            
+            try {
+                // Find store key
+                const storeKeys = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key) storeKeys.push(key);
+                }
+                
+                const appStoreKey = storeKeys.find(key => 
+                    key.includes('app-store') || 
+                    key.includes('doubttree') || 
+                    key.includes('zustand')
+                );
+                
+                if (!appStoreKey) {
+                    mainStatus.innerHTML = '<div class="status error">❌ No DoubtTree data found! Start using the app first.</div>';
+                    return;
+                }
+                
+                const rawData = localStorage.getItem(appStoreKey);
+                const parsedData = JSON.parse(rawData);
+                storeData = parsedData.state || parsedData;
+                
+                const topics = storeData.topics || [];
+                const totalNotes = topics.reduce((sum, t) => sum + (t.notes?.length || 0), 0);
+                const totalFlashcards = topics.reduce((sum, t) => sum + (t.flashcards?.length || 0), 0);
+                const totalMessages = topics.reduce((sum, t) => sum + (t.chatHistory?.length || 0), 0);
+                
+                mainStatus.innerHTML = `
+                    <div class="status success">
+                        ✅ Storage Working! Found ${topics.length} topics, ${totalNotes} notes, 
+                        ${totalFlashcards} flashcards, ${totalMessages} messages
+                    </div>
+                `;
+                
+                updateTopicsCard(topics);
+                updateNotesCard(topics);
+                updateFlashcardsCard(topics);
+                updateChatCard(topics);
+                updateStorageInfo(rawData, appStoreKey);
+                updateHealthInfo(topics);
+                
+            } catch (error) {
+                mainStatus.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+                console.error('Storage check error:', error);
+            }
+        }
+
+        function updateTopicsCard(topics) {
+            const statsDiv = document.getElementById('topics-stats');
+            const listDiv = document.getElementById('topics-list');
+            
+            const activeTopics = topics.filter(t => t.status === 'active').length;
+            const completedTopics = topics.filter(t => t.status === 'completed').length;
+            
+            statsDiv.innerHTML = `
+                <div class="stat">
+                    <span class="stat-label">Total Topics</span>
+                    <span class="stat-value">${topics.length}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Active</span>
+                    <span class="stat-value">${activeTopics}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Completed</span>
+                    <span class="stat-value">${completedTopics}</span>
+                </div>
+            `;
+            
+            if (topics.length === 0) {
+                listDiv.innerHTML = '<p style="color: #999; text-align: center;">No topics yet</p>';
+            } else {
+                listDiv.innerHTML = topics.slice(0, 5).map(topic => `
+                    <div class="item">
+                        <div class="item-title">${topic.name}</div>
+                        <div class="item-meta">
+                            ${topic.notes?.length || 0} notes • 
+                            ${topic.flashcards?.length || 0} flashcards • 
+                            ${topic.chatHistory?.length || 0} messages
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateNotesCard(topics) {
+            const statsDiv = document.getElementById('notes-stats');
+            const listDiv = document.getElementById('notes-list');
+            
+            const allNotes = [];
+            topics.forEach(topic => {
+                if (topic.notes) {
+                    topic.notes.forEach(note => allNotes.push({ ...note, topicName: topic.name }));
+                }
+            });
+            
+            const noteTypes = {};
+            allNotes.forEach(note => {
+                noteTypes[note.type] = (noteTypes[note.type] || 0) + 1;
+            });
+            
+            statsDiv.innerHTML = `
+                <div class="stat">
+                    <span class="stat-label">Total Notes</span>
+                    <span class="stat-value">${allNotes.length}</span>
+                </div>
+                ${Object.entries(noteTypes).slice(0, 2).map(([type, count]) => `
+                    <div class="stat">
+                        <span class="stat-label">${type}</span>
+                        <span class="stat-value">${count}</span>
+                    </div>
+                `).join('')}
+            `;
+            
+            if (allNotes.length === 0) {
+                listDiv.innerHTML = '<p style="color: #999; text-align: center;">No notes yet</p>';
+            } else {
+                listDiv.innerHTML = allNotes.slice(0, 5).map(note => `
+                    <div class="item">
+                        <div class="item-title">${note.title}</div>
+                        <div class="item-meta">
+                            ${note.topicName} • ${note.type} • 
+                            ${new Date(note.createdAt).toLocaleDateString()}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateFlashcardsCard(topics) {
+            const statsDiv = document.getElementById('flashcards-stats');
+            const listDiv = document.getElementById('flashcards-list');
+            
+            const allFlashcards = [];
+            topics.forEach(topic => {
+                if (topic.flashcards) {
+                    topic.flashcards.forEach(fc => allFlashcards.push({ ...fc, topicName: topic.name }));
+                }
+            });
+            
+            const totalReviews = allFlashcards.reduce((sum, fc) => sum + (fc.reviewCount || 0), 0);
+            const totalCorrect = allFlashcards.reduce((sum, fc) => sum + (fc.correctCount || 0), 0);
+            const accuracy = totalReviews > 0 ? Math.round((totalCorrect / totalReviews) * 100) : 0;
+            
+            statsDiv.innerHTML = `
+                <div class="stat">
+                    <span class="stat-label">Total Flashcards</span>
+                    <span class="stat-value">${allFlashcards.length}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Total Reviews</span>
+                    <span class="stat-value">${totalReviews}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Accuracy</span>
+                    <span class="stat-value">${accuracy}%</span>
+                </div>
+            `;
+            
+            if (allFlashcards.length === 0) {
+                listDiv.innerHTML = '<p style="color: #999; text-align: center;">No flashcards yet</p>';
+            } else {
+                listDiv.innerHTML = allFlashcards.slice(0, 5).map(fc => `
+                    <div class="item">
+                        <div class="item-title">${fc.front}</div>
+                        <div class="item-meta">
+                            ${fc.topicName} • Reviews: ${fc.reviewCount || 0} • 
+                            Correct: ${fc.correctCount || 0}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateChatCard(topics) {
+            const statsDiv = document.getElementById('chat-stats');
+            const listDiv = document.getElementById('chat-list');
+            
+            const allMessages = [];
+            topics.forEach(topic => {
+                if (topic.chatHistory) {
+                    topic.chatHistory.forEach(msg => allMessages.push({ ...msg, topicName: topic.name }));
+                }
+            });
+            
+            const userMessages = allMessages.filter(m => m.role === 'user').length;
+            const aiMessages = allMessages.filter(m => m.role === 'assistant').length;
+            
+            statsDiv.innerHTML = `
+                <div class="stat">
+                    <span class="stat-label">Total Messages</span>
+                    <span class="stat-value">${allMessages.length}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">User Messages</span>
+                    <span class="stat-value">${userMessages}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">AI Responses</span>
+                    <span class="stat-value">${aiMessages}</span>
+                </div>
+            `;
+            
+            if (allMessages.length === 0) {
+                listDiv.innerHTML = '<p style="color: #999; text-align: center;">No messages yet</p>';
+            } else {
+                listDiv.innerHTML = allMessages.slice(-5).reverse().map(msg => `
+                    <div class="item">
+                        <div class="item-title">${msg.role === 'user' ? '👤 You' : '🤖 AI'}</div>
+                        <div class="item-meta">
+                            ${msg.topicName} • ${msg.content.substring(0, 60)}...
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateStorageInfo(rawData, key) {
+            const infoDiv = document.getElementById('storage-info');
+            const sizeKB = (rawData.length / 1024).toFixed(2);
+            const percentUsed = ((rawData.length / (5 * 1024 * 1024)) * 100).toFixed(2);
+            
+            infoDiv.innerHTML = `
+                <div class="stat">
+                    <span class="stat-label">Storage Key</span>
+                    <span class="stat-value" style="font-size: 11px;">${key}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Data Size</span>
+                    <span class="stat-value">${sizeKB} KB</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Storage Used</span>
+                    <span class="stat-value">${percentUsed}%</span>
+                </div>
+            `;
+        }
+
+        function updateHealthInfo(topics) {
+            const healthDiv = document.getElementById('health-info');
+            
+            const hasTopics = topics.length > 0;
+            const hasNotes = topics.some(t => t.notes && t.notes.length > 0);
+            const hasFlashcards = topics.some(t => t.flashcards && t.flashcards.length > 0);
+            const hasMessages = topics.some(t => t.chatHistory && t.chatHistory.length > 0);
+            const hasCurrentTopic = storeData.currentTopic !== undefined;
+            
+            healthDiv.innerHTML = `
+                <div class="stat">
+                    <span class="stat-label">
+                        <span class="health-indicator ${hasTopics ? 'health-good' : 'health-bad'}"></span>
+                        Topics Working
+                    </span>
+                    <span class="stat-value">${hasTopics ? '✅' : '❌'}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">
+                        <span class="health-indicator ${hasNotes ? 'health-good' : 'health-bad'}"></span>
+                        Notes Saving
+                    </span>
+                    <span class="stat-value">${hasNotes ? '✅' : '⚠️'}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">
+                        <span class="health-indicator ${hasFlashcards ? 'health-good' : 'health-bad'}"></span>
+                        Flashcards Saving
+                    </span>
+                    <span class="stat-value">${hasFlashcards ? '✅' : '⚠️'}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">
+                        <span class="health-indicator ${hasMessages ? 'health-good' : 'health-bad'}"></span>
+                        Chat Working
+                    </span>
+                    <span class="stat-value">${hasMessages ? '✅' : '⚠️'}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">
+                        <span class="health-indicator ${hasCurrentTopic ? 'health-good' : 'health-bad'}"></span>
+                        Current Topic Set
+                    </span>
+                    <span class="stat-value">${hasCurrentTopic ? '✅' : '⚠️'}</span>
+                </div>
+            `;
+        }
+
+        function exportData() {
+            if (!storeData) {
+                alert('No data to export! Check storage first.');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(storeData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `doubttree-backup-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ This will DELETE ALL DoubtTree data. This cannot be undone!\n\nAre you absolutely sure?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Auto-check on load
+        window.onload = checkStorage;
+        
+        // Auto-refresh every 5 seconds
+        setInterval(checkStorage, 5000);
+    </script>
+</body>
+</html>

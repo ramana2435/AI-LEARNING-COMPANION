@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassRoom Helper - Quick Test</title>
+    <script src="chrome-mock.js"></script>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .status {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #7c3aed;
+        }
+        button {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        button:hover {
+            background: #6d28d9;
+            transform: translateY(-2px);
+        }
+        .success { color: #51cf66; }
+        .error { color: #ff6b6b; }
+        .info { color: #74c0fc; }
+        .big-button {
+            font-size: 24px;
+            padding: 20px 40px;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 ClassRoom Helper</h1>
+        <h2>Quick Test & Fix</h2>
+        
+        <div class="status">
+            <h3>✨ Issue Fixed!</h3>
+            <p>The model availability error has been resolved. The extension now uses working Groq models with automatic fallbacks.</p>
+        </div>
+
+        <div class="status">
+            <h3>🚀 Test the Extension</h3>
+            <button class="big-button" onclick="testExtension()">
+                Test Floating Button & Sidebar
+            </button>
+            <div id="testResult"></div>
+        </div>
+
+        <div class="status">
+            <h3>🔧 Available Tools</h3>
+            <button onclick="openModelTester()">Test API Models</button>
+            <button onclick="openSidebarTester()">Test Sidebar Only</button>
+            <button onclick="openTroubleshooting()">Troubleshooting Guide</button>
+        </div>
+
+        <div class="status">
+            <h3>📋 What Was Fixed</h3>
+            <ul style="text-align: left; max-width: 400px; margin: 0 auto;">
+                <li><strong>Updated model names:</strong> Now uses <code>llava-v1.5-7b-4096-preview</code> and <code>llama-3.2-11b-vision-preview</code></li>
+                <li><strong>Multi-model fallback:</strong> Tries 6+ models automatically</li>
+                <li><strong>Better error handling:</strong> Detailed logs for debugging</li>
+                <li><strong>Enhanced debugging:</strong> Multiple test tools available</li>
+            </ul>
+        </div>
+
+        <div class="status" id="instructions">
+            <h3>🎯 Next Steps</h3>
+            <ol style="text-align: left; max-width: 500px; margin: 0 auto;">
+                <li><strong>Load Extension:</strong> Go to <code>chrome://extensions</code> → Developer mode → Load unpacked → Select this folder</li>
+                <li><strong>Add API Key:</strong> Click extension icon → Settings → Enter Groq API key</li>
+                <li><strong>Test:</strong> Click the big test button above or visit any webpage and look for the purple floating button</li>
+                <li><strong>Debug:</strong> If issues persist, use F12 console to see detailed logs</li>
+            </ol>
+        </div>
+    </div>
+
+    <script src="content.js"></script>
+
+    <script>
+        function testExtension() {
+            const result = document.getElementById('testResult');
+            result.innerHTML = '<p class="info">Testing extension components...</p>';
+
+            // Check if elements were created
+            setTimeout(() => {
+                const button = document.getElementById('classroom-helper-capture-btn');
+                const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+                const tooltip = document.getElementById('classroom-helper-tooltip');
+
+                let status = [];
+                
+                if (button) {
+                    status.push('<span class="success">✅ Floating button created</span>');
+                    
+                    // Test click functionality
+                    button.click();
+                    
+                    setTimeout(() => {
+                        if (sidebar && sidebar.classList.contains('open')) {
+                            status.push('<span class="success">✅ Sidebar opens on click</span>');
+                        } else {
+                            status.push('<span class="error">❌ Sidebar not opening - check console</span>');
+                        }
+                        
+                        result.innerHTML = status.join('<br>') + 
+                            '<br><br><p class="info">Check browser console (F12) for detailed logs</p>';
+                    }, 500);
+                } else {
+                    status.push('<span class="error">❌ Floating button not created</span>');
+                }
+
+                if (sidebar) {
+                    status.push('<span class="success">✅ Sidebar iframe created</span>');
+                } else {
+                    status.push('<span class="error">❌ Sidebar iframe not created</span>');
+                }
+
+                if (tooltip) {
+                    status.push('<span class="success">✅ Tooltip created</span>');
+                } else {
+                    status.push('<span class="error">❌ Tooltip not created</span>');
+                }
+
+                if (!button) {
+                    result.innerHTML = status.join('<br>') + 
+                        '<br><br><p class="error">Extension not loaded properly. Check chrome://extensions</p>';
+                }
+            }, 1000);
+        }
+
+        function openModelTester() {
+            window.open('test-models.html', '_blank');
+        }
+
+        function openSidebarTester() {
+            window.open('sidebar-test.html', '_blank');
+        }
+
+        function openTroubleshooting() {
+            window.open('TROUBLESHOOTING.md', '_blank');
+        }
+
+        // Show loading message
+        window.addEventListener('load', () => {
+            console.log('ClassRoom Helper Quick Test loaded');
+            
+            // Auto-test after 2 seconds
+            setTimeout(() => {
+                if (document.getElementById('classroom-helper-capture-btn')) {
+                    document.getElementById('testResult').innerHTML = 
+                        '<p class="success">✅ Extension loaded successfully!</p><p class="info">Click the test button to run diagnostics</p>';
+                } else {
+                    document.getElementById('testResult').innerHTML = 
+                        '<p class="error">⚠️ Extension not detected. Make sure it\'s loaded in chrome://extensions</p>';
+                }
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

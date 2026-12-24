@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtTree API Test</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px;
+            background: #1a1a2e;
+            color: white;
+        }
+        .test-section { 
+            background: #16213e; 
+            border-radius: 10px; 
+            padding: 20px; 
+            margin: 20px 0; 
+            border: 1px solid #0f3460;
+        }
+        button { 
+            background: #7c3aed; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin: 5px;
+        }
+        button:hover { background: #6d28d9; }
+        button:disabled { background: #533483; cursor: not-allowed; }
+        #result { 
+            background: #0f0f23; 
+            border: 1px solid #533483; 
+            border-radius: 5px; 
+            padding: 15px; 
+            margin-top: 10px; 
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .loading { color: #fbbf24; }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <h1>🧪 DoubtTree API Test</h1>
+    <p>Test the DoubtTree chat API to verify it's working with Groq</p>
+
+    <div class="test-section">
+        <h2>🚀 Quick Tests</h2>
+        <button onclick="testAPI('Hello, are you working?')">Test: Hello</button>
+        <button onclick="testAPI('explain merge sorting')">Test: Merge Sorting</button>
+        <button onclick="testAPI('what is recursion?')">Test: Recursion</button>
+        <button onclick="testAPI('2+2=?')">Test: Simple Math</button>
+    </div>
+
+    <div class="test-section">
+        <h2>📊 Results</h2>
+        <div>Status: <span id="status">Ready</span></div>
+        <div>Time: <span id="time">-</span></div>
+        <div id="result">Click a test button to start...</div>
+    </div>
+
+    <script>
+        async function testAPI(message) {
+            const statusEl = document.getElementById('status');
+            const timeEl = document.getElementById('time');
+            const resultEl = document.getElementById('result');
+
+            statusEl.textContent = 'Testing...';
+            statusEl.className = 'loading';
+            timeEl.textContent = '-';
+            resultEl.textContent = 'Sending request to DoubtTree API...';
+            
+            const startTime = Date.now();
+
+            try {
+                const response = await fetch('http://localhost:3000/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'You are a helpful educational AI tutor. Provide clear, concise answers.'
+                            },
+                            {
+                                role: 'user',
+                                content: message
+                            }
+                        ]
+                    }),
+                });
+
+                const endTime = Date.now();
+                const duration = ((endTime - startTime) / 1000).toFixed(2);
+                timeEl.textContent = `${duration} seconds`;
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                const answer = data.choices?.[0]?.message?.content || 'No response content';
+
+                statusEl.textContent = 'Success!';
+                statusEl.className = 'success';
+                
+                resultEl.innerHTML = `
+<strong>Question:</strong> ${message}
+
+<strong>Response:</strong>
+${answer}
+
+<strong>Performance:</strong> ${duration}s (${duration < 5 ? '✅ Fast' : duration < 15 ? '⚠️ Acceptable' : '❌ Slow'})
+<strong>API Status:</strong> ✅ Working
+<strong>Model Used:</strong> ${data.model || 'Unknown'}`;
+
+            } catch (error) {
+                const endTime = Date.now();
+                const duration = ((endTime - startTime) / 1000).toFixed(2);
+                timeEl.textContent = `${duration} seconds`;
+
+                statusEl.textContent = 'Failed!';
+                statusEl.className = 'error';
+                
+                resultEl.innerHTML = `
+<strong>❌ ERROR:</strong>
+${error.message}
+
+<strong>Duration:</strong> ${duration} seconds
+<strong>Possible Issues:</strong>
+• DoubtTree server not running (check http://localhost:3000)
+• Groq API key not set in .env.local
+• Network connectivity issues
+• API rate limits exceeded
+
+<strong>Quick Fixes:</strong>
+1. Check if DoubtTree is running at localhost:3000
+2. Verify GROQ_API_KEY in doubttree-web/.env.local
+3. Restart DoubtTree server (npm run dev)`;
+            }
+        }
+
+        // Test server connectivity on load
+        window.onload = async function() {
+            try {
+                const response = await fetch('http://localhost:3000');
+                if (response.ok) {
+                    document.getElementById('status').innerHTML = '✅ DoubtTree server detected';
+                    document.getElementById('status').className = 'success';
+                } else {
+                    throw new Error('Server not responding');
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = '❌ DoubtTree server not running';
+                document.getElementById('status').className = 'error';
+                document.getElementById('result').innerHTML = `
+<strong>❌ SERVER NOT RUNNING</strong>
+
+DoubtTree web app is not accessible at localhost:3000
+
+<strong>To fix:</strong>
+1. Open terminal/command prompt
+2. Navigate to: doubttree-web folder
+3. Run: npm run dev
+4. Wait for "Ready in X.Xs" message
+5. Refresh this test page`;
+            }
+        };
+    </script>
+</body>
+</html>

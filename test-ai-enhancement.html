@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test AI Enhancement</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      background: #1a1a2e;
+      color: #fff;
+    }
+    .test-section {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    button {
+      background: #7c3aed;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 5px;
+    }
+    button:hover {
+      background: #6d28d9;
+    }
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .status.success { background: #10b981; color: white; }
+    .status.error { background: #ef4444; color: white; }
+    .status.info { background: #3b82f6; color: white; }
+    .content-display {
+      background: #0f1419;
+      padding: 15px;
+      border-radius: 6px;
+      margin: 10px 0;
+      white-space: pre-wrap;
+      max-height: 400px;
+      overflow-y: auto;
+      border: 1px solid #2d3748;
+    }
+    .log {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #a0aec0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 AI Enhancement Test</h1>
+  <p>This page tests if the AI board content enhancement is working.</p>
+
+  <div class="test-section">
+    <h2>Step 1: Check if Enhancer Loaded</h2>
+    <button onclick="checkEnhancerLoaded()">Check Enhancer Function</button>
+    <div id="enhancer-status"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Step 2: Check API Key</h2>
+    <button onclick="checkApiKey()">Check Groq API Key</button>
+    <div id="api-key-status"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Step 3: Test Enhancement</h2>
+    <button onclick="testEnhancement()">Test AI Enhancement</button>
+    <div id="test-status"></div>
+    <div id="test-output" class="content-display" style="display:none;"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Console Logs</h2>
+    <div id="console-logs" class="content-display log"></div>
+  </div>
+
+  <!-- Mock Chrome API for testing -->
+  <script src="chrome-mock.js"></script>
+  
+  <!-- Load the actual board content enhancer -->
+  <script src="board-content-formatter.js"></script>
+
+  <script>
+    const sampleBoardContent = `DS
+
+dataStructureAndAlgorithms Y
+
+Version control v
+
+TwoDimensionalArrayIntro v
+
+C ArrayDemo.java
+
+© OperationOnArrays.Java
+
+@ DeletionOnArray.java
+
+• TwoDimensionalArrayIntro.java
+
+ArrayindexOutOfBoundsException.java
+
+16
+
+// System.out.println(marks[0][0]);
+
+Run
+
+→
+
+• TwoDimensionalArrayIntro x
+
+• :
+
+"C: \\Program Files\\Java\\jdk-21\\bin\\java.exe" "-javaagent:C: Program Files\\JetBrains\\IntelliJ IDE
+
+ENter marks:
+
+89
+
+78
+
+67
+
+89
+
+67
+
+56
+
+T
+
+[[89.0, 78.01, [67.0, 89.0, 67.0, 56.01]
+
+Process finished with exit code O`;
+
+    // Capture console logs
+    const originalLog = console.log;
+    const originalWarn = console.warn;
+    const originalError = console.error;
+    const logs = [];
+
+    function captureLog(level, ...args) {
+      const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+      logs.push(`[${level}] ${msg}`);
+      updateConsoleLogs();
+      
+      // Call original
+      if (level === 'log') originalLog(...args);
+      else if (level === 'warn') originalWarn(...args);
+      else if (level === 'error') originalError(...args);
+    }
+
+    console.log = (...args) => captureLog('log', ...args);
+    console.warn = (...args) => captureLog('warn', ...args);
+    console.error = (...args) => captureLog('error', ...args);
+
+    function updateConsoleLogs() {
+      document.getElementById('console-logs').textContent = logs.join('\\n');
+    }
+
+    function showStatus(elementId, type, message) {
+      const el = document.getElementById(elementId);
+      el.innerHTML = `<div class="status ${type}">${message}</div>`;
+    }
+
+    function checkEnhancerLoaded() {
+      if (typeof window.enhanceBoardContent === 'function') {
+        showStatus('enhancer-status', 'success', '✅ Enhancer function is loaded and available!');
+        console.log('Enhancer function:', window.enhanceBoardContent);
+      } else {
+        showStatus('enhancer-status', 'error', '❌ Enhancer function NOT found!');
+        console.error('window.enhanceBoardContent is not a function');
+      }
+    }
+
+    function checkApiKey() {
+      chrome.storage.local.get(['groqApiKey'], (result) => {
+        if (result.groqApiKey) {
+          const masked = result.groqApiKey.substring(0, 10) + '...' + result.groqApiKey.substring(result.groqApiKey.length - 4);
+          showStatus('api-key-status', 'success', `✅ Groq API Key found: ${masked}`);
+        } else {
+          showStatus('api-key-status', 'error', '❌ No Groq API Key found in storage!');
+        }
+      });
+    }
+
+    async function testEnhancement() {
+      showStatus('test-status', 'info', '🔄 Testing AI enhancement... (may take 5-10 seconds)');
+      document.getElementById('test-output').style.display = 'none';
+      
+      try {
+        console.log('Starting enhancement test with sample content...');
+        const startTime = Date.now();
+        
+        const enhanced = await window.enhanceBoardContent(sampleBoardContent);
+        
+        const duration = ((Date.now() - startTime) / 1000).toFixed(2);
+        showStatus('test-status', 'success', `✅ Enhancement completed in ${duration}s!`);
+        
+        document.getElementById('test-output').textContent = enhanced;
+        document.getElementById('test-output').style.display = 'block';
+        
+        console.log('Enhancement successful!');
+      } catch (error) {
+        showStatus('test-status', 'error', `❌ Enhancement failed: ${error.message}`);
+        console.error('Enhancement error:', error);
+      }
+    }
+
+    // Auto-check on load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        checkEnhancerLoaded();
+        checkApiKey();
+      }, 500);
+    });
+  </script>
+</body>
+</html>

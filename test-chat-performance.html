@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Performance Test - ClassRoom Helper</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .test-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fbbf24;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .step {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .step-number {
+            background: #10b981;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        .test-questions {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .question {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding: 10px;
+            margin: 8px 0;
+            font-family: 'Courier New', monospace;
+            border-left: 4px solid #3b82f6;
+        }
+        .performance-note {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .success-indicator {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .error-indicator {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        .timing-info {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Chat Performance Test</h1>
+        <p style="text-align: center; font-size: 16px; opacity: 0.9;">
+            Verify that your chat performance issues have been fixed
+        </p>
+
+        <div class="test-section">
+            <div class="test-header">
+                <span class="icon">🔧</span>
+                Step 1: Reload Extension First
+            </div>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Open Chrome Extensions:</strong> Go to chrome://extensions/
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Find ClassRoom Helper:</strong> Look for the extension in the list
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Click RELOAD:</strong> Click the 🔄 circular arrow button
+            </div>
+            
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Wait for completion:</strong> Should reload with no errors
+            </div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-header">
+                <span class="icon">💬</span>
+                Step 2: Test Chat Performance
+            </div>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Open any website:</strong> Try YouTube, Google, or any site
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Find violet button:</strong> Look in bottom-right corner
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Open sidebar:</strong> Click the violet extension button
+            </div>
+            
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Go to Chat tab:</strong> Click "Chat" in sidebar tabs
+            </div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-header">
+                <span class="icon">🎯</span>
+                Step 3: Performance Test Questions
+            </div>
+            
+            <div class="test-questions">
+                <strong>Quick Test (should answer in 2-5 seconds):</strong>
+                <div class="question">Hello, are you working?</div>
+                <div class="question">What is 2+2?</div>
+                <div class="question">Are you there?</div>
+            </div>
+            
+            <div class="test-questions">
+                <strong>Original Issue Test (should answer in 3-8 seconds):</strong>
+                <div class="question">explain merge sorting</div>
+                <div class="question">what is a for loop in Python?</div>
+                <div class="question">how do arrays work?</div>
+            </div>
+            
+            <div class="test-questions">
+                <strong>Complex Questions (should answer in 5-15 seconds):</strong>
+                <div class="question">explain object-oriented programming</div>
+                <div class="question">what is machine learning?</div>
+                <div class="question">how does recursion work with examples?</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-header">
+                <span class="icon">📊</span>
+                Expected Performance Results
+            </div>
+            
+            <div class="success-indicator">
+                <strong>✅ SUCCESS INDICATORS:</strong>
+                <div class="timing-info">
+                    • <strong>Simple questions:</strong> 2-5 second responses<br>
+                    • <strong>"explain merge sorting":</strong> 3-8 second detailed answer<br>
+                    • <strong>Complex questions:</strong> 5-15 second comprehensive responses<br>
+                    • <strong>No hanging:</strong> Maximum 15 second timeout<br>
+                    • <strong>User feedback:</strong> Warning after 10 seconds if slow
+                </div>
+            </div>
+            
+            <div class="error-indicator">
+                <strong>❌ STILL HAVING ISSUES IF:</strong>
+                <div class="timing-info">
+                    • Chat still shows "thinking..." for 30+ seconds<br>
+                    • No response to simple "Hello" questions<br>
+                    • Extension button not visible on websites<br>
+                    • Getting "API key not set" errors
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-header">
+                <span class="icon">⚡</span>
+                What Was Fixed
+            </div>
+            
+            <div class="performance-note">
+                <strong>🚀 PERFORMANCE IMPROVEMENTS:</strong><br><br>
+                
+                <strong>Faster Models:</strong> Now using llama-3.1-8b-instant (fastest) first<br><br>
+                
+                <strong>Timeout Protection:</strong> 15-second maximum wait per question<br><br>
+                
+                <strong>Better Error Handling:</strong> Clear messages instead of hanging<br><br>
+                
+                <strong>User Feedback:</strong> Progress warnings after 10 seconds<br><br>
+                
+                <strong>Network Recovery:</strong> Automatic retry with different models
+            </div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-header">
+                <span class="icon">🔍</span>
+                Troubleshooting (If Still Slow)
+            </div>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Check API Key:</strong> Extension settings → verify Groq API key is set
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Test Internet:</strong> Try opening groq.com to test connection
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Complete Reset:</strong> Remove extension → close Chrome → reload extension
+            </div>
+            
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Check Console:</strong> F12 → Console tab → look for error messages
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; padding: 20px; background: rgba(16, 185, 129, 0.2); border-radius: 10px;">
+            <h2 style="margin: 0; color: #10b981;">🎉 Test Complete!</h2>
+            <p style="margin: 10px 0; font-size: 16px;">
+                Your "explain merge sorting" question should now get fast, detailed responses!
+            </p>
+            <p style="margin: 0; font-size: 14px; opacity: 0.8;">
+                If chat is still slow, run the QUICK_FIX.bat file for additional troubleshooting.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

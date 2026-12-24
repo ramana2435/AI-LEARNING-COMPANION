@@ -1,0 +1,199 @@
+╔══════════════════════════════════════════════════════════════╗
+║               PHASE 6 QUICK REFERENCE CARD                   ║
+║           Groq AI Note Generation - Testing Guide            ║
+╚══════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────┐
+│ STATUS: ✅ READY TO TEST                                     │
+│ Date: September 30, 2026                                    │
+│ Implementation: COMPLETE                                     │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🚀 QUICK START (3 Steps)                                    │
+└─────────────────────────────────────────────────────────────┘
+
+1. RELOAD EXTENSION
+   chrome://extensions → DoubtTree AI → Reload (↻)
+
+2. QUICK TEST (2 min)
+   Open: quick-phase6-test.html
+   Click: "Run Full Test"
+   Check: Telugu output in console
+
+3. FULL TEST (5 min)
+   Open: test-phase6-telugu.html
+   Sidebar → Class Notes → Start Session
+   Select: తెలుగు (Telugu)
+   Wait: 30 seconds
+   Click: End Class & Generate Notes
+   Verify: Telugu paragraphs + preserved code
+
+┌─────────────────────────────────────────────────────────────┐
+│ ✅ SUCCESS = ALL 5 CHECKS PASS                              │
+└─────────────────────────────────────────────────────────────┘
+
+[✓] 1. LANGUAGE OUTPUT
+    ✓ Full paragraphs in Telugu script (తెలుగు)
+    ✓ NOT just title translated
+    ✓ Technical terms stay in English
+
+[✓] 2. TECHNICAL PRESERVATION
+    ✓ Code exact: const x = [1, 2, 3];
+    ✓ Formulas exact: O(n), E = mc²
+    ✓ Terms exact: JavaScript, React, API
+
+[✓] 3. STRUCTURE
+    ✓ Title, overview, objectives
+    ✓ Multiple sections with headings
+    ✓ Key points, summary
+
+[✓] 4. FUNCTIONALITY
+    ✓ Notes display in UI
+    ✓ "Start New Class" works
+    ✓ Retry on error works
+
+[✓] 5. NO REGRESSIONS
+    ✓ Board mode works
+    ✓ Chat mode works
+    ✓ Doubts mode works
+
+┌─────────────────────────────────────────────────────────────┐
+│ 📊 EXPECTED OUTPUT EXAMPLE                                  │
+└─────────────────────────────────────────────────────────────┘
+
+✅ CORRECT:
+   Title: జావాస్క్రిప్ట్ Array Methods
+
+   Overview:
+   ఈ రోజు మనం JavaScript array methods గురించి 
+   నేర్చుకుంటాము. map() method ఒక కొత్త array 
+   create చేస్తుంది...
+
+   Code:
+   const numbers = [1, 2, 3, 4, 5];
+
+   [Telugu text + English tech terms + Exact code]
+
+❌ WRONG:
+   Title: JavaScript Array Methods
+
+   Overview:
+   Today we are learning about JavaScript array 
+   methods. The map method creates a new array...
+
+   [All English = FAILURE]
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🐛 DEBUG COMMANDS (Run in Console)                         │
+└─────────────────────────────────────────────────────────────┘
+
+checkExtension()       → Test if extension loaded
+checkStorage()         → View current session
+testGroqAPI()          → Test API directly
+exportSession()        → Save session JSON
+clearSession()         → Fresh start
+monitorNoteGeneration() → Watch in real-time
+
+To enable: Copy debug-phase6.js into Console first
+
+┌─────────────────────────────────────────────────────────────┐
+│ 📁 FILES MODIFIED                                           │
+└─────────────────────────────────────────────────────────────┘
+
+background.js   +350 lines → Groq API integration
+sidebar.js      +300 lines → UI & generation logic
+sidebar.css     +140 lines → Note display styles
+
+Status: ✅ Syntax validated, functions verified
+
+┌─────────────────────────────────────────────────────────────┐
+│ 📚 DOCUMENTATION                                            │
+└─────────────────────────────────────────────────────────────┘
+
+START HERE → PHASE_6_READY_TO_TEST.md
+Testing    → PHASE_6_TEST_CHECKLIST.md
+Pre-flight → PHASE_6_PREFLIGHT_CHECK.md
+Technical  → PHASE_6_IMPLEMENTATION_REPORT.md
+Debug      → debug-phase6.js
+
+┌─────────────────────────────────────────────────────────────┐
+│ ⚠️ COMMON FAILURES                                          │
+└─────────────────────────────────────────────────────────────┘
+
+1. All English output
+   → Check: Language was Telugu (te)
+   → Debug: checkStorage() for languageName
+
+2. Only title in Telugu
+   → This is FAILURE - content must be Telugu
+   → Check: System prompt has language instruction
+
+3. Code corrupted
+   → Check: Code in ``` blocks
+   → Verify: OCR captured correctly
+
+4. No notes generated
+   → Check: Groq API key configured
+   → Debug: Console for errors
+
+┌─────────────────────────────────────────────────────────────┐
+│ ⏱️ TIME ESTIMATE                                            │
+└─────────────────────────────────────────────────────────────┘
+
+Quick Test:     2-3 minutes
+Full Test:      5-10 minutes
+Regression:     5 minutes
+Debug (if):     10-15 minutes
+────────────────────────────
+TOTAL:          20-30 minutes
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🎯 MOST CRITICAL TEST                                       │
+└─────────────────────────────────────────────────────────────┘
+
+Telugu Language Output is #1 requirement!
+
+Test: Generate notes with Telugu selected
+Verify: Copy overview paragraph
+Expected: Telugu script visible (తెలుగు అక్షరాలు)
+Also: Technical terms in English (JavaScript, API)
+
+If full English paragraphs → TEST FAILED
+
+┌─────────────────────────────────────────────────────────────┐
+│ 📞 REPORTING RESULTS                                        │
+└─────────────────────────────────────────────────────────────┘
+
+IF PASS ✅:
+- Note: All criteria met
+- Action: Proceed to Phase 7 (PDF Export)
+
+IF FAIL ❌:
+Report:
+1. Which test failed
+2. Expected vs actual output
+3. Console errors
+4. Run exportSession() and attach JSON
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🚀 LAUNCH COMMAND                                           │
+└─────────────────────────────────────────────────────────────┘
+
+Windows:
+  RUN_PHASE6_TEST.bat
+
+Manual:
+  1. Open quick-phase6-test.html
+  2. Open test-phase6-telugu.html
+  3. Follow on-screen instructions
+
+╔══════════════════════════════════════════════════════════════╗
+║  ✅ ALL SYSTEMS READY - BEGIN TESTING!                      ║
+╚══════════════════════════════════════════════════════════════╝
+
+Questions? See PHASE_6_READY_TO_TEST.md for full details.
+
+Last Updated: September 30, 2026
+Phase Status: READY TO TEST
+Next Phase: PDF Export (Phase 7)

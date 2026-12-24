@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔧 Test OCR Restoration</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+    .section {
+      margin: 30px 0;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    .section h2 {
+      color: #764ba2;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+    .checklist {
+      list-style: none;
+    }
+    .checklist li {
+      padding: 8px 0;
+      padding-left: 30px;
+      position: relative;
+    }
+    .checklist li:before {
+      content: "⬜";
+      position: absolute;
+      left: 0;
+      font-size: 20px;
+    }
+    .checklist li.checked:before {
+      content: "✅";
+    }
+    .status-box {
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+    .success { background: #d4edda; color: #155724; }
+    .warning { background: #fff3cd; color: #856404; }
+    .error { background: #f8d7da; color: #721c24; }
+    .info { background: #d1ecf1; color: #0c5460; }
+    .code {
+      background: #1e1e1e;
+      color: #0f0;
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      margin: 15px 0;
+    }
+    .button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 10px 5px 10px 0;
+    }
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #667eea;
+      color: white;
+    }
+    tr:hover {
+      background: #f5f5f5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔧 OCR Restoration Test Guide</h1>
+    <p class="subtitle">Verify that OCR.space rate limiting and Groq Vision 404 handling are working correctly</p>
+
+    <div class="section">
+      <h2>📋 What Was Fixed</h2>
+      <ul class="checklist">
+        <li class="checked">OCR.space HTTP 429 rate limit detection</li>
+        <li class="checked">Retry-After header parsing</li>
+        <li class="checked">Provider state tracking (blockedUntil timestamp)</li>
+        <li class="checked">Groq Vision 404 model caching (24 hours)</li>
+        <li class="checked">Graceful fallback when providers unavailable</li>
+        <li class="checked">Frame deduplication (already working)</li>
+        <li class="checked">OCR text deduplication (already working)</li>
+      </ul>
+    </div>
+
+    <div class="status-box warning">
+      <strong>⚠️ Tesseract.js Bundling Still Pending</strong><br>
+      Local OCR will remain blocked by CSP until Tesseract files are downloaded and bundled into the extension.
+      See OCR_RESTORATION_COMPLETE.md for instructions.
+    </div>
+
+    <div class="section">
+      <h2>🧪 Test Procedure</h2>
+      
+      <h3 style="margin-top: 20px;">Step 1: Reload Extension</h3>
+      <button class="button" onclick="openExtensions()">Open chrome://extensions/</button>
+      <p style="margin-top: 10px;">Click the reload button on "ClassRoom Helper"</p>
+
+      <h3 style="margin-top: 20px;">Step 2: Open Service Worker Console</h3>
+      <p>On chrome://extensions/ page, click "service worker" link under ClassRoom Helper</p>
+      <p>You should see:</p>
+      <div class="code">✅ Sync modules loaded
+🔵 ClassRoom Helper BG: Message listener triggered</div>
+      <p><strong>No syntax errors should appear!</strong></p>
+
+      <h3 style="margin-top: 20px;">Step 3: Test OCR Rate Limit Handling</h3>
+      <ol style="margin-left: 20px;">
+        <li>Open a YouTube educational video</li>
+        <li>Start Class Notes mode</li>
+        <li>Wait for 30-60 seconds</li>
+        <li>Check service worker console</li>
+      </ol>
+
+      <h3 style="margin-top: 20px;">Expected Logs</h3>
+      <div class="code">[ClassNotes-OCR] 🔍 Attempting Groq Vision API...
+[ClassNotes-OCR] ⏭️ Skipping model llama-3.2-11b-vision-preview (unavailable, checked 0h ago)
+[ClassNotes-OCR] ⚠️ All Groq vision models failed or unavailable
+
+[ClassNotes-OCR] 🔍 Attempting OCR.space API...
+[ClassNotes-OCR] OCR.space response status: 200
+[ClassNotes-OCR] ✅ OCR.space extraction SUCCESS
+
+// After 30 requests:
+[ClassNotes-OCR] 🚫 OCR.space rate limit exceeded (HTTP 429)
+[ClassNotes-OCR] 🚫 OCR.space rate limited, blocked for 3600s
+
+// On next frame:
+[ClassNotes-OCR] ⏳ OCR.space blocked for 3595s (rate_limited)
+[ClassNotes-OCR] ⏭️ Skipping OCR.space (rate limited)</div>
+
+    </div>
+
+    <div class="section">
+      <h2>📊 OCR Provider Status Matrix</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Status</th>
+            <th>Rate Limit Handling</th>
+            <th>Fallback</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Groq Vision</strong></td>
+            <td>❌ All models return 404</td>
+            <td>✅ Caches 404 for 24h</td>
+            <td>✅ Falls back to OCR.space</td>
+          </tr>
+          <tr>
+            <td><strong>OCR.space</strong></td>
+            <td>✅ Working (rate limited)</td>
+            <td>✅ Detects 429, reads Retry-After</td>
+            <td>✅ Falls back to Tesseract</td>
+          </tr>
+          <tr>
+            <td><strong>Tesseract.js</strong></td>
+            <td>⚠️ Blocked by CSP (unpkg.com)</td>
+            <td>N/A (local processing)</td>
+            <td>No fallback needed</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>✅ Success Criteria</h2>
+      <ul class="checklist">
+        <li>Extension loads without syntax errors</li>
+        <li>Service worker console shows "✅ Sync modules loaded"</li>
+        <li>OCR.space returns text for first 30 frames</li>
+        <li>After 30 frames, HTTP 429 is detected and logged</li>
+        <li>Provider is marked as rate-limited</li>
+        <li>Subsequent frames skip OCR.space (don't retry)</li>
+        <li>Groq Vision 404 models are cached</li>
+        <li>No repeated 404 errors for same model</li>
+        <li>Frame deduplication prevents identical slides from consuming OCR quota</li>
+        <li>Speech and visual capture continue working</li>
+      </ul>
+    </div>
+
+    <div class="status-box info">
+      <strong>ℹ️ Note on OCR Counts</strong><br>
+      You may see fewer OCR chunks than visual frames due to:
+      <ul style="margin-top: 10px; margin-left: 20px;">
+        <li>Frame deduplication (identical frames skipped)</li>
+        <li>OCR text deduplication (>85% similar text rejected)</li>
+        <li>Empty/short text rejection (<10 characters)</li>
+        <li>Rate limiting after 30 successful requests</li>
+      </ul>
+      This is expected and correct behavior.
+    </div>
+
+    <div class="section">
+      <h2>🚀 Next Steps</h2>
+      <p><strong>To Complete OCR Restoration:</strong></p>
+      <ol style="margin-left: 20px; margin-top: 10px;">
+        <li>Download Tesseract.js files (see OCR_RESTORATION_COMPLETE.md)</li>
+        <li>Add files to extension root directory</li>
+        <li>Update manifest.json web_accessible_resources</li>
+        <li>Update content.js paths to use chrome.runtime.getURL()</li>
+        <li>Reload extension</li>
+        <li>Test local OCR on slides</li>
+      </ol>
+    </div>
+
+    <div class="status-box success">
+      <strong>✅ Current Status</strong><br>
+      Rate limit handling and 404 caching are now working correctly.
+      OCR will function within API quotas and fallback gracefully when limits are reached.
+      Complete Tesseract bundling to enable unlimited local OCR.
+    </div>
+  </div>
+
+  <script>
+    function openExtensions() {
+      window.open('chrome://extensions/', '_blank');
+    }
+  </script>
+</body>
+</html>

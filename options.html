@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassRoom Helper - Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: hsla(224, 25%, 8%, 1);
+      --bg-card: hsla(224, 25%, 14%, 0.85);
+      --bg-field: rgba(0, 0, 0, 0.25);
+      --accent: hsla(262, 83%, 58%, 1);
+      --accent-hover: hsla(262, 83%, 50%, 1);
+      --accent-light: hsla(262, 83%, 58%, 0.1);
+      --text-main: hsla(210, 40%, 98%, 1);
+      --text-muted: hsla(215, 15%, 65%, 1);
+      --border: hsla(220, 14%, 96%, 0.08);
+      --border-focus: hsla(262, 83%, 58%, 0.5);
+      --border-strong: hsla(220, 14%, 96%, 0.14);
+      --success: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg-primary);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px 20px;
+      -webkit-font-smoothing: antialiased;
+      background-image: radial-gradient(ellipse at top left, hsla(262, 83%, 20%, 0.12) 0%, transparent 60%);
+    }
+
+    .settings-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    .settings-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-wrap {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
+      margin-bottom: 4px;
+    }
+
+    .settings-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.4px;
+    }
+
+    .settings-header p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Form Groups */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-label-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .key-link {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.15s ease;
+      font-weight: 500;
+    }
+
+    .key-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    select {
+      width: 100%;
+      background: var(--bg-field);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      appearance: none;
+    }
+
+    input[type="password"] { padding-right: 64px; }
+
+    input:focus, select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.18);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    select option {
+      background: #1e2433;
+      color: var(--text-main);
+    }
+
+    .toggle-visibility-btn {
+      position: absolute;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 4px;
+      transition: color 0.15s ease, background 0.15s ease;
+      user-select: none;
+      font-family: inherit;
+      letter-spacing: 0.5px;
+    }
+
+    .toggle-visibility-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .save-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
+    }
+
+    .save-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+    }
+
+    .save-btn:active {
+      transform: translateY(0);
+    }
+
+    .test-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 13px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .test-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-focus);
+    }
+
+    .test-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Status Messages */
+    .status-msg {
+      font-size: 13px;
+      text-align: center;
+      padding: 11px 16px;
+      border-radius: 8px;
+      display: none;
+      animation: fadeInMsg 0.2s ease;
+      line-height: 1.5;
+    }
+
+    .status-msg.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
+    .status-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #f87171;
+    }
+
+    .status-msg.warning {
+      display: block;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    @keyframes fadeInMsg {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Help Card */
+    .help-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .help-card h3 {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .help-card ul {
+      margin-left: 18px;
+      margin-top: 4px;
+    }
+
+    .help-card li {
+      margin-bottom: 5px;
+    }
+
+    /* Model Badge */
+    .model-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-light);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      color: #c084fc;
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* Footer */
+    .settings-footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .settings-footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .settings-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Keyboard shortcut display */
+    .shortcut-display {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+
+    .shortcut-label {
+      color: var(--text-muted);
+    }
+
+    .kbd-combo {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kbd {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--text-main);
+    }
+
+    .kbd-plus {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="settings-container">
+    
+    <div class="settings-header">
+      <div class="logo-wrap">🎓</div>
+      <h1>ClassRoom Helper</h1>
+      <p>Configure your AI-powered classroom assistant</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div id="status-message" class="status-msg"></div>
+
+    <!-- API Key -->
+    <div class="form-group">
+      <div class="form-label-group">
+        <label for="api-key-input">Groq API Key</label>
+        <a href="https://console.groq.com/keys" target="_blank" class="key-link">Get Free Key &rarr;</a>
+      </div>
+      
+      <div class="input-wrapper">
+        <input type="password" id="api-key-input" placeholder="gsk_..." autocomplete="off" spellcheck="false">
+        <button type="button" id="toggle-visibility" class="toggle-visibility-btn">SHOW</button>
+      </div>
+    </div>
+
+    <!-- OCR.space API Key -->
+    <div class="form-group">
+      <div class="form-label-group">
+        <label for="ocr-api-key-input">OCR.space API Key (Optional)</label>
+        <a href="https://ocr.space/ocrapi" target="_blank" class="key-link">Get Free Key &rarr;</a>
+      </div>
+      
+      <div class="input-wrapper">
+        <input type="password" id="ocr-api-key-input" placeholder="K87..." autocomplete="off" spellcheck="false">
+        <button type="button" id="toggle-ocr-visibility" class="toggle-visibility-btn">SHOW</button>
+      </div>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+        Free tier: 500 requests/day. Without key: 30 requests/hour (shared).
+      </div>
+    </div>
+
+    <!-- Chat Model Selection -->
+    <div class="form-group">
+      <label for="chat-model-select">Chat / Tutor Model</label>
+      <select id="chat-model-select">
+        <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant — Fast &amp; Efficient (Recommended)</option>
+        <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile — More Powerful</option>
+        <option value="meta-llama/llama-4-scout-17b-16e-instruct">Llama 4 Scout 17B — Latest Multimodal</option>
+        <option value="meta-llama/llama-4-maverick-17b-128e-instruct">Llama 4 Maverick 17B — Most Capable</option>
+      </select>
+      <div>
+        <span class="model-badge">⚡ Groq LPU™</span>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-row">
+      <button id="save-settings-btn" class="save-btn">
+        <span>💾</span>
+        <span>Save Configuration</span>
+      </button>
+      <button id="test-api-btn" class="test-btn">
+        🔬 Test
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Keyboard Shortcut -->
+    <div class="form-group">
+      <label>Keyboard Shortcut</label>
+      <div class="shortcut-display">
+        <span class="shortcut-label">Toggle ClassRoom Helper</span>
+        <div class="kbd-combo">
+          <span class="kbd">Ctrl</span>
+          <span class="kbd-plus">+</span>
+          <span class="kbd">Shift</span>
+          <span class="kbd-plus">+</span>
+          <span class="kbd">Y</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Help Card -->
+    <div class="help-card">
+      <h3>💡 Quick Setup Guide</h3>
+      <ul>
+        <li>Sign up at <strong>console.groq.com</strong> (100% free).</li>
+        <li>Go to <strong>API Keys</strong> → Create a new key → Copy it.</li>
+        <li>Paste it above and click <strong>Save Configuration</strong>.</li>
+        <li>Your key stays in <strong>chrome.storage.local</strong> — never shared with any server.</li>
+        <li>On any webpage, click the <strong>violet circle</strong> (bottom-right) to capture the board.</li>
+        <li>Use <strong>Ctrl+Shift+Y</strong> to toggle the sidebar.</li>
+      </ul>
+    </div>
+
+    <div class="settings-footer">
+      ClassRoom Helper v1.1.0 · Powered by <a href="https://groq.com" target="_blank">Groq AI</a>
+    </div>
+
+  </div>
+
+  <script src="chrome-mock.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

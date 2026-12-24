@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassRoom Helper - OCR Debug Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0f1117;
+            color: #f3f4f6;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .debug-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #1a1b23;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #2d2e3f;
+        }
+        .step {
+            background: #252631;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            border-left: 4px solid #7c3aed;
+        }
+        .console-output {
+            background: #000;
+            color: #00ff00;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-size: 11px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+        .error { color: #ff6b6b; }
+        .success { color: #51cf66; }
+        .warning { color: #ffd43b; }
+        .info { color: #74c0fc; }
+        button {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 8px 4px;
+            font-weight: 600;
+        }
+        button:hover { background: #6d28d9; }
+        .test-content {
+            background: #fff;
+            color: #000;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1>🔧 ClassRoom Helper - OCR Debug Test</h1>
+        
+        <div class="step">
+            <h3>Step 1: Verify Extension is Loaded</h3>
+            <p>Check if ClassRoom Helper extension is active on this page:</p>
+            <button onclick="checkExtension()">Check Extension Status</button>
+            <div id="extension-status"></div>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Test Content for OCR</h3>
+            <div class="test-content">
+                SAMPLE TEXT FOR OCR TESTING<br>
+                This is test content with clear, readable text.<br>
+                Date: February 2, 2026<br>
+                Status: Testing OCR Functionality
+            </div>
+            <p>Click the violet capture button (bottom-right) to test OCR on this content.</p>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Monitor Console Errors</h3>
+            <p>Press F12 to open Developer Tools, then click Console tab to see detailed error messages.</p>
+            <button onclick="startConsoleMonitoring()">Start Error Monitoring</button>
+            <button onclick="clearConsole()">Clear Console</button>
+        </div>
+
+        <div class="step">
+            <h3>Step 4: Console Output (Live)</h3>
+            <div id="console-output" class="console-output">
+Console monitoring will appear here...
+Press "Start Error Monitoring" button above.
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Step 5: Manual Test Instructions</h3>
+            <ol>
+                <li><strong>Reload Extension</strong>: Go to chrome://extensions/ → Find ClassRoom Helper → Click 🔄 reload</li>
+                <li><strong>Click Capture Button</strong>: Look for violet circle button at bottom-right of this page</li>
+                <li><strong>Check Console</strong>: Look at F12 → Console for error messages starting with "ClassRoom Helper"</li>
+                <li><strong>Copy Errors Below</strong>: Share any red error messages you see</li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3>Step 6: Expected Error Patterns</h3>
+            <div class="console-output">
+<span class="error">❌ EXPECTED ERRORS (means models still don't work):</span>
+• "The model `llama-3.2-11b-vision-instruct` does not exist or you do not have access to it"
+• "The model `llama-3.2-90b-vision-instruct` has been decommissioned"  
+• "All vision models failed"
+
+<span class="success">✅ SUCCESS PATTERN (means OCR working):</span>
+• "ClassRoom Helper: OCR succeeded with model [model-name]"
+• No error messages about vision models
+• Text appears in extension sidebar
+
+<span class="info">ℹ️ API KEY ISSUES:</span>
+• "Groq API Key is not set"
+• "Invalid API key or network issue"
+• "API key test failed"
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let consoleMonitoring = false;
+        let originalConsole = {};
+
+        function checkExtension() {
+            const status = document.getElementById('extension-status');
+            const captureBtn = document.getElementById('classroom-helper-capture-btn');
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            
+            if (captureBtn && iframe) {
+                status.innerHTML = '<span class="success">✅ Extension is loaded and active!</span>';
+            } else if (captureBtn) {
+                status.innerHTML = '<span class="warning">⚠️ Extension partially loaded (button found, sidebar missing)</span>';
+            } else {
+                status.innerHTML = '<span class="error">❌ Extension not found. Please reload the page.</span>';
+            }
+        }
+
+        function startConsoleMonitoring() {
+            const output = document.getElementById('console-output');
+            consoleMonitoring = true;
+            
+            // Capture console methods
+            ['log', 'error', 'warn', 'info'].forEach(method => {
+                originalConsole[method] = console[method];
+                console[method] = function(...args) {
+                    originalConsole[method].apply(console, args);
+                    
+                    if (consoleMonitoring) {
+                        const message = args.join(' ');
+                        if (message.includes('ClassRoom Helper') || 
+                            message.includes('OCR') || 
+                            message.includes('Groq') ||
+                            message.includes('vision') ||
+                            message.includes('model')) {
+                            
+                            let className = 'info';
+                            if (method === 'error') className = 'error';
+                            if (method === 'warn') className = 'warning';
+                            if (message.includes('succeeded') || message.includes('valid')) className = 'success';
+                            
+                            const timestamp = new Date().toLocaleTimeString();
+                            output.innerHTML += `<span class="${className}">[${timestamp}] ${method.toUpperCase()}: ${message}</span>\n`;
+                            output.scrollTop = output.scrollHeight;
+                        }
+                    }
+                };
+            });
+            
+            output.innerHTML = '<span class="success">✅ Console monitoring started. Test OCR now...</span>\n';
+        }
+
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = 'Console cleared. Monitoring continues...\n';
+        }
+
+        // Auto-check extension status on page load
+        setTimeout(checkExtension, 1000);
+
+        // Monitor for extension messages
+        window.addEventListener('message', (event) => {
+            if (event.data && consoleMonitoring) {
+                const output = document.getElementById('console-output');
+                const timestamp = new Date().toLocaleTimeString();
+                output.innerHTML += `<span class="info">[${timestamp}] MESSAGE: ${JSON.stringify(event.data)}</span>\n`;
+                output.scrollTop = output.scrollHeight;
+            }
+        });
+    </script>
+</body>
+</html>

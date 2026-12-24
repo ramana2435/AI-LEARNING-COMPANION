@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Fixed DoubtTree Chat</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px;
+            background: #1a1a2e;
+            color: white;
+        }
+        .test-section { 
+            background: #16213e; 
+            border-radius: 10px; 
+            padding: 20px; 
+            margin: 20px 0; 
+        }
+        button { 
+            background: #7c3aed; 
+            color: white; 
+            border: none; 
+            padding: 12px 24px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            margin: 8px;
+            font-size: 14px;
+        }
+        button:hover { background: #6d28d9; }
+        button:disabled { background: #533483; cursor: not-allowed; }
+        #result { 
+            background: #0f0f23; 
+            border: 1px solid #533483; 
+            border-radius: 8px; 
+            padding: 20px; 
+            margin-top: 15px; 
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.5;
+        }
+        .status { padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .loading { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+        .success { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .error { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .speed { font-weight: bold; }
+        .fast { color: #10b981; }
+        .slow { color: #f59e0b; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Testing Fixed DoubtTree Chat</h1>
+    
+    <div class="test-section">
+        <h2>🎯 Quick Tests</h2>
+        <button onclick="testChat('explain merge sorting')">🔀 Test: Merge Sorting</button>
+        <button onclick="testChat('how do for loops work?')">🔁 Test: For Loops</button>
+        <button onclick="testChat('what is recursion?')">🔄 Test: Recursion</button>
+        <button onclick="testChat('arrays vs lists')">📊 Test: Data Structures</button>
+        <button onclick="testChat('hello world')">👋 Test: Simple Question</button>
+    </div>
+
+    <div id="status" class="status">Ready to test the fixed chat system...</div>
+    <div id="result">Click a test button to verify the chatbot is working!</div>
+
+    <script>
+        async function testChat(question) {
+            const statusEl = document.getElementById('status');
+            const resultEl = document.getElementById('result');
+            
+            statusEl.className = 'status loading';
+            statusEl.innerHTML = '⏳ Testing chat with: "' + question + '"';
+            resultEl.innerHTML = 'Sending request to DoubtTree chat API...';
+            
+            const startTime = Date.now();
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'You are an educational AI tutor. Provide clear, helpful explanations.'
+                            },
+                            {
+                                role: 'user',
+                                content: question
+                            }
+                        ]
+                    })
+                });
+                
+                const endTime = Date.now();
+                const duration = ((endTime - startTime) / 1000).toFixed(2);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const answer = data.choices?.[0]?.message?.content || 'No response received';
+                    
+                    statusEl.className = 'status success';
+                    const speedClass = duration < 5 ? 'fast' : 'slow';
+                    statusEl.innerHTML = `✅ Chat working! Response time: <span class="speed ${speedClass}">${duration}s</span>`;
+                    
+                    resultEl.innerHTML = `QUESTION: ${question}
+
+RESPONSE:
+${answer}
+
+PERFORMANCE: ${duration}s ${duration < 5 ? '(✅ Fast)' : '(⚠️ Acceptable)'}
+STATUS: ✅ Educational chatbot working perfectly!`;
+                    
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
+                
+            } catch (error) {
+                const endTime = Date.now();
+                const duration = ((endTime - startTime) / 1000).toFixed(2);
+                
+                statusEl.className = 'status error';
+                statusEl.innerHTML = `❌ Chat test failed after ${duration}s`;
+                
+                resultEl.innerHTML = `ERROR TESTING CHAT:
+${error.message}
+
+This suggests:
+1. DoubtTree server not running at localhost:3000
+2. Chat API endpoint not working
+3. Network connectivity issue
+
+TROUBLESHOOTING:
+• Check if localhost:3000 is accessible
+• Verify DoubtTree server is running (npm run dev)
+• Check browser console for JavaScript errors (F12)`;
+            }
+        }
+        
+        // Auto-test on page load
+        window.onload = function() {
+            // Test if DoubtTree is running
+            fetch('/')
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('status').innerHTML = '✅ DoubtTree server detected at localhost:3000';
+                        document.getElementById('status').className = 'status success';
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('status').innerHTML = '❌ DoubtTree server not accessible';
+                    document.getElementById('status').className = 'status error';
+                });
+        };
+    </script>
+</body>
+</html>

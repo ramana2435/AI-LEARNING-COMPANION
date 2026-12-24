@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Fix - ClassRoom Helper</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #dc2626, #7f1d1d);
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .emergency-card {
+            background: rgba(0,0,0,0.4);
+            border: 2px solid #fca5a5;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .step-card {
+            background: rgba(255,255,255,0.05);
+            border-left: 4px solid #10b981;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        button {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            background: #047857;
+        }
+        
+        .danger {
+            background: #dc2626;
+        }
+        
+        .danger:hover {
+            background: #b91c1c;
+        }
+        
+        .results {
+            background: rgba(0,0,0,0.6);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .success { color: #10b981; }
+        .error { color: #f87171; }
+        .warning { color: #fbbf24; }
+        .info { color: #60a5fa; }
+        
+        .big-button {
+            font-size: 18px;
+            padding: 20px 30px;
+            margin: 15px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-good { background: #10b981; }
+        .status-bad { background: #dc2626; }
+        .status-warning { background: #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="emergency-card">
+            <h1>🚨 ClassRoom Helper Emergency Fix</h1>
+            <p><strong>Error:</strong> "Extension context invalidated" - Button not working</p>
+            <p><strong>Status:</strong> <span id="extensionStatus">Checking...</span></p>
+        </div>
+
+        <div class="step-card">
+            <h2>🔄 Step 1: Force Refresh Current Page</h2>
+            <p>The most common fix - clears old content script:</p>
+            <button class="big-button" onclick="forceRefresh()">🔄 FORCE REFRESH PAGE</button>
+            <p><small>⚠️ This will reload your current page completely</small></p>
+        </div>
+
+        <div class="step-card">
+            <h2>🔍 Step 2: Check Extension Status</h2>
+            <button onclick="checkExtensionStatus()">Check Extension</button>
+            <button onclick="testContentScript()">Test Content Script</button>
+            <button onclick="checkPermissions()">Check Permissions</button>
+            <div id="statusResults" class="results"></div>
+        </div>
+
+        <div class="step-card">
+            <h2>⚡ Step 3: Emergency Extension Reset</h2>
+            <p>If refresh doesn't work, reset the extension:</p>
+            <button class="danger" onclick="openExtensionsPage()">Open Extensions Page</button>
+            <button class="danger" onclick="showResetSteps()">Show Reset Steps</button>
+            <div id="resetInstructions" class="results"></div>
+        </div>
+
+        <div class="step-card">
+            <h2>🧪 Step 4: Manual Test</h2>
+            <p>Test the floating button functionality manually:</p>
+            <button onclick="createTestButton()">Create Test Button</button>
+            <button onclick="testSidebarDirectly()">Test Sidebar Directly</button>
+            <div id="testResults" class="results"></div>
+        </div>
+
+        <div class="step-card">
+            <h2>📊 Current Diagnostics</h2>
+            <div id="diagnostics" class="results" style="display: block;">
+                <span class="info">Loading diagnostics...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            const timestamp = new Date().toLocaleTimeString();
+            const logLine = `[${timestamp}] ${message}\n`;
+            element.innerHTML += `<span class="${type}">${logLine}</span>`;
+            element.scrollTop = element.scrollHeight;
+        }
+
+        function forceRefresh() {
+            if (confirm('This will completely refresh the current page. Continue?')) {
+                // Use the strongest refresh possible
+                window.location.href = window.location.href;
+            }
+        }
+
+        function checkExtensionStatus() {
+            log('statusResults', 'Checking extension status...', 'info');
+            
+            // Check chrome APIs
+            if (typeof chrome === 'undefined') {
+                log('statusResults', '❌ Chrome APIs not available', 'error');
+                log('statusResults', 'This might not be a Chrome browser or extensions are disabled', 'error');
+                return;
+            }
+
+            // Check runtime
+            if (chrome.runtime && chrome.runtime.id) {
+                log('statusResults', `✅ Extension runtime active: ${chrome.runtime.id}`, 'success');
+            } else {
+                log('statusResults', '❌ Extension runtime invalid - extension was reloaded', 'error');
+                log('statusResults', 'SOLUTION: Refresh this page or reload extension', 'warning');
+            }
+
+            // Check storage
+            if (chrome.storage) {
+                log('statusResults', '✅ Storage API available', 'success');
+                
+                // Test storage access
+                chrome.storage.local.get(['groqApiKey'], (result) => {
+                    if (chrome.runtime.lastError) {
+                        log('statusResults', `❌ Storage error: ${chrome.runtime.lastError.message}`, 'error');
+                    } else {
+                        const hasKey = result.groqApiKey && result.groqApiKey.trim();
+                        if (hasKey) {
+                            log('statusResults', '✅ API key found in storage', 'success');
+                        } else {
+                            log('statusResults', '⚠️ No API key in storage - add one in extension options', 'warning');
+                        }
+                    }
+                });
+            } else {
+                log('statusResults', '❌ Storage API not available', 'error');
+            }
+        }
+
+        function testContentScript() {
+            log('statusResults', 'Testing content script injection...', 'info');
+            
+            // Check for extension elements
+            const button = document.getElementById('classroom-helper-capture-btn');
+            const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+            const tooltip = document.getElementById('classroom-helper-tooltip');
+            
+            if (button) {
+                log('statusResults', '✅ Floating button found on page', 'success');
+                log('statusResults', `Button classes: ${button.className}`, 'info');
+                
+                // Test button click handler
+                const hasClickHandler = button.onclick !== null || 
+                    (button.addEventListener && button.hasAttribute('data-has-listener'));
+                
+                if (hasClickHandler) {
+                    log('statusResults', '✅ Button has click handler', 'success');
+                } else {
+                    log('statusResults', '⚠️ Button missing click handler', 'warning');
+                }
+            } else {
+                log('statusResults', '❌ Floating button not found', 'error');
+                log('statusResults', 'Content script may not be injected', 'error');
+            }
+
+            if (sidebar) {
+                log('statusResults', '✅ Sidebar iframe found', 'success');
+            } else {
+                log('statusResults', '❌ Sidebar iframe not found', 'error');
+            }
+
+            // Check debug object
+            if (window.classroomHelperDebug) {
+                log('statusResults', '✅ Debug object available', 'success');
+                try {
+                    const state = window.classroomHelperDebug.getState();
+                    log('statusResults', `Debug state: ${JSON.stringify(state)}`, 'info');
+                } catch (e) {
+                    log('statusResults', `❌ Debug object error: ${e.message}`, 'error');
+                }
+            } else {
+                log('statusResults', '❌ Debug object not available', 'error');
+            }
+        }
+
+        function checkPermissions() {
+            log('statusResults', 'Checking extension permissions...', 'info');
+            
+            if (chrome.permissions) {
+                chrome.permissions.getAll((permissions) => {
+                    log('statusResults', `Permissions: ${JSON.stringify(permissions)}`, 'info');
+                });
+            } else {
+                log('statusResults', '❌ Permissions API not available', 'error');
+            }
+        }
+
+        function openExtensionsPage() {
+            window.open('chrome://extensions/', '_blank');
+        }
+
+        function showResetSteps() {
+            const instructions = `
+EXTENSION RESET STEPS:
+
+1. Open chrome://extensions/ (click button above)
+
+2. Find "ClassRoom Helper" extension
+
+3. Toggle it OFF, wait 5 seconds, toggle ON
+
+4. OR click "Reload" button under the extension
+
+5. Come back to this page and refresh it (Ctrl+R)
+
+6. Test the floating button
+
+7. If still not working:
+   - Remove the extension completely
+   - Reload from folder
+   - Test on new page
+
+ALTERNATIVE - Complete restart:
+1. Close ALL Chrome windows
+2. Reopen Chrome  
+3. Load extension
+4. Visit webpage
+5. Test floating button
+`;
+
+            document.getElementById('resetInstructions').style.display = 'block';
+            document.getElementById('resetInstructions').innerHTML = 
+                `<span class="warning">${instructions}</span>`;
+        }
+
+        function createTestButton() {
+            log('testResults', 'Creating manual test button...', 'info');
+            
+            // Remove existing test button
+            const existing = document.getElementById('manual-test-btn');
+            if (existing) existing.remove();
+            
+            // Create new test button
+            const testBtn = document.createElement('button');
+            testBtn.id = 'manual-test-btn';
+            testBtn.textContent = '🧪 Manual Test Button';
+            testBtn.style.cssText = `
+                position: fixed;
+                bottom: 100px;
+                right: 24px;
+                z-index: 999999;
+                background: #dc2626;
+                color: white;
+                border: none;
+                padding: 15px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 14px;
+            `;
+            
+            testBtn.onclick = () => {
+                log('testResults', '✅ Manual button clicked successfully', 'success');
+                alert('Manual button works! The issue is with the extension content script.');
+            };
+            
+            document.body.appendChild(testBtn);
+            log('testResults', '✅ Manual test button created (bottom-right)', 'success');
+            log('testResults', 'If manual button works but extension button doesn\'t = content script issue', 'info');
+        }
+
+        function testSidebarDirectly() {
+            log('testResults', 'Testing sidebar creation directly...', 'info');
+            
+            // Create test sidebar
+            const testSidebar = document.createElement('div');
+            testSidebar.id = 'test-sidebar';
+            testSidebar.style.cssText = `
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 300px;
+                height: 100vh;
+                background: linear-gradient(135deg, #7c3aed, #5b21b6);
+                color: white;
+                padding: 20px;
+                box-sizing: border-box;
+                z-index: 999999;
+                transition: transform 0.3s ease;
+            `;
+            
+            testSidebar.innerHTML = `
+                <h2>🧪 Test Sidebar</h2>
+                <p>This is a manual test sidebar.</p>
+                <p>If you see this, CSS and DOM manipulation work fine.</p>
+                <button onclick="document.getElementById('test-sidebar').remove()" 
+                        style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 10px; border-radius: 4px; cursor: pointer;">
+                    Close Test Sidebar
+                </button>
+            `;
+            
+            document.body.appendChild(testSidebar);
+            log('testResults', '✅ Test sidebar created', 'success');
+            log('testResults', 'If test sidebar appears = DOM works, extension sidebar should work too', 'info');
+        }
+
+        // Auto-run diagnostics on load
+        window.addEventListener('load', () => {
+            const diagnosticsElement = document.getElementById('diagnostics');
+            const statusElement = document.getElementById('extensionStatus');
+            
+            diagnosticsElement.innerHTML = '';
+            
+            // Quick diagnostic
+            if (typeof chrome === 'undefined') {
+                log('diagnostics', '❌ Chrome APIs not available', 'error');
+                statusElement.innerHTML = '<span class="status-indicator status-bad"></span>Chrome APIs Missing';
+                return;
+            }
+            
+            if (!chrome.runtime || !chrome.runtime.id) {
+                log('diagnostics', '❌ Extension context invalidated', 'error');
+                statusElement.innerHTML = '<span class="status-indicator status-bad"></span>Extension Context Invalid';
+                log('diagnostics', '🔄 SOLUTION: Refresh this page (Ctrl+R)', 'warning');
+            } else {
+                log('diagnostics', '✅ Extension context valid', 'success');
+                statusElement.innerHTML = '<span class="status-indicator status-good"></span>Extension Active';
+            }
+            
+            // Check content script elements
+            setTimeout(() => {
+                const button = document.getElementById('classroom-helper-capture-btn');
+                if (button) {
+                    log('diagnostics', '✅ Content script loaded', 'success');
+                } else {
+                    log('diagnostics', '❌ Content script not loaded', 'error');
+                    log('diagnostics', '🔄 SOLUTION: Refresh page or reload extension', 'warning');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Groq API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a2e;
+            color: white;
+        }
+        button {
+            background: #a855f7;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 10px 5px;
+        }
+        button:hover { background: #9333ea; }
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #16213e;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Quick Groq API Test</h1>
+    <p>Click button to test if Groq API is working</p>
+    
+    <button onclick="testSimple()">1️⃣ Test Simple Question</button>
+    <button onclick="testQuiz()">2️⃣ Test Quiz Generation</button>
+    <button onclick="clearResult()">Clear</button>
+    
+    <div id="result"></div>
+
+    <script>
+        const resultDiv = document.getElementById('result');
+        
+        function log(msg, type = 'info') {
+            const color = type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#94a3b8';
+            resultDiv.innerHTML += `<span style="color:${color}">${msg}</span>\n`;
+        }
+        
+        function clearResult() {
+            resultDiv.innerHTML = '';
+        }
+
+        async function testSimple() {
+            clearResult();
+            log('🚀 Testing simple API call...\n');
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ 
+                            role: 'user', 
+                            content: 'Say hello in one word' 
+                        }],
+                        model: 'llama-3.1-8b-instant',
+                        temperature: 0.7
+                    })
+                });
+
+                log(`Status: ${response.status} ${response.statusText}`);
+                
+                if (!response.ok) {
+                    const text = await response.text();
+                    log(`❌ ERROR: ${text}`, 'error');
+                    return;
+                }
+
+                const data = await response.json();
+                const content = data.choices?.[0]?.message?.content;
+                
+                if (content) {
+                    log(`✅ SUCCESS! AI responded: "${content}"`, 'success');
+                    log('\n✅ API is working!', 'success');
+                } else {
+                    log('❌ No content in response', 'error');
+                    log('Response: ' + JSON.stringify(data, null, 2));
+                }
+                
+            } catch (error) {
+                log(`❌ ERROR: ${error.message}`, 'error');
+            }
+        }
+
+        async function testQuiz() {
+            clearResult();
+            log('🎯 Testing quiz generation...\n');
+            
+            try {
+                const prompt = `You are a quiz generator. Create exactly 2 multiple-choice questions about "JavaScript".
+
+IMPORTANT: Return ONLY a valid JSON array. Format:
+[
+  {
+    "id": "q1",
+    "type": "multiple-choice",
+    "question": "Your question here?",
+    "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
+    "correctAnswer": "Option 1",
+    "explanation": "Why this is correct",
+    "difficulty": "easy"
+  }
+]`;
+
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: prompt }],
+                        model: 'llama-3.1-70b-versatile',
+                        temperature: 0.7
+                    })
+                });
+
+                log(`Status: ${response.status} ${response.statusText}\n`);
+                
+                if (!response.ok) {
+                    const text = await response.text();
+                    log(`❌ API ERROR: ${text}`, 'error');
+                    return;
+                }
+
+                const data = await response.json();
+                const content = data.choices?.[0]?.message?.content;
+                
+                if (!content) {
+                    log('❌ No content in response', 'error');
+                    return;
+                }
+
+                log(`✅ Got response (${content.length} chars)\n`);
+                log('First 300 chars:\n' + content.substring(0, 300) + '\n');
+
+                // Try to parse
+                let questions;
+                try {
+                    questions = JSON.parse(content);
+                } catch {
+                    const match = content.match(/\[[\s\S]*\]/);
+                    if (match) {
+                        questions = JSON.parse(match[0]);
+                    } else {
+                        log('❌ Could not extract JSON', 'error');
+                        log('\nFull response:\n' + content);
+                        return;
+                    }
+                }
+
+                if (Array.isArray(questions) && questions.length > 0) {
+                    log(`✅ SUCCESS! Generated ${questions.length} questions:\n`, 'success');
+                    questions.forEach((q, i) => {
+                        log(`\nQ${i+1}: ${q.question}`, 'success');
+                        log(`Answer: ${q.correctAnswer}`);
+                    });
+                    log('\n✅ Quiz generation is WORKING!', 'success');
+                } else {
+                    log('❌ Invalid questions format', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ ERROR: ${error.message}`, 'error');
+                log(error.stack);
+            }
+        }
+    </script>
+</body>
+</html>

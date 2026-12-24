@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtTree Integration Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        
+        .test-content {
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .highlight-text {
+            background: rgba(124, 58, 237, 0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .instructions {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-content">
+        <h1>🌳 DoubtTree Integration Test</h1>
+        
+        <div class="instructions">
+            <h3>✅ Test Instructions:</h3>
+            <ol>
+                <li>Open the ClassRoom Helper extension sidebar</li>
+                <li>Capture some board content using OCR</li>
+                <li>Select/highlight text in the sidebar (try selecting longer text, >50 characters)</li>
+                <li>The DoubtTree popup should appear</li>
+                <li>Test both "Explain Here" and "Open in DoubtTree" buttons</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h2>📚 Sample Learning Content</h2>
+            <p>
+                <span class="highlight-text">Dijkstra's algorithm</span> is a graph search algorithm that finds the shortest path between nodes in a graph. 
+                It was developed by computer scientist Edsger Dijkstra in 1956 and published three years later.
+            </p>
+            
+            <p>
+                The algorithm uses a <span class="highlight-text">priority queue</span> to keep track of the vertices that need to be processed. 
+                Initially, all vertices except the source vertex have infinite distance, and the source vertex has distance zero.
+            </p>
+
+            <p>
+                The <span class="highlight-text">time complexity of Dijkstra's algorithm</span> is O((V + E) log V) when using a binary heap as the priority queue, 
+                where V is the number of vertices and E is the number of edges in the graph.
+            </p>
+        </div>
+
+        <div class="test-section">
+            <h2>🧮 Mathematical Formulas</h2>
+            <p>
+                The <span class="highlight-text">quadratic formula</span> is used to solve equations of the form ax² + bx + c = 0:
+            </p>
+            <p style="text-align: center; font-size: 1.2em; margin: 20px 0;">
+                x = (-b ± √(b² - 4ac)) / 2a
+            </p>
+            
+            <p>
+                <span class="highlight-text">Integration by parts</span> is a method for evaluating integrals where the integrand is a product of two functions:
+            </p>
+            <p style="text-align: center; font-size: 1.2em; margin: 20px 0;">
+                ∫ u dv = uv - ∫ v du
+            </p>
+        </div>
+
+        <div class="test-section">
+            <h2>💻 Programming Concepts</h2>
+            <p>
+                <span class="highlight-text">Dynamic programming</span> is an algorithmic paradigm that solves complex problems by breaking them down 
+                into simpler subproblems. It is applicable to problems exhibiting the properties of overlapping subproblems and optimal substructure.
+            </p>
+            
+            <p>
+                <span class="highlight-text">Binary search trees</span> are hierarchical data structures where each node has at most two children, 
+                referred to as the left child and right child. The left subtree contains only nodes with keys less than the parent node.
+            </p>
+        </div>
+
+        <div class="test-section">
+            <h2>🔬 Expected Behavior</h2>
+            <ul>
+                <li><strong>Short selections (&lt;50 chars):</strong> Should trigger direct explanation (existing behavior)</li>
+                <li><strong>Long selections (≥50 chars):</strong> Should show DoubtTree popup for child doubt creation</li>
+                <li><strong>Popup should auto-populate:</strong> Parent topic from context, suggested child topic from selection</li>
+                <li><strong>"Explain Here" button:</strong> Should close popup and fill chat input with selected text</li>
+                <li><strong>"Open in DoubtTree" button:</strong> Should validate input, store data, open web app, and close popup</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

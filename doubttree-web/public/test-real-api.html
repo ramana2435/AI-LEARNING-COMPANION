@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test REAL Groq API - Fixed Models</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .response {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .models-list {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .models-list h3 {
+            margin-top: 0;
+            color: #0056b3;
+        }
+        .model-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        .verified {
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎉 Real Groq API Test - FIXED!</h1>
+        <p><strong>All Llama models were decommissioned. Using REAL working models now!</strong></p>
+        
+        <div class="models-list">
+            <h3>✅ Verified Working Models:</h3>
+            <div class="model-item"><span class="verified">✓</span> openai/gpt-oss-120b (120B params - Most powerful)</div>
+            <div class="model-item"><span class="verified">✓</span> openai/gpt-oss-20b (20B params - Fast)</div>
+            <div class="model-item"><span class="verified">✓</span> qwen/qwen3.8-27b (27B params - Alternative)</div>
+        </div>
+
+        <button onclick="testQuizGeneration()">Test Quiz Generation</button>
+        <button onclick="testSimpleQuestion()">Test Simple Question</button>
+        <button onclick="testMergeSort()">Test Merge Sort Explanation</button>
+        
+        <div id="status"></div>
+        <div id="response"></div>
+    </div>
+
+    <script>
+        async function testQuizGeneration() {
+            const statusDiv = document.getElementById('status');
+            const responseDiv = document.getElementById('response');
+            
+            statusDiv.innerHTML = '<div class="status info">🔄 Testing REAL AI quiz generation...</div>';
+            responseDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('http://localhost:3000/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'You are an expert quiz generator. Generate educational quiz questions in JSON format.'
+                            },
+                            {
+                                role: 'user',
+                                content: 'Generate 3 multiple choice questions about JavaScript arrays. Format: {"questions": [{"question": "...", "options": ["a", "b", "c", "d"], "correctAnswer": 0}]}'
+                            }
+                        ],
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('API Response:', data);
+                
+                const content = data.choices[0].message.content;
+                
+                // Check if it's the fallback or real AI
+                if (content.includes('Educational Fallback') || content.includes('Learning About')) {
+                    statusDiv.innerHTML = '<div class="status error">❌ Still getting fallback responses! Check server logs.</div>';
+                } else {
+                    statusDiv.innerHTML = '<div class="status success">✅ SUCCESS! Real AI response generated!</div>';
+                }
+                
+                responseDiv.innerHTML = '<div class="response"><strong>Response:</strong>\n' + content + '</div>';
+                
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ Error: ' + error.message + '</div>';
+                console.error('Test error:', error);
+            }
+        }
+
+        async function testSimpleQuestion() {
+            const statusDiv = document.getElementById('status');
+            const responseDiv = document.getElementById('response');
+            
+            statusDiv.innerHTML = '<div class="status info">🔄 Testing simple question...</div>';
+            responseDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('http://localhost:3000/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            {
+                                role: 'user',
+                                content: 'Explain what a variable is in programming in 2 sentences.'
+                            }
+                        ],
+                        temperature: 0.7
+                    })
+                });
+
+                const data = await response.json();
+                const content = data.choices[0].message.content;
+                
+                if (content.includes('Educational Fallback') || content.includes('Learning About')) {
+                    statusDiv.innerHTML = '<div class="status error">❌ Still using fallback!</div>';
+                } else {
+                    statusDiv.innerHTML = '<div class="status success">✅ Real AI working!</div>';
+                }
+                
+                responseDiv.innerHTML = '<div class="response"><strong>Response:</strong>\n' + content + '</div>';
+                
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ Error: ' + error.message + '</div>';
+            }
+        }
+
+        async function testMergeSort() {
+            const statusDiv = document.getElementById('status');
+            const responseDiv = document.getElementById('response');
+            
+            statusDiv.innerHTML = '<div class="status info">🔄 Testing merge sort explanation...</div>';
+            responseDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('http://localhost:3000/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            {
+                                role: 'user',
+                                content: 'Explain merge sort algorithm briefly with an example.'
+                            }
+                        ],
+                        temperature: 0.7
+                    })
+                });
+
+                const data = await response.json();
+                const content = data.choices[0].message.content;
+                
+                // Fallback has very specific format
+                const isFallback = content.includes('# Merge Sort Algorithm') && 
+                                  content.includes('divide-and-conquer') && 
+                                  content.includes('## What is Merge Sort?');
+                
+                if (isFallback) {
+                    statusDiv.innerHTML = '<div class="status error">❌ This is the fallback template response!</div>';
+                } else {
+                    statusDiv.innerHTML = '<div class="status success">✅ Real AI explanation!</div>';
+                }
+                
+                responseDiv.innerHTML = '<div class="response"><strong>Response:</strong>\n' + content + '</div>';
+                
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ Error: ' + error.message + '</div>';
+            }
+        }
+    </script>
+</body>
+</html>

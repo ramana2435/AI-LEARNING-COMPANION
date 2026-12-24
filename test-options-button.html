@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Options Button - ClassRoom Helper</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 700px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      color: #7c3aed;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .section {
+      background: #f9fafb;
+      border-left: 4px solid #7c3aed;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+    }
+
+    .section h2 {
+      color: #5b21b6;
+      font-size: 18px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step {
+      background: white;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .step-number {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      background: #7c3aed;
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 24px;
+      font-weight: bold;
+      font-size: 13px;
+      margin-right: 8px;
+    }
+
+    .step-content {
+      display: inline-block;
+      vertical-align: top;
+      width: calc(100% - 40px);
+    }
+
+    .code {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    .success {
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .error {
+      color: #ef4444;
+      font-weight: 600;
+    }
+
+    .warning {
+      background: #fef3c7;
+      border-left-color: #f59e0b;
+      color: #92400e;
+    }
+
+    button {
+      background: #7c3aed;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      margin-right: 10px;
+      margin-top: 10px;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #6d28d9;
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .console-output {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .console-line {
+      padding: 2px 0;
+    }
+
+    .console-line.success {
+      color: #10b981;
+    }
+
+    .console-line.error {
+      color: #ef4444;
+    }
+
+    .console-line.info {
+      color: #60a5fa;
+    }
+
+    .indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .indicator.green {
+      background: #10b981;
+    }
+
+    .indicator.red {
+      background: #ef4444;
+    }
+
+    .indicator.yellow {
+      background: #f59e0b;
+    }
+
+    ul {
+      margin-left: 20px;
+      margin-top: 10px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .highlight {
+      background: #fef3c7;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 Test: "Open Extension Settings" Button</h1>
+    <p class="subtitle">Quick testing page for ClassRoom Helper extension</p>
+
+    <div class="section">
+      <h2>📋 Before Testing</h2>
+      <div class="step">
+        <span class="step-number">1</span>
+        <div class="step-content">
+          <strong>Reload the extension</strong><br>
+          Go to <code>chrome://extensions/</code> and click the reload icon (🔄) for ClassRoom Helper
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-number">2</span>
+        <div class="step-content">
+          <strong>Refresh this page</strong><br>
+          Press <kbd>F5</kbd> or <kbd>Ctrl+R</kbd> to reload this page
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-number">3</span>
+        <div class="step-content">
+          <strong>Open Browser Console</strong><br>
+          Press <kbd>F12</kbd> and go to the Console tab
+          <span class="highlight">← THIS IS CRITICAL!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>🎯 Testing Steps</h2>
+      <div class="step">
+        <span class="step-number">1</span>
+        <div class="step-content">
+          Click the <strong>purple floating button</strong> in the bottom-right corner of this page
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-number">2</span>
+        <div class="step-content">
+          If you see "<strong>API Key Required</strong>" screen:
+          <ul>
+            <li>Click the <strong>"Open Extension Settings"</strong> button</li>
+            <li>Watch the console for debug messages</li>
+            <li>Options page should open in a new tab</li>
+          </ul>
+          If sidebar opens normally (you already have API key):
+          <ul>
+            <li>The button is in the header (gear icon or settings)</li>
+            <li>Or use the debug buttons below</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>✅ What You Should See in Console</h2>
+      <div class="console-output">
+        <div class="console-line success">✓ ClassRoom Helper: Content script initializing...</div>
+        <div class="console-line success">✓ ClassRoom Helper: Capture button created and added to DOM</div>
+        <div class="console-line info">→ ClassRoom Helper: Open options button clicked</div>
+        <div class="console-line info">→ ClassRoom Helper: Attempting direct chrome.runtime.sendMessage</div>
+        <div class="console-line success">✓ ClassRoom Helper: Options opened successfully via runtime</div>
+      </div>
+      <p style="margin-top: 10px; font-size: 13px; color: #6b7280;">
+        <strong>OR</strong> (if using fallback path):
+      </p>
+      <div class="console-output">
+        <div class="console-line info">→ ClassRoom Helper: chrome.runtime not available, using postMessage</div>
+        <div class="console-line info">→ ClassRoom Helper: Sent openOptions via postMessage to parent</div>
+        <div class="console-line info">→ ClassRoom Helper: Received openOptions request from sidebar</div>
+        <div class="console-line success">✓ ClassRoom Helper: Options page opened successfully</div>
+      </div>
+    </div>
+
+    <div class="section warning">
+      <h2>⚠️ If Nothing Happens</h2>
+      <ul>
+        <li><strong>No console logs at all?</strong> Extension not loaded or not refreshed</li>
+        <li><strong>Button doesn't appear?</strong> Content script didn't inject - refresh page</li>
+        <li><strong>Logs but no page opens?</strong> Check for red errors in console</li>
+        <li><strong>Security/CORS errors?</strong> That's expected - fallback should work</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>🔧 Debug Tools</h2>
+      <button onclick="testManualOpen()">Manually Trigger Options</button>
+      <button onclick="testExtensionLoaded()">Check Extension Status</button>
+      <button onclick="testButtonExists()">Check Button Exists</button>
+      <button onclick="clearConsole()">Clear Console</button>
+      
+      <div id="debug-output" class="console-output" style="display: none; margin-top: 15px;">
+        <div id="debug-messages"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>🎓 Understanding the Fix</h2>
+      <p style="margin-bottom: 10px; line-height: 1.6;">
+        The button now uses a <strong>dual-path strategy</strong>:
+      </p>
+      <div class="code">
+        Button Click<br>
+        &nbsp;&nbsp;↓<br>
+        Try Path 1: chrome.runtime.sendMessage<br>
+        &nbsp;&nbsp;├─ Success → Options open ✅<br>
+        &nbsp;&nbsp;└─ Fails → Use Path 2<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓<br>
+        Path 2: postMessage to parent<br>
+        &nbsp;&nbsp;→ content.js → background.js<br>
+        &nbsp;&nbsp;→ Options open ✅
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const debugOutput = document.getElementById('debug-output');
+    const debugMessages = document.getElementById('debug-messages');
+
+    function log(message, type = 'info') {
+      console.log(message);
+      debugOutput.style.display = 'block';
+      const line = document.createElement('div');
+      line.className = `console-line ${type}`;
+      line.textContent = message;
+      debugMessages.appendChild(line);
+      debugMessages.scrollTop = debugMessages.scrollHeight;
+    }
+
+    function testManualOpen() {
+      log('→ Attempting to open options via postMessage...', 'info');
+      window.postMessage({ action: 'openOptions' }, '*');
+      setTimeout(() => {
+        log('✓ Message sent. If options opened, the fix works!', 'success');
+      }, 500);
+    }
+
+    function testExtensionLoaded() {
+      log('→ Checking extension status...', 'info');
+      
+      const captureBtn = document.getElementById('classroom-helper-capture-btn');
+      if (captureBtn) {
+        log('✓ Extension loaded - capture button found', 'success');
+        log(`  Button position: ${captureBtn.style.left || 'default'}, ${captureBtn.style.top || 'default'}`, 'info');
+      } else {
+        log('✗ Extension not loaded or button not created', 'error');
+        log('  Try: Reload extension and refresh this page', 'error');
+      }
+
+      const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+      if (iframe) {
+        log('✓ Sidebar iframe found', 'success');
+        log(`  Iframe src: ${iframe.src}`, 'info');
+      } else {
+        log('✗ Sidebar iframe not found', 'error');
+      }
+
+      if (typeof chrome !== 'undefined' && chrome.runtime) {
+        log('✓ chrome.runtime available', 'success');
+        log(`  Extension ID: ${chrome.runtime.id}`, 'info');
+      } else {
+        log('✗ chrome.runtime not available', 'error');
+      }
+    }
+
+    function testButtonExists() {
+      log('→ Checking if options button exists in sidebar...', 'info');
+      
+      const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+      if (!iframe) {
+        log('✗ Sidebar iframe not found', 'error');
+        log('  Click the purple button first to open sidebar', 'error');
+        return;
+      }
+
+      try {
+        const btn = iframe.contentDocument?.getElementById('open-options-btn');
+        if (btn) {
+          log('✓ Options button found in sidebar', 'success');
+          log(`  Button text: ${btn.textContent}`, 'info');
+          log(`  Button visible: ${btn.offsetParent !== null}`, 'info');
+          
+          // Try to click it
+          log('→ Attempting to click button...', 'info');
+          btn.click();
+          setTimeout(() => {
+            log('✓ Click triggered. Check if options page opened.', 'success');
+          }, 500);
+        } else {
+          log('✗ Options button not found in sidebar', 'error');
+          log('  Button might not be visible (API key already set)', 'error');
+        }
+      } catch (e) {
+        log(`✗ Cannot access iframe content: ${e.message}`, 'error');
+        log('  This is normal for cross-origin iframes', 'info');
+      }
+    }
+
+    function clearConsole() {
+      debugMessages.innerHTML = '';
+      debugOutput.style.display = 'none';
+      console.clear();
+      log('Console cleared', 'info');
+    }
+
+    // Auto-check on page load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        console.log('='.repeat(60));
+        console.log('🧪 ClassRoom Helper - Options Button Test Page');
+        console.log('='.repeat(60));
+        console.log('');
+        console.log('📋 Instructions:');
+        console.log('1. Click the purple floating button (bottom-right)');
+        console.log('2. Click "Open Extension Settings" button');
+        console.log('3. Watch for console messages');
+        console.log('4. Options page should open in new tab');
+        console.log('');
+        console.log('🔍 Looking for extension components...');
+        console.log('');
+        
+        const captureBtn = document.getElementById('classroom-helper-capture-btn');
+        if (captureBtn) {
+          console.log('✅ Purple button found - extension is loaded');
+        } else {
+          console.log('❌ Purple button NOT found - extension may not be loaded');
+          console.log('   → Go to chrome://extensions/');
+          console.log('   → Click reload icon for ClassRoom Helper');
+          console.log('   → Refresh this page (F5)');
+        }
+        console.log('');
+        console.log('='.repeat(60));
+      }, 1000);
+    });
+
+    // Listen for messages (for debugging)
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.action) {
+        console.log('📨 Message received:', event.data);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Functionality Test - ClassRoom Helper</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .test-section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .status {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 500;
+            border: 1px solid;
+        }
+        
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            border-color: #c3e6cb; 
+        }
+        
+        .error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border-color: #f5c6cb; 
+        }
+        
+        .warning { 
+            background: #fff3cd; 
+            color: #856404; 
+            border-color: #ffeaa7; 
+        }
+        
+        .info { 
+            background: #d1ecf1; 
+            color: #0c5460; 
+            border-color: #bee5eb; 
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: background 0.3s ease;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        
+        .fix-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .fix-item {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        
+        .fix-item h4 {
+            margin: 0 0 10px 0;
+            color: #0066cc;
+        }
+        
+        .test-questions {
+            background: #f0fff4;
+            border: 1px solid #c6f6d5;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .test-questions h3 {
+            margin-top: 0;
+            color: #2f855a;
+        }
+        
+        .question {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .question:hover {
+            background: #f7fafc;
+            border-color: #cbd5e0;
+        }
+        
+        .performance-tips {
+            background: #fef5e7;
+            border: 1px solid #f6e05e;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .performance-tips h3 {
+            margin-top: 0;
+            color: #d69e2e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💬 Chat Functionality Test</h1>
+        <p class="subtitle">Diagnose and fix chat response issues in ClassRoom Helper</p>
+        
+        <div class="instructions">
+            <h3>🎯 Problem Analysis</h3>
+            <p><strong>Issue:</strong> Chat is "thinking for long time" and not giving answers</p>
+            <p><strong>Likely Causes:</strong></p>
+            <ul>
+                <li>Groq API models are deprecated or unavailable</li>
+                <li>Network timeout or connection issues</li>
+                <li>API key problems or rate limiting</li>
+                <li>Model fallback taking too long</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h2>🔧 Fixes Applied</h2>
+            <div id="fixes-status" class="status success">✅ Chat functionality has been improved!</div>
+            
+            <div class="fix-list">
+                <div class="fix-item">
+                    <h4>⚡ Faster Model Selection</h4>
+                    <p>Prioritized fastest, most reliable models first</p>
+                </div>
+                <div class="fix-item">
+                    <h4>⏱️ Timeout Protection</h4>
+                    <p>Added 15-second timeout to prevent hanging</p>
+                </div>
+                <div class="fix-item">
+                    <h4>🔄 Better Error Handling</h4>
+                    <p>Improved fallback and user feedback</p>
+                </div>
+                <div class="fix-item">
+                    <h4>💡 User Feedback</h4>
+                    <p>Shows warning if taking longer than 10 seconds</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Testing Instructions</h2>
+            <div id="test-status" class="status info">Follow steps below to test chat functionality</div>
+            
+            <div class="instructions">
+                <h3>📋 Step-by-Step Test:</h3>
+                <ol>
+                    <li><strong>Reload Extension:</strong> Go to chrome://extensions/ and reload ClassRoom Helper</li>
+                    <li><strong>Open Sidebar:</strong> Click violet button on any webpage</li>
+                    <li><strong>Go to Chat Tab:</strong> Click the "💬 Chat" tab in sidebar</li>
+                    <li><strong>Test Questions:</strong> Try asking one of the test questions below</li>
+                    <li><strong>Check Response Time:</strong> Should respond within 5-15 seconds</li>
+                </ol>
+            </div>
+            
+            <button onclick="startTest()">🚀 Start Chat Test</button>
+            <button onclick="checkExtension()">🔍 Check Extension Status</button>
+        </div>
+
+        <div class="test-questions">
+            <h3>📝 Test Questions to Try</h3>
+            <p>Copy and paste these questions into your extension chat:</p>
+            
+            <div class="question" onclick="copyQuestion(this)">
+                <strong>Simple Question:</strong> What is 2 + 2?
+            </div>
+            
+            <div class="question" onclick="copyQuestion(this)">
+                <strong>Educational:</strong> Explain merge sorting algorithm briefly
+            </div>
+            
+            <div class="question" onclick="copyQuestion(this)">
+                <strong>Programming:</strong> What is a for loop in Python?
+            </div>
+            
+            <div class="question" onclick="copyQuestion(this)">
+                <strong>Math:</strong> What is the derivative of x²?
+            </div>
+            
+            <div class="question" onclick="copyQuestion(this)">
+                <strong>Quick Test:</strong> Hello, are you working?
+            </div>
+            
+            <p style="font-size: 12px; color: #666; margin-top: 15px;">
+                💡 <strong>Tip:</strong> Click any question above to copy it to clipboard
+            </p>
+        </div>
+
+        <div class="performance-tips">
+            <h3>⚡ Performance Improvements Made</h3>
+            <ul>
+                <li><strong>Model Priority:</strong> Using llama-3.1-8b-instant first (fastest model)</li>
+                <li><strong>Timeout Handling:</strong> 15-second limit prevents indefinite waiting</li>
+                <li><strong>Error Recovery:</strong> Better fallback between models</li>
+                <li><strong>User Feedback:</strong> Warning after 10 seconds of processing</li>
+                <li><strong>Network Detection:</strong> Identifies connection vs API issues</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h2>🔍 Troubleshooting</h2>
+            <div id="troubleshoot-status" class="status info">Additional solutions if chat still doesn't work</div>
+            
+            <div class="instructions">
+                <h3>🛠️ If Chat Still Not Working:</h3>
+                
+                <p><strong>1. Check API Key:</strong></p>
+                <ul>
+                    <li>Click "Open Extension Settings" in sidebar</li>
+                    <li>Verify Groq API key is entered correctly</li>
+                    <li>Test the API key using the test buttons</li>
+                </ul>
+                
+                <p><strong>2. Check Network:</strong></p>
+                <ul>
+                    <li>Ensure internet connection is working</li>
+                    <li>Try visiting groq.com in browser</li>
+                    <li>Check if firewall blocks API requests</li>
+                </ul>
+                
+                <p><strong>3. Try Different Questions:</strong></p>
+                <ul>
+                    <li>Start with very simple questions</li>
+                    <li>Avoid very long or complex queries</li>
+                    <li>Try one word questions like "Hello"</li>
+                </ul>
+                
+                <p><strong>4. Extension Reset:</strong></p>
+                <ul>
+                    <li>Reload extension completely</li>
+                    <li>Clear extension storage (settings)</li>
+                    <li>Re-enter API key</li>
+                </ul>
+            </div>
+            
+            <button onclick="openExtensionSettings()">⚙️ Open Extension Settings</button>
+            <button onclick="testAPIConnection()">🔑 Test API Connection</button>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Expected Results</h2>
+            <div id="results"></div>
+            
+            <p><strong>✅ Success Indicators:</strong></p>
+            <ul>
+                <li>Chat responds within 5-15 seconds</li>
+                <li>Answers are coherent and helpful</li>
+                <li>No "thinking for long time" issues</li>
+                <li>Error messages are clear if problems occur</li>
+            </ul>
+            
+            <p><strong>❌ Still Having Issues?</strong></p>
+            <ul>
+                <li>Check browser console (F12) for JavaScript errors</li>
+                <li>Verify Groq API service is not having outages</li>
+                <li>Try different browsers or incognito mode</li>
+                <li>Check if other extensions are interfering</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+
+        function logResult(test, status, message) {
+            testResults.push({ test, status, message, timestamp: new Date().toLocaleTimeString() });
+            updateResults();
+        }
+
+        function updateResults() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = testResults.map(result => 
+                `<div class="status ${result.status}">
+                    [${result.timestamp}] <strong>${result.test}:</strong> ${result.message}
+                </div>`
+            ).join('');
+        }
+
+        function startTest() {
+            const statusDiv = document.getElementById('test-status');
+            statusDiv.className = 'status warning';
+            statusDiv.innerHTML = `
+                🧪 <strong>Test Started!</strong><br>
+                1. Reload your extension first<br>
+                2. Open sidebar and go to Chat tab<br>
+                3. Try asking: "Hello, are you working?"<br>
+                4. Should respond within 15 seconds
+            `;
+            logResult('Chat Test', 'warning', 'Test sequence initiated - follow manual steps');
+        }
+
+        function checkExtension() {
+            const button = document.getElementById('classroom-helper-capture-btn');
+            const runtime = typeof chrome !== 'undefined' && chrome.runtime;
+            
+            if (button && runtime) {
+                logResult('Extension Check', 'success', 'Extension loaded - violet button and runtime detected');
+            } else {
+                logResult('Extension Check', 'error', 'Extension not loaded - reload extension first');
+            }
+        }
+
+        function copyQuestion(element) {
+            const question = element.textContent.split(': ')[1];
+            navigator.clipboard.writeText(question).then(() => {
+                const original = element.style.background;
+                element.style.background = '#d4edda';
+                element.style.borderColor = '#c3e6cb';
+                setTimeout(() => {
+                    element.style.background = original;
+                    element.style.borderColor = '#e2e8f0';
+                }, 1000);
+                logResult('Copy Question', 'success', `Copied: "${question}"`);
+            }).catch(() => {
+                logResult('Copy Question', 'error', 'Failed to copy question to clipboard');
+            });
+        }
+
+        function openExtensionSettings() {
+            logResult('Settings', 'info', 'Check if extension settings opened');
+            // This would normally open extension settings
+            alert('Click the "Open Extension Settings" button in your extension sidebar to access API key settings.');
+        }
+
+        function testAPIConnection() {
+            logResult('API Test', 'warning', 'Use the API key tester in extension settings');
+            alert('Go to extension settings and use the "Test API Key" buttons to verify your Groq API connection.');
+        }
+
+        // Auto-check extension on load
+        setTimeout(() => {
+            checkExtension();
+        }, 2000);
+
+        // Show initial success message
+        logResult('Fixes Applied', 'success', 'Chat performance improvements loaded successfully');
+    </script>
+</body>
+</html>

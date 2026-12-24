@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtTree Transfer Debug Tool</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            margin: 20px;
+            line-height: 1.4;
+        }
+        
+        .debug-panel {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .debug-title {
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .debug-value {
+            color: #ffff00;
+            margin-left: 20px;
+        }
+        
+        .debug-json {
+            background: #111;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            font-size: 12px;
+        }
+        
+        .test-button {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-family: inherit;
+        }
+        
+        .test-button:hover {
+            background: #6d28d9;
+        }
+        
+        .status-success { color: #00ff00; }
+        .status-error { color: #ff0000; }
+        .status-warning { color: #ffaa00; }
+    </style>
+</head>
+<body>
+    <h1>🌳 DoubtTree Transfer Debug Tool</h1>
+    
+    <div class="debug-panel">
+        <div class="debug-title">Extension Detection</div>
+        <div class="debug-value">Chrome Runtime: <span id="chrome-runtime"></span></div>
+        <div class="debug-value">Extension ID: <span id="extension-id"></span></div>
+        <div class="debug-value">ClassRoom Helper: <span id="extension-active"></span></div>
+    </div>
+    
+    <div class="debug-panel">
+        <div class="debug-title">Platform Detection</div>
+        <div class="debug-value">Current URL: <span id="current-url"></span></div>
+        <div class="debug-value">Detected Platform: <span id="detected-platform"></span></div>
+        <div class="debug-value">Learning Platform: <span id="learning-platform"></span></div>
+        <div class="debug-value">Video Context: <span id="video-context"></span></div>
+    </div>
+    
+    <div class="debug-panel">
+        <div class="debug-title">Transfer Testing</div>
+        <button class="test-button" onclick="testTransferGeneration()">Generate Test Transfer</button>
+        <button class="test-button" onclick="checkStoredTransfers()">Check Stored Transfers</button>
+        <button class="test-button" onclick="clearAllTransfers()">Clear All Transfers</button>
+    </div>
+    
+    <div class="debug-panel">
+        <div class="debug-title">Last Transfer Result</div>
+        <div id="transfer-result" class="debug-json">No transfer data yet...</div>
+    </div>
+    
+    <div class="debug-panel">
+        <div class="debug-title">Stored Transfers</div>
+        <div id="stored-transfers" class="debug-json">Loading...</div>
+    </div>
+    
+    <div class="debug-panel">
+        <div class="debug-title">Deep Link Test</div>
+        <div class="debug-value">Generated URL: <span id="generated-url">None</span></div>
+        <button class="test-button" onclick="testDeepLink()">Test Deep Link</button>
+    </div>
+
+    <script>
+        // Initialize debug info
+        function updateDebugInfo() {
+            document.getElementById('chrome-runtime').textContent = 
+                typeof chrome !== 'undefined' && chrome.runtime ? 'Available' : 'Not Available';
+                
+            document.getElementById('extension-id').textContent = 
+                typeof chrome !== 'undefined' && chrome.runtime ? chrome.runtime.id : 'N/A';
+                
+            document.getElementById('extension-active').textContent = 
+                typeof chrome !== 'undefined' && chrome.runtime ? 'Active' : 'Inactive';
+                
+            document.getElementById('current-url').textContent = window.location.href;
+            
+            // Simulate platform detection
+            const hostname = window.location.hostname;
+            let platform = 'Generic';
+            let learningPlatform = false;
+            
+            if (hostname.includes('youtube.com')) {
+                platform = 'YouTube';
+                learningPlatform = true;
+            } else if (hostname.includes('udemy.com')) {
+                platform = 'Udemy'; 
+                learningPlatform = true;
+            }
+            
+            document.getElementById('detected-platform').textContent = platform;
+            document.getElementById('learning-platform').textContent = learningPlatform ? 'Yes' : 'No';
+            document.getElementById('video-context').textContent = 
+                document.querySelector('video') ? 'Video Element Found' : 'No Video Element';
+        }
+        
+        // Test transfer generation
+        function testTransferGeneration() {
+            const testData = {
+                parentTopic: 'Debug Testing',
+                childTopic: 'Transfer Generation',
+                selectedText: 'This is a test of the DoubtTree transfer system with enough text to trigger the popup functionality and test the complete data flow from extension to web application.',
+                boardContent: 'Sample board content from OCR',
+                chatHistory: [
+                    {role: 'user', content: 'What is debugging?'},
+                    {role: 'assistant', content: 'Debugging is the process of finding and fixing bugs in code.'}
+                ],
+                timestamp: Date.now(),
+                metadata: {
+                    extensionVersion: '1.1.0',
+                    selectedTextLength: 150,
+                    hasContext: true
+                }
+            };
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                chrome.runtime.sendMessage(
+                    { action: 'prepareDoubtTreeTransfer', data: testData },
+                    (response) => {
+                        if (chrome.runtime.lastError) {
+                            document.getElementById('transfer-result').innerHTML = 
+                                `<span class="status-error">ERROR: ${chrome.runtime.lastError.message}</span>`;
+                            return;
+                        }
+                        
+                        if (response && response.success) {
+                            document.getElementById('transfer-result').innerHTML = 
+                                `<span class="status-success">SUCCESS</span>\n${JSON.stringify(response, null, 2)}`;
+                            document.getElementById('generated-url').textContent = response.deepLink;
+                        } else {
+                            document.getElementById('transfer-result').innerHTML = 
+                                `<span class="status-error">FAILED</span>\n${JSON.stringify(response, null, 2)}`;
+                        }
+                    }
+                );
+            } else {
+                document.getElementById('transfer-result').innerHTML = 
+                    '<span class="status-error">Chrome extension not available</span>';
+            }
+        }
+        
+        // Check stored transfers
+        function checkStoredTransfers() {
+            if (typeof chrome !== 'undefined' && chrome.storage) {
+                chrome.storage.local.get(null, (result) => {
+                    const transfers = {};
+                    Object.keys(result).forEach(key => {
+                        if (key.startsWith('doubttree_transfer_')) {
+                            transfers[key] = result[key];
+                        }
+                    });
+                    
+                    document.getElementById('stored-transfers').textContent = 
+                        JSON.stringify(transfers, null, 2);
+                });
+            } else {
+                document.getElementById('stored-transfers').innerHTML = 
+                    '<span class="status-error">Chrome storage not available</span>';
+            }
+        }
+        
+        // Clear all transfers
+        function clearAllTransfers() {
+            if (typeof chrome !== 'undefined' && chrome.storage) {
+                chrome.storage.local.get(null, (result) => {
+                    const keysToRemove = Object.keys(result).filter(key => 
+                        key.startsWith('doubttree_transfer_') || key === 'doubttree_transfer_registry'
+                    );
+                    
+                    if (keysToRemove.length > 0) {
+                        chrome.storage.local.remove(keysToRemove, () => {
+                            document.getElementById('stored-transfers').innerHTML = 
+                                `<span class="status-success">Cleared ${keysToRemove.length} transfers</span>`;
+                        });
+                    } else {
+                        document.getElementById('stored-transfers').innerHTML = 
+                            '<span class="status-warning">No transfers to clear</span>';
+                    }
+                });
+            }
+        }
+        
+        // Test deep link
+        function testDeepLink() {
+            const url = document.getElementById('generated-url').textContent;
+            if (url && url !== 'None') {
+                window.open(url, '_blank');
+            } else {
+                alert('Generate a transfer first to create a deep link');
+            }
+        }
+        
+        // Initialize
+        updateDebugInfo();
+        checkStoredTransfers();
+        
+        // Auto-refresh stored transfers every 5 seconds
+        setInterval(checkStoredTransfers, 5000);
+        
+        console.log('DoubtTree Transfer Debug Tool Ready');
+    </script>
+</body>
+</html>

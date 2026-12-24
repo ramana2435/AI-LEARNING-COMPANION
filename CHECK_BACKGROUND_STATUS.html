@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Background Script Status Check</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .container {
+      background: rgba(255,255,255,0.95);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      color: #333;
+    }
+    h1 { margin-top: 0; color: #667eea; }
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 5px;
+    }
+    button:hover { background: #5568d3; }
+    .log {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 15px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .status.success { background: #d4edda; color: #155724; }
+    .status.error { background: #f8d7da; color: #721c24; }
+    .status.info { background: #d1ecf1; color: #0c5460; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 Background Script Status Checker</h1>
+    <p>This tool checks if the background service worker is active and can receive messages.</p>
+    
+    <button onclick="checkBackgroundStatus()">Check Background Status</button>
+    <button onclick="sendOpenOptionsMessage()">Send openOptions Message</button>
+    <button onclick="wakeBackgroundScript()">Wake Background Script</button>
+    <button onclick="clearLog()">Clear Log</button>
+    
+    <div id="status"></div>
+    <div id="log" class="log">Ready to test...</div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const statusEl = document.getElementById('status');
+
+    function log(message, type = 'info') {
+      const timestamp = new Date().toLocaleTimeString();
+      logEl.textContent += `[${timestamp}] ${message}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+      console.log(message);
+    }
+
+    function showStatus(message, type) {
+      statusEl.innerHTML = `<div class="status ${type}">${message}</div>`;
+    }
+
+    function clearLog() {
+      logEl.textContent = 'Log cleared...\n';
+      statusEl.innerHTML = '';
+    }
+
+    async function checkBackgroundStatus() {
+      log('🔍 Checking if background script is active...');
+      
+      try {
+        // Send a test message to see if background responds
+        chrome.runtime.sendMessage({ action: 'ping', test: true }, (response) => {
+          if (chrome.runtime.lastError) {
+            log(`❌ ERROR: ${chrome.runtime.lastError.message}`, 'error');
+            showStatus('Background script is NOT responding or crashed', 'error');
+          } else if (response) {
+            log(`✅ Background script responded: ${JSON.stringify(response)}`);
+            showStatus('Background script is ACTIVE and responding', 'success');
+          } else {
+            log('⚠️ Background script received message but did not respond');
+            showStatus('Background script may be active but not handling this message', 'info');
+          }
+        });
+      } catch (error) {
+        log(`❌ Exception: ${error.message}`, 'error');
+        showStatus('Failed to communicate with background script', 'error');
+      }
+    }
+
+    async function sendOpenOptionsMessage() {
+      log('📤 Sending openOptions message to background...');
+      
+      try {
+        chrome.runtime.sendMessage({ action: 'openOptions' }, (response) => {
+          if (chrome.runtime.lastError) {
+            log(`❌ ERROR: ${chrome.runtime.lastError.message}`, 'error');
+            showStatus('openOptions message failed', 'error');
+          } else if (response && response.success) {
+            log(`✅ SUCCESS: ${JSON.stringify(response)}`);
+            showStatus('Options page should have opened!', 'success');
+          } else {
+            log(`⚠️ Response: ${JSON.stringify(response)}`);
+            showStatus('Message sent but options page may not have opened', 'info');
+          }
+        });
+        
+        // Also check console
+        setTimeout(() => {
+          log('📋 Check browser console (F12) for background script logs');
+        }, 500);
+        
+      } catch (error) {
+        log(`❌ Exception: ${error.message}`, 'error');
+        showStatus('Failed to send openOptions message', 'error');
+      }
+    }
+
+    async function wakeBackgroundScript() {
+      log('⏰ Attempting to wake background script...');
+      
+      // Send multiple messages to ensure background wakes up
+      const messages = [
+        { action: 'ping' },
+        { action: 'testApiKey', apiKey: 'test' },
+        { action: 'openOptions' }
+      ];
+      
+      for (const msg of messages) {
+        chrome.runtime.sendMessage(msg, (response) => {
+          if (chrome.runtime.lastError) {
+            log(`⚠️ ${msg.action}: ${chrome.runtime.lastError.message}`);
+          } else {
+            log(`✅ ${msg.action}: ${JSON.stringify(response) || 'No response'}`);
+          }
+        });
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      
+      log('Wake attempt complete. Try "Check Background Status" again.');
+    }
+
+    // Auto-check on load
+    window.addEventListener('load', () => {
+      setTimeout(checkBackgroundStatus, 500);
+    });
+  </script>
+</body>
+</html>

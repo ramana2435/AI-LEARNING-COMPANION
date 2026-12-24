@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extension Context Fix - ClassRoom Helper</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .error-card {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(5, 150, 105, 0.3);
+        }
+        
+        .steps {
+            text-align: left;
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .steps li {
+            margin: 10px 0;
+            padding-left: 10px;
+        }
+        
+        .success {
+            color: #10b981;
+        }
+        
+        .warning {
+            color: #f59e0b;
+        }
+        
+        .code {
+            background: rgba(0,0,0,0.4);
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="error-card">
+            <div class="icon">🚨</div>
+            <h1>Extension Context Invalidated</h1>
+            <p><strong>Error:</strong> "Extension context invalidated"</p>
+            <p>This happens when Chrome extension is reloaded while content scripts are still running.</p>
+        </div>
+
+        <div class="error-card">
+            <h2>🔧 Immediate Fix</h2>
+            <p>The floating button won't work until you refresh the page:</p>
+            <button onclick="refreshPage()">🔄 Refresh This Page</button>
+            <p class="warning">⚠️ This will reload the current webpage</p>
+        </div>
+
+        <div class="error-card">
+            <h2>🎯 Why This Happens</h2>
+            <div class="steps">
+                <ol>
+                    <li>You loaded/reloaded the ClassRoom Helper extension</li>
+                    <li>The old content scripts are still running on open pages</li>
+                    <li>When you click the button, it can't communicate with the extension</li>
+                    <li>Result: "Extension context invalidated" error</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="error-card">
+            <h2>✅ Complete Solution</h2>
+            <div class="steps">
+                <h3>For This Page:</h3>
+                <ol>
+                    <li>Click "Refresh This Page" above</li>
+                    <li>After refresh, the floating button will work normally</li>
+                </ol>
+                
+                <h3>For All Open Pages:</h3>
+                <ol>
+                    <li>Close all Chrome tabs with ClassRoom Helper</li>
+                    <li>Open new tabs</li>
+                    <li>The extension will work properly on new pages</li>
+                </ol>
+                
+                <h3>Prevention:</h3>
+                <ol>
+                    <li>Avoid reloading extensions while using them</li>
+                    <li>If you must reload, refresh all active pages afterward</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="error-card">
+            <h2>🧪 Test Extension Status</h2>
+            <button onclick="testExtension()">Test Extension Context</button>
+            <div id="testResults" class="code" style="display: none;"></div>
+        </div>
+
+        <div class="error-card">
+            <h2>🛠️ Alternative Actions</h2>
+            <button onclick="openExtensions()">Open Extensions Page</button>
+            <button onclick="openNewTab()">Open New Tab</button>
+            <button onclick="goBack()">Go Back</button>
+        </div>
+    </div>
+
+    <script>
+        function refreshPage() {
+            if (confirm('This will refresh the current page. Continue?')) {
+                window.location.reload();
+            }
+        }
+
+        function testExtension() {
+            const results = document.getElementById('testResults');
+            results.style.display = 'block';
+            results.innerHTML = 'Testing extension context...\n';
+
+            // Test Chrome extension APIs
+            const tests = [];
+
+            // Test runtime
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                if (chrome.runtime.id) {
+                    tests.push('✅ chrome.runtime.id: Available');
+                } else {
+                    tests.push('❌ chrome.runtime.id: Invalid (extension reloaded)');
+                }
+            } else {
+                tests.push('❌ chrome.runtime: Not available');
+            }
+
+            // Test storage
+            if (typeof chrome !== 'undefined' && chrome.storage) {
+                tests.push('✅ chrome.storage: Available');
+            } else {
+                tests.push('❌ chrome.storage: Not available');
+            }
+
+            // Test for content script elements
+            const button = document.getElementById('classroom-helper-capture-btn');
+            if (button) {
+                tests.push('✅ Floating button: Found on page');
+            } else {
+                tests.push('❌ Floating button: Not found');
+            }
+
+            // Test debug object
+            if (window.classroomHelperDebug) {
+                tests.push('✅ Debug object: Available');
+                
+                try {
+                    const state = window.classroomHelperDebug.getState();
+                    tests.push(`ℹ️ Extension state: ${JSON.stringify(state)}`);
+                } catch (e) {
+                    tests.push(`❌ Debug state error: ${e.message}`);
+                }
+            } else {
+                tests.push('❌ Debug object: Not available');
+            }
+
+            results.innerHTML = tests.join('\n');
+
+            // Recommendation
+            const hasErrors = tests.some(test => test.startsWith('❌'));
+            if (hasErrors) {
+                results.innerHTML += '\n\n🚨 RECOMMENDATION: Refresh this page to fix extension context issues.';
+            } else {
+                results.innerHTML += '\n\n✅ Extension appears to be working correctly.';
+            }
+        }
+
+        function openExtensions() {
+            if (typeof chrome !== 'undefined' && chrome.tabs) {
+                chrome.tabs.create({ url: 'chrome://extensions/' });
+            } else {
+                window.open('chrome://extensions/', '_blank');
+            }
+        }
+
+        function openNewTab() {
+            window.open('about:blank', '_blank');
+        }
+
+        function goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.close();
+            }
+        }
+
+        // Auto-test on load
+        window.addEventListener('load', () => {
+            setTimeout(testExtension, 500);
+        });
+
+        // Show current URL for context
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.location.href !== 'about:blank') {
+                const urlInfo = document.createElement('p');
+                urlInfo.innerHTML = `<strong>Current page:</strong> ${window.location.href}`;
+                urlInfo.style.fontSize = '12px';
+                urlInfo.style.opacity = '0.7';
+                document.querySelector('.container').appendChild(urlInfo);
+            }
+        });
+    </script>
+</body>
+</html>

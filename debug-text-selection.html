@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Text Selection Debug Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .test-text {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+        .highlight {
+            background: linear-gradient(120deg, #ffeaa7 0%, #fab1a0 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .highlight:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        .debug-info {
+            background: rgba(0, 0, 0, 0.7);
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin: 10px 0;
+            border: 1px solid #00ff00;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .status {
+            background: rgba(52, 152, 219, 0.2);
+            border: 2px solid #3498db;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .success { border-color: #27ae60; background: rgba(39, 174, 96, 0.2); }
+        .error { border-color: #e74c3c; background: rgba(231, 76, 60, 0.2); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Text Selection Debug Test</h1>
+        <p>This page will help us debug why the DoubtTree popup isn't appearing</p>
+        
+        <div class="status" id="extension-status">
+            <h3>🔧 Extension Status</h3>
+            <div id="extension-check">Checking extension...</div>
+        </div>
+
+        <div class="status" id="selection-status">
+            <h3>📝 Selection Monitoring</h3>
+            <div id="selection-info">Ready to monitor text selection</div>
+        </div>
+
+        <div class="test-text">
+            <h2>📚 Test Content - Highlight Any Text Below</h2>
+            
+            <p>
+                Try highlighting this text: <span class="highlight">Machine Learning</span> is a subset of artificial intelligence 
+                that focuses on algorithms and statistical models that computer systems use to effectively perform 
+                a specific task without using explicit instructions.
+            </p>
+            
+            <p>
+                Key concepts include: <span class="highlight">Neural Networks</span>, 
+                <span class="highlight">Deep Learning</span>, <span class="highlight">Supervised Learning</span>, 
+                and <span class="highlight">Unsupervised Learning</span>.
+            </p>
+            
+            <p>
+                Popular frameworks are <span class="highlight">TensorFlow</span>, <span class="highlight">PyTorch</span>, 
+                and <span class="highlight">Scikit-learn</span> for implementing machine learning algorithms.
+            </p>
+        </div>
+
+        <div class="debug-info" id="debug-log">
+            <div><strong>🐛 Debug Log:</strong></div>
+            <div id="log-content">Waiting for text selection...</div>
+        </div>
+
+        <div class="status">
+            <h3>📋 Instructions</h3>
+            <ol>
+                <li><strong>Look for violet extension button</strong> at bottom-right of page</li>
+                <li><strong>Highlight any text above</strong> (drag mouse to select)</li>
+                <li><strong>Watch debug log</strong> for detailed information</li>
+                <li><strong>Check if DoubtTree popup appears</strong> in sidebar</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        let logCount = 0;
+        const maxLogs = 50;
+        
+        function addLog(message, type = 'info') {
+            const logContent = document.getElementById('log-content');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            
+            let color = '#00ff00';
+            if (type === 'error') color = '#ff4444';
+            if (type === 'warning') color = '#ffaa00';
+            if (type === 'success') color = '#44ff44';
+            
+            logEntry.style.color = color;
+            logEntry.innerHTML = `[${timestamp}] ${message}`;
+            
+            logContent.appendChild(logEntry);
+            logCount++;
+            
+            // Keep only last 50 logs
+            if (logCount > maxLogs) {
+                logContent.removeChild(logContent.firstChild);
+                logCount--;
+            }
+            
+            // Scroll to bottom
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        // Check for extension presence
+        function checkExtension() {
+            const extensionBtn = document.getElementById('classroom-helper-capture-btn');
+            const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+            
+            const extensionCheck = document.getElementById('extension-check');
+            const extensionStatus = document.getElementById('extension-status');
+            
+            if (extensionBtn) {
+                extensionCheck.innerHTML = '✅ Extension button found - Extension is loaded correctly';
+                extensionStatus.classList.add('success');
+                addLog('✅ Extension button detected', 'success');
+                
+                if (sidebar) {
+                    addLog('✅ Sidebar iframe detected', 'success');
+                } else {
+                    addLog('⚠️ Sidebar iframe not found', 'warning');
+                }
+            } else {
+                extensionCheck.innerHTML = '❌ Extension button NOT found - Extension not loaded properly';
+                extensionStatus.classList.add('error');
+                addLog('❌ Extension button NOT detected', 'error');
+                addLog('💡 Solution: Go to chrome://extensions/ → ClassRoom Helper → RELOAD', 'warning');
+            }
+        }
+
+        // Monitor text selection with detailed logging
+        document.addEventListener('mouseup', (e) => {
+            addLog('🖱️ Mouse up event detected');
+            
+            // Check if clicking on extension elements
+            if (e.target.closest('#classroom-helper-capture-btn') ||
+                e.target.closest('#classroom-helper-sidebar-iframe') ||
+                e.target.closest('#classroom-helper-tooltip')) {
+                addLog('🚫 Clicked on extension element, ignoring');
+                return;
+            }
+            
+            setTimeout(() => {
+                const selectedText = window.getSelection().toString().trim();
+                addLog(`📝 Selected text: "${selectedText}" (length: ${selectedText.length})`);
+                
+                if (selectedText.length < 5) {
+                    addLog('❌ Text too short (< 5 chars), not triggering popup', 'warning');
+                    return;
+                }
+                
+                if (selectedText.length > 300) {
+                    addLog('❌ Text too long (> 300 chars), not triggering popup', 'warning');
+                    return;
+                }
+                
+                const wordCount = selectedText.split(' ').length;
+                addLog(`📊 Word count: ${wordCount}`);
+                
+                if (wordCount < 2) {
+                    addLog('❌ Single word selection, not triggering popup (use double-click for explanations)', 'warning');
+                    return;
+                }
+                
+                addLog('✅ Selection meets criteria, should trigger DoubtTree popup', 'success');
+                
+                // Check if extension context is valid
+                if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id) {
+                    addLog('✅ Extension context is valid', 'success');
+                } else {
+                    addLog('❌ Extension context invalid or not available', 'error');
+                }
+                
+                // Update selection status
+                const selectionInfo = document.getElementById('selection-info');
+                const selectionStatus = document.getElementById('selection-status');
+                selectionInfo.innerHTML = `✅ Valid selection: "${selectedText}" - Popup should appear in sidebar`;
+                selectionStatus.classList.add('success');
+                
+                // Check for popup after delay
+                setTimeout(() => {
+                    const popup = document.querySelector('#doubttree-popup');
+                    if (popup && !popup.classList.contains('hidden')) {
+                        addLog('🌳 DoubtTree popup detected and visible!', 'success');
+                    } else {
+                        addLog('❌ DoubtTree popup NOT visible - checking sidebar...', 'error');
+                        
+                        // Check if sidebar is open
+                        const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+                        if (sidebar && sidebar.classList.contains('open')) {
+                            addLog('✅ Sidebar is open, popup should be inside', 'success');
+                        } else {
+                            addLog('❌ Sidebar is not open, extension communication failed', 'error');
+                        }
+                    }
+                }, 2000);
+                
+            }, 150);
+        });
+
+        // Listen for extension messages
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.action) {
+                addLog(`📨 Received message: ${event.data.action}`, 'success');
+                
+                if (event.data.action === 'showDoubtTreePopup') {
+                    addLog('🌳 DoubtTree popup message received!', 'success');
+                } else if (event.data.action.includes('sidebar')) {
+                    addLog(`📱 Sidebar message: ${event.data.action}`, 'success');
+                }
+            }
+        });
+
+        // Initialize
+        addLog('🚀 Debug page initialized');
+        addLog('📋 Instructions: Highlight any text above to test DoubtTree popup');
+        
+        // Check extension after page load
+        setTimeout(checkExtension, 2000);
+        
+        // Periodic extension check
+        setInterval(checkExtension, 10000);
+
+        console.log('🔍 Text Selection Debug Test loaded');
+        console.log('📝 Highlight any text to see detailed debug information');
+    </script>
+</body>
+</html>

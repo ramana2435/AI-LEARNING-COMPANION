@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Speech Capture Fixes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin-bottom: 10px;
+        }
+        .test-steps {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #1a73e8;
+            margin: 10px 0;
+        }
+        .test-steps ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .test-steps li {
+            margin: 8px 0;
+        }
+        .expected {
+            background: #e8f5e9;
+            padding: 15px;
+            border-left: 4px solid #4caf50;
+            margin: 10px 0;
+        }
+        .expected-title {
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 8px;
+        }
+        .expected ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+        .pass-fail {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+        .btn-pass {
+            background: #4caf50;
+            color: white;
+        }
+        .btn-fail {
+            background: #f44336;
+            color: white;
+        }
+        .status {
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .status-pass {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        .status-fail {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .note {
+            background: #fff3cd;
+            padding: 12px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        .summary {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            border-left: 4px solid #2196f3;
+        }
+        .summary-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+        .youtube-link {
+            background: #ff0000;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .youtube-link:hover {
+            background: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Speech Capture Fix Verification</h1>
+    <p>Test the fixes applied to lecture-speech-capture.js</p>
+
+    <div class="note">
+        <strong>⚠️ Before Starting:</strong><br>
+        1. Reload the extension: chrome://extensions/ → Click reload button<br>
+        2. Open a YouTube video with captions in another tab<br>
+        3. Open the extension sidebar on that YouTube tab<br>
+        4. Keep DevTools console open (F12) to see logs
+    </div>
+
+    <!-- Test 1 -->
+    <div class="test-card">
+        <div class="test-title">Test 1: Captions ON + Video Paused</div>
+        
+        <div class="test-steps">
+            <strong>Steps:</strong>
+            <ol>
+                <li>Go to YouTube video with captions available</li>
+                <li>Click CC button to enable captions (white/highlighted)</li>
+                <li><strong>PAUSE the video</strong></li>
+                <li>Open ClassRoom Helper sidebar</li>
+                <li>Go to "Class Notes" tab</li>
+                <li>Click "Start Class Session"</li>
+                <li>Observe the Speech section status</li>
+            </ol>
+        </div>
+
+        <div class="expected">
+            <div class="expected-title">✅ Expected Results (BEFORE playing video):</div>
+            <ul>
+                <li><strong>Speech Status:</strong> "Capturing" or "Active" (NOT "Unavailable")</li>
+                <li><strong>Speech Source:</strong> "YouTube Captions"</li>
+                <li><strong>Speech Count:</strong> 0 (no text captured yet - video is paused)</li>
+                <li><strong>Console:</strong> "✅ Captions ENABLED - ready to capture"</li>
+            </ul>
+        </div>
+
+        <div class="expected">
+            <div class="expected-title">✅ Then: Play the video and observe:</div>
+            <ul>
+                <li>Speech count should start increasing</li>
+                <li>Console: "[ClassNotes] ✅ Speech chunk #1 captured"</li>
+                <li>Chunks contain real caption text (check console logs)</li>
+            </ul>
+        </div>
+
+        <div class="pass-fail">
+            <button class="btn btn-pass" onclick="markTest(1, true)">✅ PASS</button>
+            <button class="btn btn-fail" onclick="markTest(1, false)">❌ FAIL</button>
+        </div>
+        <div id="test-1-status" class="status status-pending">⏳ Pending Test</div>
+    </div>
+
+    <!-- Test 2 -->
+    <div class="test-card">
+        <div class="test-title">Test 2: Captions OFF</div>
+        
+        <div class="test-steps">
+            <strong>Steps:</strong>
+            <ol>
+                <li>Go to YouTube video with captions available</li>
+                <li>Ensure CC button is OFF (gray/not highlighted)</li>
+                <li>Open ClassRoom Helper sidebar</li>
+                <li>Go to "Class Notes" tab</li>
+                <li>Click "Start Class Session"</li>
+                <li>Wait 5 seconds and observe</li>
+            </ol>
+        </div>
+
+        <div class="expected">
+            <div class="expected-title">✅ Expected Results:</div>
+            <ul>
+                <li><strong>Speech Status:</strong> "Unavailable"</li>
+                <li><strong>Message:</strong> "Click CC button to enable" (or similar guidance)</li>
+                <li><strong>Console:</strong> "⚠️ Captions available but DISABLED"</li>
+            </ul>
+        </div>
+
+        <div class="expected">
+            <div class="expected-title">✅ Then: Enable CC button and observe:</div>
+            <ul>
+                <li>Status should change to "Capturing" within 2-5 seconds</li>
+                <li>Source should show "YouTube Captions"</li>
+            </ul>
+        </div>
+
+        <div class="pass-fail">
+            <button class="btn btn-pass" onclick="markTest(2, true)">✅ PASS</button>
+            <button class="btn btn-fail" onclick="markTest(2, false)">❌ FAIL</button>
+        </div>
+        <div id="test-2-status" class="status status-pending">⏳ Pending Test</div>
+    </div>
+
+    <!-- Test 3 -->
+    <div class="test-card">
+        <div class="test-title">Test 3: Video Without Captions</div>
+        
+        <div class="test-steps">
+            <strong>Steps:</strong>
+            <ol>
+                <li>Find a YouTube video with NO captions available</li>
+                <li>(Videos without CC button at all)</li>
+                <li>Open ClassRoom Helper sidebar</li>
+                <li>Go to "Class Notes" tab</li>
+                <li>Click "Start Class Session"</li>
+                <li>Wait 30-40 seconds</li>
+            </ol>
+        </div>
+
+        <div class="expected">
+            <div class="expected-title">✅ Expected Results:</div>
+            <ul>
+                <li><strong>Speech Status:</strong> "Unavailable" (after timeout)</li>
+                <li><strong>Message:</strong> "Video has no captions" or "No captions available"</li>
+                <li><strong>Console:</strong> No repeated errors or spam</li>
+                <li><strong>Visual/OCR:</strong> Should still work independently</li>
+            </ul>
+        </div>
+
+        <div class="pass-fail">
+            <button class="btn btn-pass" onclick="markTest(3, true)">✅ PASS</button>
+            <button class="btn btn-fail" onclick="markTest(3, false)">❌ FAIL</button>
+        </div>
+        <div id="test-3-status" class="status status-pending">⏳ Pending Test</div>
+    </div>
+
+    <!-- Test 4 -->
+    <div class="test-card">
+        <div class="test-title">Test 4: OCR Still Works</div>
+        
+        <div class="test-steps">
+            <strong>Steps:</strong>
+            <ol>
+                <li>Go to any YouTube video (educational content with visible text)</li>
+                <li>Start Class Session</li>
+                <li>Let it run for 15-20 seconds</li>
+                <li>Observe all three capture types</li>
+            </ol>
+        </div>
+
+        <div class="expected">
+            <div class="expected-title">✅ Expected Results:</div>
+            <ul>
+                <li><strong>Visual Status:</strong> "Capturing"</li>
+                <li><strong>Visual Count:</strong> Increases (frame captures)</li>
+                <li><strong>OCR Status:</strong> "Processing" or "Ready"</li>
+                <li><strong>OCR Count:</strong> Increases (text extracted from frames)</li>
+                <li><strong>Console:</strong> "[ClassNotes-OCR] ✅ OCR chunk #X added successfully"</li>
+                <li><strong>No Tesseract errors</strong> blocking OCR</li>
+            </ul>
+        </div>
+
+        <div class="pass-fail">
+            <button class="btn btn-pass" onclick="markTest(4, true)">✅ PASS</button>
+            <button class="btn btn-fail" onclick="markTest(4, false)">❌ FAIL</button>
+        </div>
+        <div id="test-4-status" class="status status-pending">⏳ Pending Test</div>
+    </div>
+
+    <!-- Test 5 -->
+    <div class="test-card">
+        <div class="test-title">Test 5: Settings Button</div>
+        
+        <div class="test-steps">
+            <strong>Steps:</strong>
+            <ol>
+                <li>Open ClassRoom Helper sidebar</li>
+                <li>Click the gear/settings icon in top-right</li>
+                <li>Watch for popup blocker notification</li>
+            </ol>
+        </div>
+
+        <div class="expected">
+            <div class="expected-title">✅ Expected Results:</div>
+            <ul>
+                <li>Options page opens in new tab</li>
+                <li>Can see "Groq API Key" and "OCR.space API Key" fields</li>
+                <li>Can save settings</li>
+            </ul>
+            <div style="margin-top: 10px; font-size: 13px; color: #666;">
+                <strong>If fails:</strong> Check browser console + background service worker console (chrome://extensions → Details → Service Worker → Inspect)
+            </div>
+        </div>
+
+        <div class="pass-fail">
+            <button class="btn btn-pass" onclick="markTest(5, true)">✅ PASS</button>
+            <button class="btn btn-fail" onclick="markTest(5, false)">❌ FAIL</button>
+        </div>
+        <div id="test-5-status" class="status status-pending">⏳ Pending Test</div>
+    </div>
+
+    <div class="summary">
+        <div class="summary-title">📊 Test Summary</div>
+        <div id="summary-text">Complete all tests to see summary</div>
+        <div id="summary-result" style="font-size: 24px; margin-top: 15px; text-align: center;"></div>
+    </div>
+
+    <div class="note" style="margin-top: 30px;">
+        <strong>📝 Quick YouTube Test Links:</strong><br>
+        Use these videos for testing:<br>
+        <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" class="youtube-link">
+            Test Video 1 (Has Captions)
+        </a>
+        <br>
+        Search "Khan Academy" or "Crash Course" for educational videos with captions
+    </div>
+
+    <script>
+        const testResults = {
+            1: null,
+            2: null,
+            3: null,
+            4: null,
+            5: null
+        };
+
+        function markTest(testNum, passed) {
+            testResults[testNum] = passed;
+            
+            const statusEl = document.getElementById(`test-${testNum}-status`);
+            if (passed) {
+                statusEl.className = 'status status-pass';
+                statusEl.textContent = '✅ PASSED';
+            } else {
+                statusEl.className = 'status status-fail';
+                statusEl.textContent = '❌ FAILED - Review console logs and report errors';
+            }
+            
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const results = Object.values(testResults);
+            const completed = results.filter(r => r !== null).length;
+            const passed = results.filter(r => r === true).length;
+            const failed = results.filter(r => r === false).length;
+            
+            const summaryText = document.getElementById('summary-text');
+            const summaryResult = document.getElementById('summary-result');
+            
+            summaryText.innerHTML = `
+                <strong>Tests Completed:</strong> ${completed} / 5<br>
+                <strong>Passed:</strong> ${passed}<br>
+                <strong>Failed:</strong> ${failed}<br>
+                <strong>Pending:</strong> ${5 - completed}
+            `;
+            
+            if (completed === 5) {
+                if (failed === 0) {
+                    summaryResult.textContent = '🎉 All Tests Passed!';
+                    summaryResult.style.color = '#2e7d32';
+                } else {
+                    summaryResult.textContent = `⚠️ ${failed} Test(s) Failed`;
+                    summaryResult.style.color = '#c62828';
+                }
+            } else {
+                summaryResult.textContent = '⏳ Testing in progress...';
+                summaryResult.style.color = '#856404';
+            }
+        }
+
+        // Initialize summary
+        updateSummary();
+    </script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sidebar Test - ClassRoom Helper</title>
+    <script src="chrome-mock.js"></script>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #111;
+            color: #fff;
+            height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .test-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .control-panel {
+            background: #222;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background: #6d28d9;
+        }
+        
+        .status {
+            background: #000;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+        
+        .error {
+            color: #ff6b6b;
+        }
+        
+        .success {
+            color: #51cf66;
+        }
+        
+        .info {
+            color: #74c0fc;
+        }
+        
+        /* These are copies of the actual extension styles for testing */
+        #classroom-helper-capture-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #5b21b6);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.2);
+            box-shadow: 0 6px 20px rgba(124,58,237,.4), inset 0 1px 0 rgba(255,255,255,.2);
+            cursor: pointer;
+            z-index: 2147483647;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: right .3s cubic-bezier(.4,0,.2,1), transform .2s, opacity .2s;
+        }
+
+        #classroom-helper-capture-btn:hover {
+            background: linear-gradient(135deg, #6d28d9, #5b21b6);
+            transform: scale(1.08);
+            box-shadow: 0 8px 26px rgba(124,58,237,.55);
+        }
+
+        #classroom-helper-capture-btn.sidebar-open {
+            right: 424px;
+        }
+
+        #classroom-helper-sidebar-iframe {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 400px;
+            height: 100%;
+            border: none;
+            z-index: 2147483646;
+            box-shadow: -10px 0 40px rgba(0,0,0,.4);
+            transition: right .3s cubic-bezier(.4,0,.2,1);
+            background: #1a1a1a;
+            border-left: 1px solid #333;
+        }
+
+        #classroom-helper-sidebar-iframe.open {
+            right: 0;
+        }
+
+        #classroom-helper-tooltip {
+            position: fixed;
+            bottom: 28px;
+            right: 84px;
+            background: rgba(15,17,23,.92);
+            color: #f3f4f6;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            font-family: system-ui, -apple-system, sans-serif;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .15s ease, right .3s cubic-bezier(.4,0,.2,1);
+            z-index: 2147483645;
+            white-space: nowrap;
+            border: 1px solid rgba(255,255,255,.08);
+            box-shadow: 0 4px 12px rgba(0,0,0,.3);
+        }
+
+        #classroom-helper-tooltip.visible {
+            opacity: 1;
+        }
+
+        #classroom-helper-tooltip.sidebar-open {
+            right: 500px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-content">
+        <h1>ClassRoom Helper Sidebar Test</h1>
+        <p>This page will test the floating button and sidebar functionality in isolation.</p>
+        
+        <div class="control-panel">
+            <h3>Manual Tests</h3>
+            <button onclick="testDirectOpen()">Test: Open Sidebar Directly</button>
+            <button onclick="testDirectClose()">Test: Close Sidebar Directly</button>
+            <button onclick="testButtonClick()">Test: Simulate Button Click</button>
+            <button onclick="testAnimation()">Test: CSS Animation Only</button>
+            <button onclick="resetState()">Reset State</button>
+        </div>
+        
+        <div class="control-panel">
+            <h3>Debug Info</h3>
+            <div id="status" class="status">Loading...</div>
+        </div>
+        
+        <div class="control-panel">
+            <h3>Element Inspection</h3>
+            <button onclick="inspectElements()">Inspect DOM Elements</button>
+            <button onclick="inspectStyles()">Inspect Computed Styles</button>
+        </div>
+    </div>
+
+    <script>
+        const status = document.getElementById('status');
+        let logBuffer = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = `[${timestamp}] ${message}`;
+            logBuffer.push({ message: entry, type });
+            
+            if (logBuffer.length > 20) {
+                logBuffer.shift();
+            }
+            
+            updateStatusDisplay();
+            console.log(entry);
+        }
+
+        function updateStatusDisplay() {
+            status.innerHTML = logBuffer.map(entry => 
+                `<div class="${entry.type}">${entry.message}</div>`
+            ).join('');
+            status.scrollTop = status.scrollHeight;
+        }
+
+        function testDirectOpen() {
+            log('Testing direct sidebar open...', 'info');
+            
+            if (window.classroomHelperDebug && window.classroomHelperDebug.openSidebar) {
+                window.classroomHelperDebug.openSidebar();
+                log('Called window.classroomHelperDebug.openSidebar()', 'success');
+            } else {
+                log('window.classroomHelperDebug not available, testing manual method', 'error');
+                
+                const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+                const button = document.getElementById('classroom-helper-capture-btn');
+                
+                if (iframe && button) {
+                    iframe.classList.add('open');
+                    button.classList.add('sidebar-open');
+                    log('Manually added CSS classes', 'success');
+                } else {
+                    log(`Elements not found - iframe: ${!!iframe}, button: ${!!button}`, 'error');
+                }
+            }
+        }
+
+        function testDirectClose() {
+            log('Testing direct sidebar close...', 'info');
+            
+            if (window.classroomHelperDebug && window.classroomHelperDebug.closeSidebar) {
+                window.classroomHelperDebug.closeSidebar();
+                log('Called window.classroomHelperDebug.closeSidebar()', 'success');
+            } else {
+                const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+                const button = document.getElementById('classroom-helper-capture-btn');
+                
+                if (iframe && button) {
+                    iframe.classList.remove('open');
+                    button.classList.remove('sidebar-open');
+                    log('Manually removed CSS classes', 'success');
+                } else {
+                    log(`Elements not found for close`, 'error');
+                }
+            }
+        }
+
+        function testButtonClick() {
+            log('Testing button click simulation...', 'info');
+            
+            const button = document.getElementById('classroom-helper-capture-btn');
+            if (button) {
+                log('Button found, triggering click event', 'info');
+                button.click();
+                
+                setTimeout(() => {
+                    const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+                    if (iframe) {
+                        const isOpen = iframe.classList.contains('open');
+                        log(`After button click - sidebar is ${isOpen ? 'OPEN' : 'CLOSED'}`, isOpen ? 'success' : 'error');
+                    }
+                }, 200);
+            } else {
+                log('Button not found!', 'error');
+            }
+        }
+
+        function testAnimation() {
+            log('Testing CSS animation only...', 'info');
+            
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            if (iframe) {
+                const isCurrentlyOpen = iframe.classList.contains('open');
+                
+                if (isCurrentlyOpen) {
+                    iframe.classList.remove('open');
+                    log('Removed "open" class - sidebar should slide out', 'info');
+                } else {
+                    iframe.classList.add('open');
+                    log('Added "open" class - sidebar should slide in', 'info');
+                }
+                
+                setTimeout(() => {
+                    const computedStyle = window.getComputedStyle(iframe);
+                    log(`Sidebar right position: ${computedStyle.right}`, 'info');
+                }, 350); // After animation completes
+            } else {
+                log('Iframe not found for animation test', 'error');
+            }
+        }
+
+        function resetState() {
+            log('Resetting all states...', 'info');
+            
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            const button = document.getElementById('classroom-helper-capture-btn');
+            const tooltip = document.getElementById('classroom-helper-tooltip');
+            
+            [iframe, button, tooltip].forEach(el => {
+                if (el) {
+                    el.classList.remove('open', 'sidebar-open', 'visible');
+                }
+            });
+            
+            log('All elements reset to closed state', 'success');
+        }
+
+        function inspectElements() {
+            log('=== DOM ELEMENT INSPECTION ===', 'info');
+            
+            const elements = {
+                button: document.getElementById('classroom-helper-capture-btn'),
+                iframe: document.getElementById('classroom-helper-sidebar-iframe'),
+                tooltip: document.getElementById('classroom-helper-tooltip')
+            };
+            
+            Object.entries(elements).forEach(([name, el]) => {
+                if (el) {
+                    log(`${name}: EXISTS - classes: "${el.className}"`, 'success');
+                } else {
+                    log(`${name}: NOT FOUND`, 'error');
+                }
+            });
+            
+            if (window.classroomHelperDebug) {
+                const state = window.classroomHelperDebug.getState();
+                log(`Debug state: ${JSON.stringify(state, null, 2)}`, 'info');
+            } else {
+                log('classroomHelperDebug object not available', 'error');
+            }
+        }
+
+        function inspectStyles() {
+            log('=== COMPUTED STYLES INSPECTION ===', 'info');
+            
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            if (iframe) {
+                const style = window.getComputedStyle(iframe);
+                log(`Iframe position: ${style.position}`, 'info');
+                log(`Iframe right: ${style.right}`, 'info');
+                log(`Iframe width: ${style.width}`, 'info');
+                log(`Iframe height: ${style.height}`, 'info');
+                log(`Iframe z-index: ${style.zIndex}`, 'info');
+                log(`Iframe display: ${style.display}`, 'info');
+                log(`Iframe visibility: ${style.visibility}`, 'info');
+                log(`Iframe transition: ${style.transition}`, 'info');
+            }
+            
+            const button = document.getElementById('classroom-helper-capture-btn');
+            if (button) {
+                const style = window.getComputedStyle(button);
+                log(`Button position: ${style.position}`, 'info');
+                log(`Button right: ${style.right}`, 'info');
+                log(`Button z-index: ${style.zIndex}`, 'info');
+                log(`Button display: ${style.display}`, 'info');
+            }
+        }
+
+        // Initial state check
+        window.addEventListener('load', () => {
+            log('Page loaded, checking for extension elements...', 'info');
+            
+            setTimeout(() => {
+                inspectElements();
+            }, 1000);
+        });
+
+        // Monitor for extension script loading
+        const checkInterval = setInterval(() => {
+            if (window.classroomHelperDebug) {
+                log('ClassRoom Helper debug object detected!', 'success');
+                clearInterval(checkInterval);
+            }
+        }, 500);
+
+        // Clear check after 10 seconds
+        setTimeout(() => {
+            clearInterval(checkInterval);
+            if (!window.classroomHelperDebug) {
+                log('ClassRoom Helper debug object not loaded after 10 seconds', 'error');
+            }
+        }, 10000);
+    </script>
+
+    <!-- Load the content script -->
+    <script src="content.js"></script>
+</body>
+</html>

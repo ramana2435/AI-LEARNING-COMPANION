@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassRoom Helper - Test Harness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #080c15;
+      --bg-card: #111827;
+      --bg-elevated: #1a2235;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-light: rgba(124, 58, 237, 0.12);
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.12);
+      --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(124, 58, 237, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    header {
+      background: rgba(8, 12, 21, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      backdrop-filter: blur(16px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text .subtitle {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sandbox-badge {
+      background: rgba(124, 58, 237, 0.12);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+      color: #a78bfa;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 5px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .status-pill {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* ── Main layout ── */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 28px;
+      padding: 28px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ── Left: Classroom Video Panel ── */
+    .classroom-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      margin-bottom: -8px;
+    }
+
+    .video-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .mock-video-canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .video-overlay-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%);
+      padding: 18px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .video-controls {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .play-pause-btn {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 11px;
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background-color: #ef4444;
+      border-radius: 50%;
+      animation: livePulse 1.2s infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* ── Right: Info Panel ── */
+    .info-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .info-card h2 {
+      font-size: 14px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .info-card p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* Instructions list */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .step-num {
+      background: var(--accent-light);
+      color: #a78bfa;
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      font-size: 11px;
+      font-weight: 700;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Demo Text Selection Box */
+    .demo-box {
+      background: rgba(124, 58, 237, 0.06);
+      border: 1px dashed rgba(124, 58, 237, 0.25);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .demo-box h4 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #c084fc;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .demo-text {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .interactive-term {
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 2px dotted #a78bfa;
+      padding: 0 4px;
+      cursor: pointer;
+      color: #e9d5ff;
+      border-radius: 2px;
+      font-family: monospace;
+      font-size: 12px;
+      font-style: normal;
+      transition: background 0.15s ease;
+    }
+
+    .interactive-term:hover {
+      background: rgba(124, 58, 237, 0.2);
+    }
+
+    /* Settings panel */
+    .settings-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-card h3 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .api-input {
+      flex: 1;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 8px 10px;
+      color: var(--text-primary);
+      font-family: monospace;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .api-input:focus {
+      border-color: rgba(124, 58, 237, 0.5);
+    }
+
+    .apply-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .apply-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: var(--text-secondary);
+      opacity: 0.7;
+      line-height: 1.4;
+    }
+
+    /* Bottom Info strip */
+    .bottom-bar {
+      padding: 12px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: rgba(8, 12, 21, 0.7);
+    }
+
+    .bottom-bar .kbd {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-family: monospace;
+      font-size: 10px;
+    }
+  </style>
+  <!-- Load mock chrome extensions framework first -->
+  <script src="chrome-mock.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="logo-group">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <h1>ClassRoom Helper</h1>
+        <div class="subtitle">Interactive Test Sandbox</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="sandbox-badge">Sandbox</span>
+      <span class="status-pill">● Mock Environment Active</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Classroom Mock Video -->
+    <div class="classroom-panel">
+      <div class="panel-label">📡 Simulated Classroom Stream</div>
+      <div class="video-container">
+        <!-- Exact SVG Mock chalkboard representing a video stream -->
+        <svg class="mock-video-canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+          <rect width="100%" height="100%" fill="#0d1117"/>
+          <!-- Grid lines -->
+          <path d="M0,50 L800,50 M0,100 L800,100 M0,150 L800,150 M0,200 L800,200 M0,250 L800,250 M0,300 L800,300 M0,350 L800,350 M0,400 L800,400 M0,450 L800,450" stroke="#1a2233" stroke-width="1"/>
+          <path d="M100,0 L100,500 M200,0 L200,500 M300,0 L300,500 M400,0 L400,500 M500,0 L500,500 M600,0 L600,500 M700,0 L700,500" stroke="#1a2233" stroke-width="1"/>
+          
+          <!-- Title -->
+          <text x="50" y="72" fill="#a78bfa" font-family="system-ui, sans-serif" font-size="26" font-weight="bold">LECTURE 4: ARTIFICIAL NEURAL NETWORKS</text>
+          
+          <!-- Neurons Diagram -->
+          <circle cx="150" cy="220" r="26" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2"/>
+          <text x="150" y="226" fill="#fff" font-family="sans-serif" font-size="15" text-anchor="middle">x₁</text>
+          
+          <circle cx="150" cy="320" r="26" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2"/>
+          <text x="150" y="326" fill="#fff" font-family="sans-serif" font-size="15" text-anchor="middle">x₂</text>
+          
+          <circle cx="360" cy="270" r="32" fill="#059669" stroke="#34d399" stroke-width="2"/>
+          <text x="360" y="277" fill="#fff" font-family="sans-serif" font-size="18" text-anchor="middle">∑</text>
+          
+          <circle cx="560" cy="270" r="26" fill="#b45309" stroke="#fbbf24" stroke-width="2"/>
+          <text x="560" y="276" fill="#fff" font-family="sans-serif" font-size="13" text-anchor="middle">f(z)</text>
+          
+          <!-- Connections -->
+          <line x1="176" y1="220" x2="328" y2="268" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <text x="240" y="233" fill="#9ca3af" font-family="sans-serif" font-size="12">w₁ = 0.8</text>
+          
+          <line x1="176" y1="320" x2="328" y2="272" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <text x="240" y="315" fill="#9ca3af" font-family="sans-serif" font-size="12">w₂ = -0.5</text>
+          
+          <line x1="392" y1="270" x2="534" y2="270" stroke="#9ca3af" stroke-width="1.5"/>
+          <line x1="586" y1="270" x2="690" y2="270" stroke="#fbbf24" stroke-width="2"/>
+          <text x="698" y="276" fill="#fbbf24" font-family="sans-serif" font-size="14">Output (y)</text>
+          
+          <!-- Math formulas -->
+          <text x="300" y="372" fill="#e2e8f0" font-family="Georgia, serif" font-size="20">z = w₁x₁ + w₂x₂ + b</text>
+          <text x="300" y="415" fill="#fbbf24" font-family="Georgia, serif" font-size="20">y = ReLU(z) = max(0, z)</text>
+          
+          <!-- Info box -->
+          <rect x="530" y="66" width="228" height="96" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+          <text x="550" y="96" fill="#9ca3af" font-family="sans-serif" font-size="12">Course: Introduction to AI</text>
+          <text x="550" y="117" fill="#9ca3af" font-family="sans-serif" font-size="12">Slide: 12 / 45</text>
+          <text x="550" y="140" fill="#ef4444" font-family="sans-serif" font-size="12" font-weight="bold">Topic: Perceptron Model</text>
+        </svg>
+
+        <div class="video-overlay-bar">
+          <div class="video-controls">
+            <button class="play-pause-btn">▶</button>
+            <span>01:14:52 / 02:00:00</span>
+          </div>
+          <div class="live-indicator">
+            <div class="live-dot"></div>
+            <span style="font-size:11px; font-weight:600;">LIVE CLASS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Info Panel -->
+    <div class="info-panel">
+
+      <!-- How to Use -->
+      <div class="info-card">
+        <h2>🧪 How to Test</h2>
+        <div class="steps-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <span>Click the <strong style="color:#a78bfa">violet circle</strong> at the bottom-right to capture the board and open the sidebar.</span>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <span>View the <strong>Board Content</strong> tab for the extracted OCR text.</span>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <span>Switch to <strong>Chat</strong> and ask questions about the lecture.</span>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <span><strong>Double-click</strong> terms below or on the board text to auto-explain them.</span>
+          </div>
+          <div class="step-item">
+            <div class="step-num">5</div>
+            <span>Use the <strong>Notes</strong> tab to take personal notes (saved automatically).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demo Double-Click Terms -->
+      <div class="info-card">
+        <h2>🖱️ Double-Click to Explain</h2>
+        <div class="demo-box">
+          <h4>Student Notes</h4>
+          <p class="demo-text">
+            A neural network is built from basic units called <span class="interactive-term">perceptron</span> nodes.
+            The weighted inputs are combined and passed through an activation function like <span class="interactive-term">ReLU</span> to determine the output.
+            The bias term <span class="interactive-term">b</span> shifts the activation threshold.
+          </p>
+        </div>
+        <p class="hint-text">💡 Double-click any underlined term above to trigger an AI explanation in the sidebar.</p>
+      </div>
+
+      <!-- API Key Sandbox Config -->
+      <div class="settings-card">
+        <h3>⚙️ Sandbox Settings</h3>
+        <p style="font-size:12px; color: var(--text-secondary);">Override the mock API key to test with a real Groq key:</p>
+        <div class="settings-row">
+          <input type="password" id="sandbox-api-key" class="api-input" placeholder="gsk_... (optional)">
+          <button id="apply-api-key" class="apply-btn">Apply</button>
+        </div>
+        <p class="hint-text">Clicking "Apply" will save the key to the mock chrome.storage so the sidebar uses it.</p>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="bottom-bar">
+    <span>Toggle Sidebar: <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">Y</span></span>
+    <span>·</span>
+    <span>Sidebar opens as iframe overlay on any webpage</span>
+    <span>·</span>
+    <span>All AI powered by <strong>Groq LPU™</strong></span>
+  </div>
+
+  <!-- Load content.js which behaves as standard extension content script injection -->
+  <script>
+    // Apply sandbox API key override
+    document.getElementById('apply-api-key').addEventListener('click', () => {
+      const key = document.getElementById('sandbox-api-key').value.trim();
+      if (key) {
+        chrome.storage.local.set({ groqApiKey: key }, () => {
+          alert('API key applied to sandbox storage! The sidebar will now use it.');
+        });
+      }
+    });
+  </script>
+  <script src="content.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete Settings Button Test</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #667eea;
+      margin-top: 0;
+    }
+    h2 {
+      color: #764ba2;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+      margin-top: 30px;
+    }
+    .test-section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+    .button-test {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      margin: 10px 5px;
+      transition: transform 0.2s;
+    }
+    .button-test:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .log-box {
+      background: #1e1e1e;
+      color: #00ff00;
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      max-height: 400px;
+      overflow-y: auto;
+      margin-top: 15px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .status-indicator {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      margin: 5px;
+    }
+    .status-success { background: #d4edda; color: #155724; }
+    .status-error { background: #f8d7da; color: #721c24; }
+    .status-warning { background: #fff3cd; color: #856404; }
+    .status-info { background: #d1ecf1; color: #0c5460; }
+    .code-block {
+      background: #f5f5f5;
+      padding: 10px;
+      border-radius: 4px;
+      border-left: 4px solid #667eea;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔧 Complete Settings Button Test</h1>
+    <p>This comprehensive test will diagnose why the "Open Extension Settings" button isn't working.</p>
+
+    <h2>📊 Test Status</h2>
+    <div id="status-indicators"></div>
+
+    <h2>🧪 Test 1: Direct API Call</h2>
+    <div class="test-section">
+      <p>Test if <code>chrome.runtime.openOptionsPage()</code> works directly from this page.</p>
+      <button class="button-test" onclick="testDirectAPICall()">
+        Test Direct API Call
+      </button>
+      <div id="test1-result"></div>
+    </div>
+
+    <h2>🧪 Test 2: Background Script Communication</h2>
+    <div class="test-section">
+      <p>Test if the background script is active and can receive messages.</p>
+      <button class="button-test" onclick="testBackgroundComm()">
+        Check Background Status
+      </button>
+      <button class="button-test" onclick="sendOpenOptionsMessage()">
+        Send openOptions Message
+      </button>
+      <div id="test2-result"></div>
+    </div>
+
+    <h2>🧪 Test 3: Check Extension Configuration</h2>
+    <div class="test-section">
+      <p>Verify manifest.json and options.html configuration.</p>
+      <button class="button-test" onclick="checkConfiguration()">
+        Check Configuration
+      </button>
+      <div id="test3-result"></div>
+    </div>
+
+    <h2>🧪 Test 4: Alternative Methods</h2>
+    <div class="test-section">
+      <p>Try alternative ways to open the options page.</p>
+      <button class="button-test" onclick="tryAlternativeMethod()">
+        Try chrome.tabs.create
+      </button>
+      <button class="button-test" onclick="tryDirectURL()">
+        Try Direct URL
+      </button>
+      <div id="test4-result"></div>
+    </div>
+
+    <h2>📋 Complete Log</h2>
+    <button class="button-test" onclick="clearLog()">Clear Log</button>
+    <button class="button-test" onclick="exportLog()">Export Log</button>
+    <div id="log" class="log-box">Test log will appear here...\n</div>
+
+    <h2>💡 Instructions</h2>
+    <div class="test-section">
+      <ol>
+        <li>Run all tests in order (1 → 2 → 3 → 4)</li>
+        <li>Check which tests pass/fail</li>
+        <li>Open browser console (F12) for additional logs</li>
+        <li>Check service worker console:
+          <ul>
+            <li>Go to <code>chrome://extensions/</code></li>
+            <li>Find "ClassRoom Helper"</li>
+            <li>Click "service worker" link</li>
+            <li>Watch the console while running tests</li>
+          </ul>
+        </li>
+        <li>Export the log and share results</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const statusEl = document.getElementById('status-indicators');
+    let testResults = {
+      test1: null,
+      test2: null,
+      test3: null,
+      test4: null
+    };
+
+    function log(message, level = 'info') {
+      const timestamp = new Date().toLocaleTimeString();
+      const prefix = {
+        'info': 'ℹ️',
+        'success': '✅',
+        'error': '❌',
+        'warning': '⚠️'
+      }[level] || 'ℹ️';
+      
+      const logMessage = `[${timestamp}] ${prefix} ${message}`;
+      logEl.textContent += logMessage + '\n';
+      logEl.scrollTop = logEl.scrollHeight;
+      console.log(logMessage);
+    }
+
+    function updateStatus() {
+      const statuses = Object.entries(testResults).map(([test, result]) => {
+        if (result === null) return '';
+        const status = result ? 'status-success' : 'status-error';
+        const icon = result ? '✅' : '❌';
+        return `<span class="${status} status-indicator">${icon} ${test.toUpperCase()}</span>`;
+      }).join('');
+      statusEl.innerHTML = statuses || '<span class="status-info status-indicator">No tests run yet</span>';
+    }
+
+    function clearLog() {
+      logEl.textContent = 'Log cleared...\n';
+    }
+
+    function exportLog() {
+      const blob = new Blob([logEl.textContent], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `settings-button-test-${Date.now()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      log('Log exported', 'success');
+    }
+
+    // Test 1: Direct API Call
+    async function testDirectAPICall() {
+      log('═══ TEST 1: Direct API Call ═══', 'info');
+      const resultEl = document.getElementById('test1-result');
+      
+      try {
+        log('Attempting chrome.runtime.openOptionsPage()...');
+        
+        if (typeof chrome === 'undefined' || !chrome.runtime) {
+          throw new Error('Chrome runtime API not available');
+        }
+
+        chrome.runtime.openOptionsPage((result) => {
+          if (chrome.runtime.lastError) {
+            log(`ERROR: ${chrome.runtime.lastError.message}`, 'error');
+            resultEl.innerHTML = `<div class="status-error status-indicator">❌ Failed: ${chrome.runtime.lastError.message}</div>`;
+            testResults.test1 = false;
+          } else {
+            log('Options page opened successfully!', 'success');
+            resultEl.innerHTML = `<div class="status-success status-indicator">✅ Options page should have opened!</div>`;
+            testResults.test1 = true;
+          }
+          updateStatus();
+        });
+      } catch (error) {
+        log(`EXCEPTION: ${error.message}`, 'error');
+        resultEl.innerHTML = `<div class="status-error status-indicator">❌ Exception: ${error.message}</div>`;
+        testResults.test1 = false;
+        updateStatus();
+      }
+    }
+
+    // Test 2: Background Script Communication
+    async function testBackgroundComm() {
+      log('═══ TEST 2: Background Communication ═══', 'info');
+      const resultEl = document.getElementById('test2-result');
+      
+      log('Sending ping to background script...');
+      
+      chrome.runtime.sendMessage({ action: 'ping', timestamp: Date.now() }, (response) => {
+        if (chrome.runtime.lastError) {
+          log(`Background script ERROR: ${chrome.runtime.lastError.message}`, 'error');
+          resultEl.innerHTML = `<div class="status-error status-indicator">❌ Background script not responding</div>
+            <div class="code-block">Error: ${chrome.runtime.lastError.message}</div>`;
+          testResults.test2 = false;
+        } else {
+          log(`Background script responded: ${JSON.stringify(response)}`, 'success');
+          resultEl.innerHTML = `<div class="status-success status-indicator">✅ Background script is active</div>
+            <div class="code-block">Response: ${JSON.stringify(response, null, 2)}</div>`;
+          testResults.test2 = true;
+        }
+        updateStatus();
+      });
+    }
+
+    async function sendOpenOptionsMessage() {
+      log('═══ TEST 2b: Send openOptions Message ═══', 'info');
+      const resultEl = document.getElementById('test2-result');
+      
+      log('Sending openOptions message to background...');
+      
+      chrome.runtime.sendMessage({ action: 'openOptions' }, (response) => {
+        if (chrome.runtime.lastError) {
+          log(`openOptions ERROR: ${chrome.runtime.lastError.message}`, 'error');
+          resultEl.innerHTML += `<div class="status-error status-indicator">❌ openOptions failed</div>
+            <div class="code-block">Error: ${chrome.runtime.lastError.message}</div>`;
+        } else if (response && response.success) {
+          log('openOptions succeeded!', 'success');
+          resultEl.innerHTML += `<div class="status-success status-indicator">✅ openOptions succeeded</div>
+            <div class="code-block">Response: ${JSON.stringify(response, null, 2)}</div>`;
+        } else {
+          log(`openOptions response: ${JSON.stringify(response)}`, 'warning');
+          resultEl.innerHTML += `<div class="status-warning status-indicator">⚠️ Unexpected response</div>
+            <div class="code-block">Response: ${JSON.stringify(response, null, 2)}</div>`;
+        }
+      });
+    }
+
+    // Test 3: Check Configuration
+    async function checkConfiguration() {
+      log('═══ TEST 3: Configuration Check ═══', 'info');
+      const resultEl = document.getElementById('test3-result');
+      
+      log('Checking extension manifest...');
+      
+      const manifest = chrome.runtime.getManifest();
+      const hasOptionsPage = manifest.options_page || manifest.options_ui;
+      
+      log(`Manifest version: ${manifest.manifest_version}`);
+      log(`Extension name: ${manifest.name} v${manifest.version}`);
+      log(`Options page: ${hasOptionsPage || 'NOT DEFINED'}`);
+      
+      if (hasOptionsPage) {
+        log('✅ Options page is defined in manifest', 'success');
+        const optionsPath = manifest.options_page || manifest.options_ui?.page;
+        const optionsURL = chrome.runtime.getURL(optionsPath);
+        log(`Options URL: ${optionsURL}`);
+        
+        resultEl.innerHTML = `<div class="status-success status-indicator">✅ Configuration OK</div>
+          <div class="code-block">Options page: ${optionsPath}\nFull URL: ${optionsURL}</div>`;
+        testResults.test3 = true;
+      } else {
+        log('❌ Options page NOT defined in manifest!', 'error');
+        resultEl.innerHTML = `<div class="status-error status-indicator">❌ No options page in manifest</div>`;
+        testResults.test3 = false;
+      }
+      updateStatus();
+    }
+
+    // Test 4: Alternative Methods
+    async function tryAlternativeMethod() {
+      log('═══ TEST 4a: Alternative Method (chrome.tabs.create) ═══', 'info');
+      const resultEl = document.getElementById('test4-result');
+      
+      try {
+        const manifest = chrome.runtime.getManifest();
+        const optionsPage = manifest.options_page || manifest.options_ui?.page;
+        
+        if (!optionsPage) {
+          throw new Error('No options page defined in manifest');
+        }
+        
+        const optionsURL = chrome.runtime.getURL(optionsPage);
+        log(`Attempting to open: ${optionsURL}`);
+        
+        chrome.tabs.create({ url: optionsURL }, (tab) => {
+          if (chrome.runtime.lastError) {
+            log(`chrome.tabs.create ERROR: ${chrome.runtime.lastError.message}`, 'error');
+            resultEl.innerHTML = `<div class="status-error status-indicator">❌ chrome.tabs.create failed</div>`;
+            testResults.test4 = false;
+          } else {
+            log('Options page opened via chrome.tabs.create!', 'success');
+            resultEl.innerHTML = `<div class="status-success status-indicator">✅ Opened via chrome.tabs.create</div>`;
+            testResults.test4 = true;
+          }
+          updateStatus();
+        });
+      } catch (error) {
+        log(`EXCEPTION: ${error.message}`, 'error');
+        resultEl.innerHTML = `<div class="status-error status-indicator">❌ Exception: ${error.message}</div>`;
+        testResults.test4 = false;
+        updateStatus();
+      }
+    }
+
+    async function tryDirectURL() {
+      log('═══ TEST 4b: Direct URL Method ═══', 'info');
+      const resultEl = document.getElementById('test4-result');
+      
+      const manifest = chrome.runtime.getManifest();
+      const optionsPage = manifest.options_page || manifest.options_ui?.page;
+      const optionsURL = chrome.runtime.getURL(optionsPage);
+      
+      log(`Opening in new window: ${optionsURL}`);
+      window.open(optionsURL, '_blank');
+      
+      resultEl.innerHTML += `<div class="status-info status-indicator">ℹ️ Opened in new window</div>
+        <div class="code-block">URL: ${optionsURL}</div>`;
+    }
+
+    // Auto-run configuration check on load
+    window.addEventListener('load', () => {
+      log('═══ Settings Button Test Loaded ═══', 'info');
+      log('Click buttons to run tests', 'info');
+      updateStatus();
+    });
+  </script>
+</body>
+</html>

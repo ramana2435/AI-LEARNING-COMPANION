@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 5 Context Integration Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        button.success {
+            background: #27ae60;
+        }
+        button.success:hover {
+            background: #229954;
+        }
+        .log-container {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            max-height: 500px;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+        .log-entry {
+            margin: 2px 0;
+            padding: 2px 0;
+        }
+        .log-entry.error { color: #ff6b6b; }
+        .log-entry.success { color: #51cf66; }
+        .log-entry.info { color: #74c0fc; }
+        .log-entry.warning { color: #ffd43b; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .stat-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+            margin: 10px 0;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .timeline-preview {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .timeline-item {
+            padding: 10px;
+            margin: 8px 0;
+            border-left: 3px solid #3498db;
+            background: #f8f9fa;
+        }
+        .timeline-item.speech {
+            border-left-color: #3498db;
+        }
+        .timeline-item.visual {
+            border-left-color: #e74c3c;
+        }
+        .timeline-item.selected-text {
+            border-left-color: #f39c12;
+        }
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .timeline-timestamp {
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+        .timeline-type {
+            font-size: 12px;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: #ecf0f1;
+        }
+        .timeline-text {
+            color: #2c3e50;
+            font-size: 14px;
+            margin-top: 5px;
+            white-space: pre-wrap;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 Phase 5 Context Integration Test</h1>
+        <p class="subtitle">Test and visualize the unified chronological lecture context</p>
+
+        <!-- Quick Actions -->
+        <div class="test-section">
+            <h2>Quick Actions</h2>
+            <button id="checkModuleBtn">Check Context Module</button>
+            <button id="loadSessionBtn">Load Current Session</button>
+            <button id="buildContextBtn" class="success">Build Context</button>
+            <button id="clearLogBtn">Clear Log</button>
+        </div>
+
+        <!-- Statistics -->
+        <div class="test-section">
+            <h2>📊 Context Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Speech Chunks</div>
+                    <div class="stat-value" id="speechCount">0</div>
+                    <div class="stat-label">→ <span id="cleanedSpeechCount">0</span> cleaned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">OCR Chunks</div>
+                    <div class="stat-value" id="ocrCount">0</div>
+                    <div class="stat-label">→ <span id="cleanedOcrCount">0</span> cleaned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Selected Text</div>
+                    <div class="stat-value" id="selectedCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Timeline Items</div>
+                    <div class="stat-value" id="timelineCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Characters</div>
+                    <div class="stat-value" id="charCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Processing Time</div>
+                    <div class="stat-value" id="processTime">0ms</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Console Log -->
+        <div class="test-section">
+            <h2>📝 Console Log</h2>
+            <div id="logContainer" class="log-container"></div>
+        </div>
+
+        <!-- Timeline Preview -->
+        <div class="test-section">
+            <h2>🕒 Chronological Timeline Preview</h2>
+            <div id="timelinePreview" class="timeline-preview">
+                <p style="text-align: center; color: #7f8c8d;">Build context to see timeline...</p>
+            </div>
+        </div>
+
+        <!-- Raw Context JSON -->
+        <div class="test-section">
+            <h2>📄 Raw Context JSON</h2>
+            <button id="showJsonBtn">Show Full JSON</button>
+            <pre id="jsonPreview" style="display: none; max-height: 400px; overflow: auto;"></pre>
+        </div>
+    </div>
+
+    <script src="class-notes-context.js"></script>
+    <script>
+        let currentContext = null;
+        let currentSession = null;
+
+        // Logging
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('logContainer');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            logDiv.appendChild(logEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        // Check if context module is loaded
+        function checkModule() {
+            log('Checking ClassNotesContext module...', 'info');
+            
+            if (typeof window.ClassNotesContext === 'undefined') {
+                log('❌ ClassNotesContext module NOT loaded', 'error');
+                return false;
+            }
+            
+            log('✅ ClassNotesContext module is loaded', 'success');
+            
+            // Check functions
+            const requiredFunctions = [
+                'buildClassNotesContext',
+                'getClassNotesContextStats',
+                'validateContext'
+            ];
+            
+            for (const func of requiredFunctions) {
+                if (typeof window.ClassNotesContext[func] === 'function') {
+                    log(`  ✅ ${func}() available`, 'success');
+                } else {
+                    log(`  ❌ ${func}() missing`, 'error');
+                }
+            }
+            
+            return true;
+        }
+
+        // Load current session from Chrome storage
+        async function loadCurrentSession() {
+            log('Loading current Class Notes session...', 'info');
+            
+            return new Promise((resolve) => {
+                chrome.storage.local.get(['classSessionState'], (result) => {
+                    if (chrome.runtime.lastError) {
+                        log(`❌ Error loading session: ${chrome.runtime.lastError.message}`, 'error');
+                        resolve(null);
+                        return;
+                    }
+                    
+                    if (!result.classSessionState) {
+                        log('⚠️ No active Class Notes session found', 'warning');
+                        log('Start a Class Notes session first, then run this test', 'info');
+                        resolve(null);
+                        return;
+                    }
+                    
+                    currentSession = result.classSessionState;
+                    log(`✅ Session loaded: ${currentSession.localSessionId}`, 'success');
+                    log(`Status: ${currentSession.status}`, 'info');
+                    log(`Language: ${currentSession.languageName} (${currentSession.selectedLanguage})`, 'info');
+                    log(`Duration: ${Math.floor(currentSession.duration / 60)}m ${currentSession.duration % 60}s`, 'info');
+                    
+                    // Update raw stats
+                    const speechCount = (currentSession.speechChunks || []).length;
+                    const ocrCount = (currentSession.ocrChunks || []).length;
+                    const selectedCount = (currentSession.selectedTextChunks || []).length;
+                    
+                    document.getElementById('speechCount').textContent = speechCount;
+                    document.getElementById('ocrCount').textContent = ocrCount;
+                    document.getElementById('selectedCount').textContent = selectedCount;
+                    
+                    log(`Speech chunks: ${speechCount}`, 'info');
+                    log(`OCR chunks: ${ocrCount}`, 'info');
+                    log(`Selected text: ${selectedCount}`, 'info');
+                    
+                    resolve(currentSession);
+                });
+            });
+        }
+
+        // Build context from session
+        function buildContext() {
+            if (!currentSession) {
+                log('❌ No session loaded. Load session first.', 'error');
+                return;
+            }
+            
+            if (!window.ClassNotesContext) {
+                log('❌ Context module not loaded', 'error');
+                return;
+            }
+            
+            log('═══════════════════════════════════════════════════════', 'info');
+            log('Building lecture context...', 'info');
+            
+            try {
+                // Build context (this will trigger internal console logs)
+                const context = window.ClassNotesContext.buildClassNotesContext(currentSession);
+                
+                if (!context) {
+                    log('❌ Context building returned null', 'error');
+                    return;
+                }
+                
+                currentContext = context;
+                
+                // Display statistics
+                log('═══════════════════════════════════════════════════════', 'success');
+                log(`✅ Context built successfully!`, 'success');
+                log(`Timeline items: ${context.timeline.length}`, 'success');
+                log(`Total characters: ${context.statistics.estimatedCharacters}`, 'success');
+                log(`Processing time: ${context.statistics.processingTimeMs}ms`, 'success');
+                
+                // Update UI
+                document.getElementById('cleanedSpeechCount').textContent = context.speech.length;
+                document.getElementById('cleanedOcrCount').textContent = context.visual.length;
+                document.getElementById('timelineCount').textContent = context.timeline.length;
+                document.getElementById('charCount').textContent = context.statistics.estimatedCharacters.toLocaleString();
+                document.getElementById('processTime').textContent = context.statistics.processingTimeMs + 'ms';
+                
+                // Show deduplication stats
+                log(`Speech deduplication: ${context.statistics.rawSpeechChunks} → ${context.statistics.cleanedSpeechChunks} (${context.statistics.speechDuplicatesRemoved} removed)`, 'info');
+                log(`OCR deduplication: ${context.statistics.rawOcrChunks} → ${context.statistics.cleanedOcrChunks} (${context.statistics.ocrDuplicatesRemoved} removed)`, 'info');
+                
+                // Display timeline preview
+                displayTimelinePreview(context.timeline);
+                
+                // Validate
+                const isValid = window.ClassNotesContext.validateContext(context);
+                log(`Context validation: ${isValid ? '✅ VALID' : '❌ INVALID'}`, isValid ? 'success' : 'error');
+                
+            } catch (error) {
+                log(`❌ Error building context: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        // Display timeline preview
+        function displayTimelinePreview(timeline) {
+            const container = document.getElementById('timelinePreview');
+            container.innerHTML = '';
+            
+            if (!timeline || timeline.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #7f8c8d;">No timeline items</p>';
+                return;
+            }
+            
+            // Show first 50 items
+            const itemsToShow = timeline.slice(0, 50);
+            
+            for (const item of itemsToShow) {
+                const div = document.createElement('div');
+                div.className = `timeline-item ${item.type}`;
+                
+                const header = document.createElement('div');
+                header.className = 'timeline-header';
+                
+                const timestamp = formatTimestamp(item.timestamp);
+                const timestampSpan = document.createElement('span');
+                timestampSpan.className = 'timeline-timestamp';
+                timestampSpan.textContent = timestamp;
+                
+                const typeSpan = document.createElement('span');
+                typeSpan.className = 'timeline-type';
+                typeSpan.textContent = item.type;
+                typeSpan.style.background = getTypeColor(item.type);
+                
+                header.appendChild(timestampSpan);
+                header.appendChild(typeSpan);
+                
+                const text = document.createElement('div');
+                text.className = 'timeline-text';
+                text.textContent = item.text.substring(0, 200) + (item.text.length > 200 ? '...' : '');
+                
+                div.appendChild(header);
+                div.appendChild(text);
+                
+                container.appendChild(div);
+            }
+            
+            if (timeline.length > 50) {
+                const moreDiv = document.createElement('div');
+                moreDiv.style.textAlign = 'center';
+                moreDiv.style.padding = '20px';
+                moreDiv.style.color = '#7f8c8d';
+                moreDiv.textContent = `... and ${timeline.length - 50} more items (see full JSON for complete timeline)`;
+                container.appendChild(moreDiv);
+            }
+        }
+
+        function formatTimestamp(timestamp) {
+            const seconds = Math.floor(timestamp / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+        }
+
+        function getTypeColor(type) {
+            const colors = {
+                'speech': '#d6eaf8',
+                'visual': '#fadbd8',
+                'selected-text': '#fdebd0'
+            };
+            return colors[type] || '#ecf0f1';
+        }
+
+        // Show full JSON
+        function showJson() {
+            if (!currentContext) {
+                log('❌ No context built. Build context first.', 'error');
+                return;
+            }
+            
+            const pre = document.getElementById('jsonPreview');
+            pre.style.display = pre.style.display === 'none' ? 'block' : 'none';
+            
+            if (pre.style.display === 'block') {
+                pre.textContent = JSON.stringify(currentContext, null, 2);
+                document.getElementById('showJsonBtn').textContent = 'Hide Full JSON';
+            } else {
+                document.getElementById('showJsonBtn').textContent = 'Show Full JSON';
+            }
+        }
+
+        // Clear log
+        function clearLog() {
+            document.getElementById('logContainer').innerHTML = '';
+        }
+
+        // Event listeners
+        document.getElementById('checkModuleBtn').addEventListener('click', checkModule);
+        document.getElementById('loadSessionBtn').addEventListener('click', loadCurrentSession);
+        document.getElementById('buildContextBtn').addEventListener('click', buildContext);
+        document.getElementById('showJsonBtn').addEventListener('click', showJson);
+        document.getElementById('clearLogBtn').addEventListener('click', clearLog);
+
+        // Auto-check on load
+        window.addEventListener('load', () => {
+            log('Test page loaded', 'info');
+            checkModule();
+        });
+    </script>
+</body>
+</html>

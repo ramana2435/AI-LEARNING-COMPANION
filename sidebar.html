@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassRoom Helper</title>
+  <link rel="stylesheet" href="sidebar.css">
+  <script src="chrome-mock.js"></script>
+  <script src="class-notes-context.js"></script>
+  <script src="board-content-formatter.js"></script>
+</head>
+<body style="pointer-events: auto !important;">
+  <div class="sidebar-container" id="sidebar-container" style="pointer-events: auto !important;">
+
+    <!-- ── API Key Notice Overlay ───────────────────────────────────────── -->
+    <div id="api-key-overlay" class="overlay hidden" style="pointer-events: auto !important;">
+      <div class="overlay-content" style="pointer-events: auto !important;">
+        <div class="overlay-icon">🔑</div>
+        <h2>API Key Required</h2>
+        <p>Configure your free Groq API key in extension settings to start capturing board content and using the AI tutor.</p>
+        <button id="open-options-btn" class="primary-btn">Open Extension Settings</button>
+        <a href="https://console.groq.com/keys" target="_blank" class="link-btn">Get free Groq API Key &rarr;</a>
+      </div>
+    </div>
+
+    <!-- ── Sidebar Header ───────────────────────────────────────────────── -->
+    <header class="sidebar-header">
+      <div class="header-title-group">
+        <span class="header-logo">🎓</span>
+        <h1 class="header-title">ClassRoom Helper</h1>
+      </div>
+      <div class="header-actions">
+        <span id="api-status-badge" class="status-badge status-disconnected" title="API Key Status">
+          <span class="status-dot"></span>
+          <span class="status-label">API</span>
+        </span>
+        <button id="close-sidebar-btn" class="close-btn" title="Close Panel" style="pointer-events: auto !important; cursor: pointer !important;">&times;</button>
+      </div>
+    </header>
+
+    <!-- ── Tab Navigation ───────────────────────────────────────────────── -->
+    <nav class="sidebar-tabs">
+      <button class="tab-btn active" data-tab="board">
+        <span>📝</span> Board
+      </button>
+      <button class="tab-btn" data-tab="chat">
+        <span>💬</span> Chat
+      </button>
+      <button class="tab-btn" data-tab="notes">
+        <span>📒</span> Doubts
+      </button>
+      <button class="tab-btn" data-tab="class">
+        <span>🎓</span> Class
+      </button>
+    </nav>
+
+    <!-- ── Main content area ────────────────────────────────────────────── -->
+    <!--
+      Three tab panes share the same flex column space.
+      Only one is visible at a time (controlled by sidebar.js).
+      Each pane uses class="tab-pane" which is display:flex flex-direction:column flex:1 overflow:hidden.
+      The JS toggles the .active class to show/hide.
+    -->
+
+    <!-- BOARD TAB -->
+    <div class="tab-pane active" id="tab-content-board">
+      <div class="tab-scroll">
+
+        <!-- Board OCR section -->
+        <section class="content-section" id="board-ocr-section">
+          <div class="section-header">
+            <h2>📝 Board Content</h2>
+            <div class="section-header-actions">
+              <span class="section-instruction">Double-click text to explain it</span>
+              <button id="recapture-btn" class="icon-action-btn" title="Re-capture screen">
+                <!-- refresh icon -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+                  <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+              </button>
+              <button id="copy-board-btn" class="icon-action-btn" title="Copy board text" style="display:none;">
+                <!-- copy icon -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- DoubtTree Quick Access Button -->
+          <div class="doubttree-quick-access">
+            <button id="open-doubttree-btn" class="doubttree-access-btn" title="Open DoubtTree Learning App">
+              🌳 Open DoubtTree App
+            </button>
+            <p class="doubttree-hint">Or select text on any webpage to create structured learning topics</p>
+          </div>
+
+          <!-- Capture timestamp -->
+          <div id="capture-timestamp" class="capture-meta hidden">
+            <span>🕐</span>
+            <span id="capture-time-text"></span>
+          </div>
+
+          <!-- States -->
+          <div id="ocr-empty-state" class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <p>No board content captured yet.</p>
+            <p class="sub-text">Click the violet button at the bottom-right of the page to capture the board.</p>
+          </div>
+
+          <div id="ocr-loading-state" class="loading-state hidden">
+            <div class="spinner"></div>
+            <p>Analyzing board with Groq Vision AI…</p>
+            <div class="skeleton-lines">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line medium"></div>
+            </div>
+          </div>
+
+          <div id="ocr-text-container" class="ocr-text-content hidden"></div>
+        </section>
+
+        <!-- Explanation section (hidden until a term is double-clicked) -->
+        <section class="content-section hidden" id="explanation-section">
+          <div class="section-header">
+            <h2>💡 Concept Explanation</h2>
+            <div class="section-header-actions">
+              <!-- Ask in Chat button — pre-fills chatbot with the explained term -->
+              <button id="ask-in-chat-btn" class="ask-chat-btn hidden" title="Ask follow-up in Chat">
+                💬 Ask in Chat
+              </button>
+              <button id="close-explanation-btn" class="icon-btn" title="Clear">&times;</button>
+            </div>
+          </div>
+
+          <!-- Term chip -->
+          <div id="explained-term-chip" class="term-chip hidden">
+            <span class="term-chip-icon">🔍</span>
+            <span id="explained-term"></span>
+          </div>
+
+          <!-- Loading -->
+          <div id="explanation-loading" class="loading-state hidden">
+            <div class="spinner"></div>
+            <p id="explanation-loading-text">Getting full explanation…</p>
+            <div class="skeleton-lines">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line medium"></div>
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line medium"></div>
+            </div>
+          </div>
+
+          <!-- Full explanation body — scrollable -->
+          <div id="explanation-content" class="explanation-card hidden">
+            <div id="explained-text" class="explanation-text-body"></div>
+          </div>
+        </section>
+
+      </div><!-- /.tab-scroll -->
+    </div><!-- /#tab-content-board -->
+
+    <!-- CHAT TAB
+         Layout: tab-pane (flex col) → chat-inner (flex col flex:1 min-h:0) →
+                 chat-messages (flex:1 overflow-y:auto) + footer (flex-shrink:0)
+    -->
+    <div class="tab-pane" id="tab-content-chat">
+      <div class="chat-inner">
+        <div class="section-header" style="padding: 0 14px; padding-top: 12px; flex-shrink:0;">
+          <h2 style="font-size:12px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; color:var(--text-muted);">
+            💬 Doubts Assistant
+          </h2>
+          <button id="clear-chat-btn" class="text-btn" title="Reset Chat History">Clear</button>
+        </div>
+
+        <!-- Scrollable messages -->
+        <div id="chat-messages" class="chat-messages-container">
+          <div class="message assistant-message">
+            <div class="message-avatar">🎓</div>
+            <div class="message-bubble">
+              <p>Hi! I'm your AI classroom tutor powered by Groq. Ask me anything about the board content, formulas, or concepts.</p>
+              <p class="msg-tip">💡 Capture the board first so I have full context of what's on screen.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fixed chat input -->
+        <div class="chat-footer">
+          <div class="chat-input-wrapper">
+            <textarea id="chat-input"
+              placeholder="Type your doubt… (Enter to send, Shift+Enter for newline)"
+              rows="1"></textarea>
+            <button id="send-btn" class="send-btn" title="Send" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div><!-- /#tab-content-chat -->
+
+    <!-- NOTES TAB -->
+    <div class="tab-pane" id="tab-content-notes">
+      <div class="notes-inner">
+        <div class="section-header" style="padding: 0 14px; padding-top: 12px; flex-shrink:0;">
+          <h2 style="font-size:12px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; color:var(--text-muted);">
+            📒 Saved Doubts
+          </h2>
+          <div class="section-header-actions">
+            <button id="export-notes-btn" class="text-btn-accent">Export</button>
+            <button id="clear-notes-btn" class="text-btn">Clear All</button>
+          </div>
+        </div>
+        <div class="notes-body" id="saved-doubts-list">
+          <!-- Doubts will be rendered here dynamically -->
+        </div>
+        <div id="notes-save-status" class="notes-save-status hidden">✅ Doubt saved</div>
+      </div>
+    </div><!-- /#tab-content-notes -->
+
+    <!-- CLASS NOTES TAB -->
+    <div class="tab-pane" id="tab-content-class">
+      <div class="class-notes-inner">
+        <div class="section-header" style="padding: 0 14px; padding-top: 12px; flex-shrink:0;">
+          <h2 style="font-size:12px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; color:var(--text-muted);">
+            🎓 Class Notes Mode
+          </h2>
+        </div>
+        
+        <!-- Idle State -->
+        <div id="class-notes-idle" class="class-notes-state">
+          <div class="class-notes-body">
+            <div class="class-field">
+              <label class="field-label">Output Language:</label>
+              <select id="class-language-select" class="language-select">
+                <option value="en">English</option>
+                <option value="te">Telugu (తెలుగు)</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="ta">Tamil (தமிழ்)</option>
+                <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                <option value="ml">Malayalam (മലയാളം)</option>
+              </select>
+              <p class="field-hint">Generated notes will be in this language</p>
+            </div>
+            
+            <button id="start-class-btn" class="class-action-btn primary">
+              <span>▶</span> Start Class Notes
+            </button>
+            
+            <div class="class-info-box">
+              <p class="info-title">📚 How it works:</p>
+              <ul class="info-list">
+                <li>Captures lecture speech and visual content</li>
+                <li>Combines with your selected text</li>
+                <li>Generates structured notes in your language</li>
+                <li>Saves to DoubtTree for revision</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Active State -->
+        <div id="class-notes-active" class="class-notes-state hidden">
+          <div class="class-notes-body">
+            <div class="active-header">
+              <div class="recording-indicator">
+                <span class="recording-dot"></span>
+                <span class="recording-text">CLASS NOTES ACTIVE</span>
+              </div>
+            </div>
+            
+            <div class="session-info">
+              <div class="info-row">
+                <span class="info-label">Language:</span>
+                <span id="active-language" class="info-value">English</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Speech:</span>
+                <span id="speech-status" class="info-value status-ready">Ready</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Source:</span>
+                <span id="speech-source" class="info-value">—</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Visual:</span>
+                <span id="visual-status" class="info-value status-ready">Ready</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">OCR:</span>
+                <span id="ocr-status" class="info-value status-ready">Ready</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Context:</span>
+                <span id="context-status" class="info-value">Collecting</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Duration:</span>
+                <span id="session-duration" class="info-value timer">00:00:00</span>
+              </div>
+            </div>
+            
+            <div class="capture-stats">
+              <div class="stat-item">
+                <span class="stat-number" id="speech-count">0</span>
+                <span class="stat-label">Speech segments</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number" id="visual-count">0</span>
+                <span class="stat-label">Visual captures</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number" id="ocr-count">0</span>
+                <span class="stat-label">OCR chunks</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number" id="text-count">0</span>
+                <span class="stat-label">Selected texts</span>
+              </div>
+            </div>
+            
+            <!-- Session Control Buttons -->
+            <div class="session-controls">
+              <button id="pause-class-btn" class="class-action-btn warning">
+                <span>⏸</span> Pause Note Taking
+              </button>
+              <button id="resume-class-btn" class="class-action-btn success hidden">
+                <span>▶</span> Resume Note Taking
+              </button>
+            </div>
+            
+            <button id="end-class-btn" class="class-action-btn danger">
+              <span>⏹</span> End Class & Generate Notes
+            </button>
+          </div>
+        </div>
+        
+      </div>
+    </div><!-- /#tab-content-class -->
+
+  </div><!-- /.sidebar-container -->
+
+  <!-- DoubtTree Child Doubt Creation Popup -->
+  <div id="doubttree-popup" class="doubttree-popup hidden">
+    <div class="doubttree-popup-overlay"></div>
+    <div class="doubttree-popup-content">
+      <div class="doubttree-popup-header">
+        <h3>Create Child Doubt</h3>
+        <button id="doubttree-popup-close" class="doubttree-close-btn">&times;</button>
+      </div>
+      
+      <div class="doubttree-form">
+        <div class="doubttree-field">
+          <label>Parent Topic:</label>
+          <input type="text" id="doubttree-parent-topic" readonly />
+        </div>
+        
+        <div class="doubttree-field">
+          <label>Child Topic:</label>
+          <input type="text" id="doubttree-child-topic" placeholder="Enter topic name..." />
+        </div>
+        
+        <div class="doubttree-field">
+          <label>Selected Text:</label>
+          <div id="doubttree-selected-text" class="doubttree-text-preview"></div>
+        </div>
+        
+        <div class="doubttree-actions">
+          <button id="doubttree-explain-here" class="doubttree-btn doubttree-btn-secondary">
+            💬 Explain Here
+          </button>
+          <button id="doubttree-open-app" class="doubttree-btn doubttree-btn-primary">
+            🚀 Open in DoubtTree
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SYNC STATUS INDICATOR - NEW v1.3.4
+       Shows synchronization status with DoubtTree Web App
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="sync-status-indicator" class="sync-status hidden">
+    <span class="sync-icon">●</span>
+    <span class="sync-text">Saved locally</span>
+  </div>
+
+  <script src="jspdf.umd.min.js"></script>
+  <script src="html2pdf.bundle.min.js"></script>
+  <script src="sidebar.js"></script>
+</body>
+</html>

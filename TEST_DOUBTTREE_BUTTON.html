@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test DoubtTree Connection</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #667eea;
+      margin-top: 0;
+      font-size: 28px;
+    }
+    .status {
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      font-weight: 600;
+      display: none;
+    }
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #10b981;
+      display: block;
+    }
+    .status.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2px solid #ef4444;
+      display: block;
+    }
+    .status.loading {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 2px solid #3b82f6;
+      display: block;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin: 10px 0;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .info {
+      background: #f3f4f6;
+      padding: 15px;
+      border-radius: 6px;
+      margin: 15px 0;
+      border-left: 4px solid #667eea;
+    }
+    .step {
+      margin: 10px 0;
+      padding: 10px;
+      background: #f9fafb;
+      border-radius: 4px;
+    }
+    .step-number {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      background: #667eea;
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 24px;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    .logs {
+      background: #1f2937;
+      color: #10b981;
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin: 15px 0;
+      display: none;
+    }
+    .logs.show {
+      display: block;
+    }
+    .log-entry {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌳 DoubtTree Connection Test</h1>
+    
+    <div id="status-loading" class="status loading">
+      ⏳ Checking connection...
+    </div>
+    
+    <div id="status-success" class="status success">
+      ✅ DoubtTree is running on http://localhost:3000
+    </div>
+    
+    <div id="status-error" class="status error">
+      ❌ DoubtTree is NOT running. Please start it first.
+    </div>
+
+    <div class="info">
+      <strong>📋 Quick Test:</strong>
+      <div class="step">
+        <span class="step-number">1</span>
+        Make sure you ran START_DOUBTTREE.bat
+      </div>
+      <div class="step">
+        <span class="step-number">2</span>
+        Click "Test Connection" below
+      </div>
+      <div class="step">
+        <span class="step-number">3</span>
+        If green ✅, click "Open DoubtTree"
+      </div>
+    </div>
+
+    <button id="test-btn" onclick="testConnection()">
+      🔍 Test Connection
+    </button>
+
+    <button id="open-btn" onclick="openDoubtTree()" disabled>
+      🚀 Open DoubtTree App
+    </button>
+
+    <button onclick="location.reload()">
+      🔄 Refresh Page
+    </button>
+
+    <div id="logs" class="logs">
+      <strong>📝 Connection Logs:</strong>
+    </div>
+  </div>
+
+  <script>
+    const statusLoading = document.getElementById('status-loading');
+    const statusSuccess = document.getElementById('status-success');
+    const statusError = document.getElementById('status-error');
+    const testBtn = document.getElementById('test-btn');
+    const openBtn = document.getElementById('open-btn');
+    const logs = document.getElementById('logs');
+
+    let isConnected = false;
+
+    function addLog(message) {
+      logs.classList.add('show');
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logs.appendChild(entry);
+      logs.scrollTop = logs.scrollHeight;
+    }
+
+    async function testConnection() {
+      // Hide all status
+      statusLoading.style.display = 'none';
+      statusSuccess.style.display = 'none';
+      statusError.style.display = 'none';
+      
+      // Show loading
+      statusLoading.style.display = 'block';
+      testBtn.disabled = true;
+      openBtn.disabled = true;
+      isConnected = false;
+
+      addLog('🔍 Testing connection to http://localhost:3000...');
+
+      try {
+        const response = await fetch('http://localhost:3000', {
+          method: 'GET',
+          mode: 'no-cors' // This will succeed if server is running
+        });
+        
+        // If we get here without error, server is responding
+        addLog('✅ Connection successful!');
+        addLog('📊 Server is responding on port 3000');
+        
+        // Try health check endpoint
+        try {
+          const healthResponse = await fetch('http://localhost:3000/api/sync/health');
+          if (healthResponse.ok) {
+            addLog('✅ API health check passed');
+          }
+        } catch (e) {
+          addLog('⚠️ Health check unavailable (but server is running)');
+        }
+
+        statusLoading.style.display = 'none';
+        statusSuccess.style.display = 'block';
+        openBtn.disabled = false;
+        isConnected = true;
+
+      } catch (error) {
+        addLog('❌ Connection failed: ' + error.message);
+        addLog('💡 Make sure you ran START_DOUBTTREE.bat');
+        addLog('📌 Or run: npm run dev in doubttree-web folder');
+
+        statusLoading.style.display = 'none';
+        statusError.style.display = 'block';
+        isConnected = false;
+      } finally {
+        testBtn.disabled = false;
+      }
+    }
+
+    function openDoubtTree() {
+      if (!isConnected) {
+        alert('Please test connection first!');
+        return;
+      }
+      
+      addLog('🚀 Opening DoubtTree in new tab...');
+      window.open('http://localhost:3000', '_blank');
+      addLog('✨ DoubtTree opened! Check your new tab.');
+    }
+
+    // Auto-test on page load
+    window.addEventListener('load', () => {
+      setTimeout(testConnection, 500);
+    });
+  </script>
+</body>
+</html>

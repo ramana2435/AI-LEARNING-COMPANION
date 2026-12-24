@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Extension Button</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #0a0c14;
+      color: #e2e8f0;
+    }
+    
+    h1 { color: #a78bfa; }
+    h2 { color: #c4b5fd; margin-top: 30px; }
+    
+    .instructions {
+      background: #1a1d2e;
+      border: 2px solid #7c3aed;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    
+    .step {
+      background: #2d3548;
+      padding: 15px;
+      margin: 15px 0;
+      border-left: 4px solid #7c3aed;
+      border-radius: 4px;
+    }
+    
+    ol { line-height: 2; }
+    
+    .question {
+      background: #1a1d2e;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+    }
+    
+    input[type="radio"] {
+      margin-right: 10px;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 20px 0;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.5);
+    }
+    
+    #results {
+      background: #1a1d2e;
+      border: 2px solid #10b981;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      display: none;
+    }
+    
+    .highlight {
+      background: #7c3aed;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 ClassRoom Helper Button Test</h1>
+  
+  <div class="instructions">
+    <h2>📋 Simple Diagnostic Questions</h2>
+    <p>Since console paste is blocked, please answer these questions:</p>
+  </div>
+
+  <form id="diagnosticForm">
+    <div class="question">
+      <h3>1. Can you see the "Open Extension Settings" button?</h3>
+      <label><input type="radio" name="q1" value="yes" required> YES - I can see it</label><br>
+      <label><input type="radio" name="q1" value="no"> NO - I cannot see it</label><br>
+      <label><input type="radio" name="q1" value="unsure"> UNSURE - Sidebar won't open</label>
+    </div>
+
+    <div class="question">
+      <h3>2. When you hover over the button, does the cursor change to a hand/pointer?</h3>
+      <label><input type="radio" name="q2" value="yes" required> YES - Cursor changes</label><br>
+      <label><input type="radio" name="q2" value="no"> NO - Cursor stays as arrow</label><br>
+      <label><input type="radio" name="q2" value="na"> N/A - Can't see button</label>
+    </div>
+
+    <div class="question">
+      <h3>3. When you click the button, what happens?</h3>
+      <label><input type="radio" name="q3" value="nothing" required> NOTHING - No response at all</label><br>
+      <label><input type="radio" name="q3" value="error"> ERROR - Console shows error</label><br>
+      <label><input type="radio" name="q3" value="works"> WORKS - Options page opens</label><br>
+      <label><input type="radio" name="q3" value="other"> OTHER - Something else happens</label>
+    </div>
+
+    <div class="question">
+      <h3>4. Can you click OTHER buttons in the sidebar? (like the X close button)</h3>
+      <label><input type="radio" name="q4" value="yes" required> YES - Other buttons work</label><br>
+      <label><input type="radio" name="q4" value="no"> NO - No buttons work</label><br>
+      <label><input type="radio" name="q4" value="unsure"> UNSURE - Haven't tried</label>
+    </div>
+
+    <div class="question">
+      <h3>5. What does the browser console show when you open the sidebar?</h3>
+      <label><input type="radio" name="q5" value="loads" required> Shows "Sidebar script loading" messages</label><br>
+      <label><input type="radio" name="q5" value="errors"> Shows red errors</label><br>
+      <label><input type="radio" name="q5" value="nothing"> Shows nothing at all</label><br>
+      <label><input type="radio" name="q5" value="blocked"> Console paste is blocked (can't check)</label>
+    </div>
+
+    <div class="question">
+      <h3>6. Is the overlay (dark background with button) visible when sidebar opens?</h3>
+      <label><input type="radio" name="q6" value="yes" required> YES - I see dark overlay with "API Key Required"</label><br>
+      <label><input type="radio" name="q6" value="no"> NO - I see normal sidebar content</label><br>
+      <label><input type="radio" name="q6" value="unsure"> UNSURE</label>
+    </div>
+
+    <button type="submit">📊 Generate Diagnosis</button>
+  </form>
+
+  <div id="results"></div>
+
+  <hr style="margin: 40px 0; border: 1px solid #2d3548;">
+
+  <h2>🔧 Alternative: Test Button In Isolation</h2>
+  
+  <div class="step">
+    <p><strong>Open the extension sidebar.html file directly:</strong></p>
+    <ol>
+      <li>In your file explorer, navigate to:<br>
+          <span class="highlight">c:\Users\maddili ramana\Desktop\classroom helper CSI\</span></li>
+      <li>Right-click on <span class="highlight">sidebar.html</span></li>
+      <li>Select "Open with" → Chrome/Edge</li>
+      <li>Try clicking the "Open Extension Settings" button</li>
+      <li>Open DevTools (F12) and check console</li>
+    </ol>
+    <p><strong>What to look for:</strong></p>
+    <ul>
+      <li>Does the button respond to clicks?</li>
+      <li>Do you see any console messages?</li>
+      <li>Does the cursor change on hover?</li>
+    </ul>
+  </div>
+
+  <script>
+    document.getElementById('diagnosticForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const answers = {};
+      for (let [key, value] of formData.entries()) {
+        answers[key] = value;
+      }
+      
+      // Analyze answers
+      const results = document.getElementById('results');
+      results.style.display = 'block';
+      
+      let diagnosis = '<h2>🎯 Diagnosis Results</h2>';
+      
+      // Check Q1 - Can see button
+      if (answers.q1 === 'no' || answers.q1 === 'unsure') {
+        diagnosis += '<div class="step" style="border-left-color: #ef4444;">';
+        diagnosis += '<h3>❌ CRITICAL: Button Not Visible</h3>';
+        diagnosis += '<p>The button is not showing up. Possible causes:</p>';
+        diagnosis += '<ul>';
+        diagnosis += '<li>Sidebar is not loading properly</li>';
+        diagnosis += '<li>CSS display: none on button or parent</li>';
+        diagnosis += '<li>Button is scrolled out of view</li>';
+        diagnosis += '</ul>';
+        diagnosis += '<p><strong>Fix:</strong> Check if sidebar iframe loads. Check sidebar.css for display:none rules.</p>';
+        diagnosis += '</div>';
+      }
+      
+      // Check Q2 - Cursor change
+      if (answers.q2 === 'no') {
+        diagnosis += '<div class="step" style="border-left-color: #ef4444;">';
+        diagnosis += '<h3>❌ PROBLEM: No Pointer Cursor</h3>';
+        diagnosis += '<p>Button is visible but cursor doesn\'t change = CSS issue</p>';
+        diagnosis += '<p><strong>Most likely cause: <code>pointer-events: none</code> in CSS</strong></p>';
+        diagnosis += '<p><strong>Fix:</strong> Check sidebar.css for pointer-events: none on .overlay, .sidebar-container, or button parents</p>';
+        diagnosis += '</div>';
+      }
+      
+      // Check Q3 - Click response
+      if (answers.q3 === 'nothing') {
+        diagnosis += '<div class="step" style="border-left-color: #ef4444;">';
+        diagnosis += '<h3>❌ CRITICAL: Click Not Registering</h3>';
+        diagnosis += '<p>This is the main issue! Button exists but clicks don\'t work.</p>';
+        diagnosis += '<p><strong>Most likely causes:</strong></p>';
+        diagnosis += '<ul>';
+        diagnosis += '<li><strong>CSS pointer-events: none</strong> - Check Q2 answer</li>';
+        diagnosis += '<li><strong>Invisible overlay</strong> covering the button</li>';
+        diagnosis += '<li><strong>Z-index stacking</strong> - Another element on top</li>';
+        diagnosis += '<li><strong>Iframe click blocking</strong> - Security restriction</li>';
+        diagnosis += '</ul>';
+        diagnosis += '</div>';
+      } else if (answers.q3 === 'works') {
+        diagnosis += '<div class="step" style="border-left-color: #10b981;">';
+        diagnosis += '<h3>✅ BUTTON WORKS!</h3>';
+        diagnosis += '<p>The button is functioning correctly. If you\'re seeing this, the issue may have been fixed or was temporary.</p>';
+        diagnosis += '</div>';
+      }
+      
+      // Check Q4 - Other buttons
+      if (answers.q4 === 'no') {
+        diagnosis += '<div class="step" style="border-left-color: #ef4444;">';
+        diagnosis += '<h3>❌ CRITICAL: All Sidebar Buttons Broken</h3>';
+        diagnosis += '<p>If NO buttons work, this is a CSS issue affecting the entire sidebar.</p>';
+        diagnosis += '<p><strong>Most likely cause:</strong></p>';
+        diagnosis += '<ul>';
+        diagnosis += '<li><code>.sidebar-container { pointer-events: none; }</code></li>';
+        diagnosis += '<li><code>iframe { pointer-events: none; }</code></li>';
+        diagnosis += '<li>Invisible overlay covering entire sidebar</li>';
+        diagnosis += '</ul>';
+        diagnosis += '<p><strong>Fix:</strong> Remove pointer-events: none from parent containers in sidebar.css</p>';
+        diagnosis += '</div>';
+      } else if (answers.q4 === 'yes') {
+        diagnosis += '<div class="step" style="border-left-color: #f59e0b;">';
+        diagnosis += '<h3>⚠️ Only Settings Button Broken</h3>';
+        diagnosis += '<p>Other buttons work, so CSS pointer-events is NOT the issue.</p>';
+        diagnosis += '<p><strong>More likely:</strong></p>';
+        diagnosis += '<ul>';
+        diagnosis += '<li>Event listener not attached to this specific button</li>';
+        diagnosis += '<li>Overlay z-index covering just this button</li>';
+        diagnosis += '<li>Button positioned outside clickable area</li>';
+        diagnosis += '</ul>';
+        diagnosis += '</div>';
+      }
+      
+      // Check Q6 - Overlay visibility
+      if (answers.q6 === 'yes') {
+        diagnosis += '<div class="step" style="border-left-color: #3b82f6;">';
+        diagnosis += '<h3>ℹ️ Overlay Is Showing (This is correct)</h3>';
+        diagnosis += '<p>The "API Key Required" overlay SHOULD be visible if no API key is configured.</p>';
+        diagnosis += '<p>The button is inside this overlay, so it should still be clickable.</p>';
+        diagnosis += '<p><strong>Check:</strong> Is the button fully visible inside the overlay, or is it cut off/hidden?</p>';
+        diagnosis += '</div>';
+      }
+      
+      // Final recommendation
+      diagnosis += '<hr style="margin: 30px 0; border-color: #7c3aed;">';
+      diagnosis += '<h3>🎯 Recommended Next Step:</h3>';
+      
+      if (answers.q2 === 'no' || answers.q4 === 'no') {
+        diagnosis += '<div class="step" style="border-left-color: #10b981;">';
+        diagnosis += '<h4>FIX: Remove pointer-events: none from CSS</h4>';
+        diagnosis += '<p><strong>1.</strong> Open <code>sidebar.css</code></p>';
+        diagnosis += '<p><strong>2.</strong> Search for <code>pointer-events: none</code></p>';
+        diagnosis += '<p><strong>3.</strong> Remove or comment out any rules that apply to:</p>';
+        diagnosis += '<ul>';
+        diagnosis += '<li>.sidebar-container</li>';
+        diagnosis += '<li>.overlay</li>';
+        diagnosis += '<li>.overlay-content</li>';
+        diagnosis += '<li>Any parent elements</li>';
+        diagnosis += '</ul>';
+        diagnosis += '<p><strong>4.</strong> Keep ONLY: <code>.header-deco { pointer-events: none; }</code></p>';
+        diagnosis += '<p><strong>5.</strong> Reload extension and test again</p>';
+        diagnosis += '</div>';
+      } else {
+        diagnosis += '<div class="step">';
+        diagnosis += '<p>Based on your answers, please share a screenshot of:</p>';
+        diagnosis += '<ol>';
+        diagnosis += '<li>The sidebar with the button visible</li>';
+        diagnosis += '<li>DevTools console showing any messages</li>';
+        diagnosis += '<li>DevTools Elements tab with button selected (showing styles)</li>';
+        diagnosis += '</ol>';
+        diagnosis += '</div>';
+      }
+      
+      results.innerHTML = diagnosis;
+      results.scrollIntoView({ behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>

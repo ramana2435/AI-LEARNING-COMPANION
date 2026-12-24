@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direct Sidebar Test</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body style="pointer-events: auto !important;">
+  <div class="sidebar-container" style="pointer-events: auto !important; background: #1a1d2e;">
+    
+    <h1 style="color: white; padding: 20px;">🔍 DIRECT SIDEBAR TEST</h1>
+    
+    <div style="padding: 20px;">
+      
+      <div style="background: #2d3548; padding: 20px; margin: 10px 0; border-radius: 8px;">
+        <h2 style="color: #10b981; margin-top: 0;">Test 1: Inline onclick</h2>
+        <button 
+          class="primary-btn" 
+          style="pointer-events: auto !important; cursor: pointer !important;"
+          onclick="alert('✅ Inline onclick works!'); document.getElementById('result1').textContent = '✅ SUCCESS';">
+          Click Me (Inline onclick)
+        </button>
+        <p id="result1" style="color: #10b981; margin-top: 10px; font-weight: bold;"></p>
+      </div>
+      
+      <div style="background: #2d3548; padding: 20px; margin: 10px 0; border-radius: 8px;">
+        <h2 style="color: #3b82f6; margin-top: 0;">Test 2: addEventListener</h2>
+        <button 
+          id="test-btn-2" 
+          class="primary-btn"
+          style="pointer-events: auto !important; cursor: pointer !important;">
+          Click Me (addEventListener)
+        </button>
+        <p id="result2" style="color: #3b82f6; margin-top: 10px; font-weight: bold;"></p>
+      </div>
+      
+      <div style="background: #2d3548; padding: 20px; margin: 10px 0; border-radius: 8px;">
+        <h2 style="color: #f59e0b; margin-top: 0;">Test 3: Actual Extension Button</h2>
+        <div id="api-key-overlay" class="overlay" style="position: relative; height: 300px; pointer-events: auto !important;">
+          <div class="overlay-content" style="pointer-events: auto !important;">
+            <div class="overlay-icon">🔑</div>
+            <h2>API Key Required</h2>
+            <p>Test the actual button from sidebar.html</p>
+            <button 
+              id="open-options-btn-test" 
+              class="primary-btn" 
+              style="pointer-events: auto !important; cursor: pointer !important;"
+              onclick="alert('✅ Extension button onclick works!'); document.getElementById('result3').textContent = '✅ SUCCESS';">
+              Open Extension Settings
+            </button>
+            <p id="result3" style="color: #f59e0b; margin-top: 10px; font-weight: bold;"></p>
+          </div>
+        </div>
+      </div>
+      
+      <div style="background: #2d3548; padding: 20px; margin: 10px 0; border-radius: 8px;">
+        <h2 style="color: #ef4444; margin-top: 0;">Test 4: CSS Pointer-Events Check</h2>
+        <button id="css-check-btn" class="primary-btn" style="pointer-events: auto !important;">Check CSS</button>
+        <div id="css-results" style="color: white; margin-top: 10px; font-family: monospace; font-size: 12px;"></div>
+      </div>
+      
+    </div>
+    
+  </div>
+
+  <script>
+    console.log('🔍 Direct sidebar test script loading...');
+    
+    // Test 2: addEventListener
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('DOMContentLoaded fired');
+      
+      const btn2 = document.getElementById('test-btn-2');
+      if (btn2) {
+        btn2.addEventListener('click', () => {
+          alert('✅ addEventListener works!');
+          document.getElementById('result2').textContent = '✅ SUCCESS';
+        });
+        console.log('addEventListener attached to test-btn-2');
+      }
+      
+      // Test 3: Extension button with addEventListener
+      const btn3 = document.getElementById('open-options-btn-test');
+      if (btn3) {
+        btn3.addEventListener('click', () => {
+          alert('✅ Extension button addEventListener works!');
+          const result = document.getElementById('result3');
+          if (result.textContent.includes('SUCCESS')) {
+            result.textContent += ' + addEventListener';
+          }
+        });
+        console.log('addEventListener attached to extension button');
+      }
+      
+      // Test 4: CSS Check
+      const cssBtn = document.getElementById('css-check-btn');
+      if (cssBtn) {
+        cssBtn.addEventListener('click', () => {
+          const results = document.getElementById('css-results');
+          const checks = [];
+          
+          // Check body
+          const bodyStyle = window.getComputedStyle(document.body);
+          checks.push(`body pointer-events: ${bodyStyle.pointerEvents}`);
+          
+          // Check container
+          const container = document.querySelector('.sidebar-container');
+          const containerStyle = window.getComputedStyle(container);
+          checks.push(`container pointer-events: ${containerStyle.pointerEvents}`);
+          
+          // Check overlay
+          const overlay = document.getElementById('api-key-overlay');
+          const overlayStyle = window.getComputedStyle(overlay);
+          checks.push(`overlay pointer-events: ${overlayStyle.pointerEvents}`);
+          checks.push(`overlay display: ${overlayStyle.display}`);
+          checks.push(`overlay z-index: ${overlayStyle.zIndex}`);
+          
+          // Check button
+          const button = document.getElementById('open-options-btn-test');
+          const buttonStyle = window.getComputedStyle(button);
+          checks.push(`button pointer-events: ${buttonStyle.pointerEvents}`);
+          checks.push(`button cursor: ${buttonStyle.cursor}`);
+          checks.push(`button display: ${buttonStyle.display}`);
+          
+          results.innerHTML = checks.join('<br>');
+          alert('CSS check complete! See results below.');
+        });
+      }
+      
+    });
+    
+    console.log('Direct sidebar test script loaded');
+  </script>
+</body>
+</html>

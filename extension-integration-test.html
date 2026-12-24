@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtTree Extension Integration Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0f1117;
+            color: #f3f4f6;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #1a1b23;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #2d2e3f;
+        }
+        .test-content {
+            background: #fff;
+            color: #000;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 16px 0;
+            line-height: 1.8;
+        }
+        .highlight {
+            background: #ffeb3b;
+            padding: 2px 4px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .test-step {
+            background: #252631;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            border-left: 4px solid #7c3aed;
+        }
+        .success { border-left-color: #10b981; }
+        .warning { border-left-color: #f59e0b; }
+        .error { border-left-color: #ef4444; }
+        
+        h1, h2 { color: #7c3aed; }
+        
+        .results {
+            background: #000;
+            color: #00ff00;
+            padding: 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            margin: 16px 0;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        code {
+            background: #2d2e3f;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 DoubtTree Extension Integration Test</h1>
+        
+        <div class="test-step">
+            <h3>✅ Purpose</h3>
+            <p>This page tests the connection between your ClassRoom Helper browser extension and the DoubtTree web app.</p>
+        </div>
+
+        <div class="test-step">
+            <h3>📋 Test Instructions</h3>
+            <ol>
+                <li><strong>Ensure DoubtTree web app is running</strong>: Go to <code>localhost:3000</code> and verify it loads</li>
+                <li><strong>Look for the ClassRoom Helper button</strong>: You should see a violet floating button at the bottom-right</li>
+                <li><strong>Select text below and highlight it</strong></li>
+                <li><strong>Choose "Open in DoubtTree"</strong> when the popup appears</li>
+                <li><strong>Verify it opens the web app</strong> with the correct topic structure</li>
+            </ol>
+        </div>
+
+        <div class="test-content">
+            <h2>Machine Learning Fundamentals</h2>
+            
+            <p><span class="highlight">Machine Learning</span> is a subset of artificial intelligence that enables computers to learn and improve from experience without being explicitly programmed.</p>
+            
+            <p>Key concepts include:</p>
+            <ul>
+                <li><span class="highlight">Supervised Learning</span> - Learning with labeled training data</li>
+                <li><span class="highlight">Unsupervised Learning</span> - Finding patterns in unlabeled data</li>
+                <li><span class="highlight">Neural Networks</span> - Computing systems inspired by biological neural networks</li>
+                <li><span class="highlight">Deep Learning</span> - Machine learning using artificial neural networks with multiple layers</li>
+                <li><span class="highlight">Feature Engineering</span> - The process of selecting and transforming variables for your model</li>
+            </ul>
+            
+            <h3>Popular Algorithms</h3>
+            <p><span class="highlight">Linear Regression</span> is used for predicting continuous values, while <span class="highlight">Decision Trees</span> can be used for both classification and regression tasks. <span class="highlight">Random Forest</span> combines multiple decision trees to improve accuracy.</p>
+            
+            <p>For classification tasks, <span class="highlight">Support Vector Machines</span> and <span class="highlight">Logistic Regression</span> are commonly used algorithms.</p>
+        </div>
+
+        <div class="test-step">
+            <h3>🎯 Expected Behavior</h3>
+            <p>When you highlight any term above (like "Neural Networks") and select "Open in DoubtTree":</p>
+            <ul>
+                <li>✅ A new tab should open to <code>http://localhost:3000/topic?parent=Machine%20Learning&child=Neural%20Networks&transferId=...</code></li>
+                <li>✅ The web app should show "Processing your doubt from browser extension..."</li>
+                <li>✅ It should create a topic structure: <strong>Machine Learning → Neural Networks</strong></li>
+                <li>✅ The AI chat should start with context about Neural Networks</li>
+                <li>✅ The selected text should be available in the new workspace</li>
+            </ul>
+        </div>
+
+        <div class="test-step warning">
+            <h3>⚠️ Troubleshooting</h3>
+            <p><strong>If the web app doesn't open:</strong></p>
+            <ul>
+                <li>Check that DoubtTree is running at <code>localhost:3000</code></li>
+                <li>Reload the extension: <code>chrome://extensions/</code> → ClassRoom Helper → Reload</li>
+                <li>Check browser console (F12) for error messages</li>
+            </ul>
+            
+            <p><strong>If transfer fails:</strong></p>
+            <ul>
+                <li>The web app should still create the topic with a fallback message</li>
+                <li>You can still use the AI chat normally</li>
+                <li>Check the extension console for transfer errors</li>
+            </ul>
+        </div>
+
+        <div class="test-step success">
+            <h3>🎊 Success Indicators</h3>
+            <p>The integration is working correctly if:</p>
+            <ul>
+                <li>✅ Highlighting text shows the DoubtTree popup</li>
+                <li>✅ "Open in DoubtTree" opens localhost:3000</li>
+                <li>✅ The correct topic hierarchy is created</li>
+                <li>✅ The AI chat has context about your selected topic</li>
+                <li>✅ You can ask questions and get relevant responses</li>
+            </ul>
+        </div>
+
+        <div class="results" id="debug-log">
+Console debug information will appear here...
+Press F12 to see detailed logs.
+        </div>
+    </div>
+
+    <script>
+        // Monitor console for extension-related messages
+        const debugLog = document.getElementById('debug-log');
+        
+        // Capture console messages
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        
+        function addToDebugLog(level, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.join(' ');
+            
+            if (message.includes('ClassRoom Helper') || 
+                message.includes('DoubtTree') || 
+                message.includes('transfer')) {
+                debugLog.textContent += `[${timestamp}] ${level.toUpperCase()}: ${message}\n`;
+                debugLog.scrollTop = debugLog.scrollHeight;
+            }
+        }
+        
+        console.log = function(...args) {
+            addToDebugLog('log', ...args);
+            originalConsoleLog.apply(console, args);
+        };
+        
+        console.error = function(...args) {
+            addToDebugLog('error', ...args);
+            originalConsoleError.apply(console, args);
+        };
+        
+        // Listen for extension messages
+        window.addEventListener('message', (event) => {
+            if (event.data && (
+                event.data.action?.includes('doubttree') ||
+                event.data.action?.includes('transfer') ||
+                event.data.transferId
+            )) {
+                addToDebugLog('message', 'Received:', JSON.stringify(event.data, null, 2));
+            }
+        });
+        
+        // Test extension presence
+        setTimeout(() => {
+            const captureBtn = document.getElementById('classroom-helper-capture-btn');
+            if (captureBtn) {
+                addToDebugLog('success', 'ClassRoom Helper extension detected and loaded!');
+            } else {
+                addToDebugLog('warning', 'ClassRoom Helper extension not found. Please check if it\'s installed and enabled.');
+            }
+        }, 2000);
+        
+        addToDebugLog('info', 'Extension integration test page loaded');
+        addToDebugLog('info', 'Highlight any text above and select "Open in DoubtTree" to test');
+    </script>
+</body>
+</html>

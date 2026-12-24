@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tooltip Preview - ClassRoom Helper</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    h1 {
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #9ca3af;
+      margin-bottom: 30px;
+    }
+
+    /* Floating Button */
+    #classroom-helper-capture-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.2);
+      box-shadow: 0 6px 20px rgba(124,58,237,.4), inset 0 1px 0 rgba(255,255,255,.2);
+      cursor: pointer;
+      z-index: 2147483647;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .2s, opacity .2s, box-shadow .2s;
+      user-select: none;
+    }
+
+    #classroom-helper-capture-btn:hover {
+      background: linear-gradient(135deg, #6d28d9, #5b21b6);
+      transform: scale(1.08);
+      box-shadow: 0 8px 26px rgba(124,58,237,.55);
+    }
+
+    #classroom-helper-capture-btn svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: currentColor;
+    }
+
+    /* Tooltip */
+    #classroom-helper-tooltip {
+      position: fixed;
+      background: rgba(15,17,23,.92);
+      color: #f3f4f6;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: system-ui, -apple-system, sans-serif;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .15s ease;
+      z-index: 2147483645;
+      white-space: normal;
+      max-width: 220px;
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 4px 12px rgba(0,0,0,.3);
+      line-height: 1.4;
+    }
+
+    #classroom-helper-tooltip.visible {
+      opacity: 1;
+    }
+
+    #classroom-helper-tooltip .tooltip-line {
+      display: block;
+    }
+
+    #classroom-helper-tooltip .tooltip-line + .tooltip-line {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255,255,255,.1);
+      font-size: 11px;
+      color: #d1d5db;
+    }
+
+    /* Demo Section */
+    .demo-section {
+      background: rgba(255,255,255,.05);
+      padding: 30px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.1);
+      text-align: center;
+    }
+
+    .demo-section h2 {
+      color: #fff;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .demo-tooltips {
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .tooltip-demo {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tooltip-example {
+      background: rgba(15,17,23,.92);
+      color: #f3f4f6;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: system-ui, -apple-system, sans-serif;
+      white-space: normal;
+      max-width: 220px;
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 4px 12px rgba(0,0,0,.3);
+      line-height: 1.4;
+    }
+
+    .tooltip-example .tooltip-line {
+      display: block;
+    }
+
+    .tooltip-example .tooltip-line + .tooltip-line {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255,255,255,.1);
+      font-size: 11px;
+      color: #d1d5db;
+    }
+
+    .label {
+      color: #9ca3af;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-section">
+    <h2>✨ New Enhanced Tooltip</h2>
+    <p style="color: #9ca3af;">Hover over the floating button in the bottom-right corner</p>
+    
+    <div class="demo-tooltips">
+      <div class="tooltip-demo">
+        <div class="tooltip-example">
+          <span class="tooltip-line">Capture board content</span>
+          <span class="tooltip-line">💡 Enable full screen for better results</span>
+        </div>
+        <div class="label">Default State</div>
+      </div>
+      
+      <div class="tooltip-demo">
+        <div class="tooltip-example">
+          <span class="tooltip-line">Close sidebar</span>
+        </div>
+        <div class="label">When Sidebar is Open</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Button -->
+  <button id="classroom-helper-capture-btn" title="Capture Board Content">
+    <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+      <line x1="8" y1="21" x2="16" y2="21"/>
+      <line x1="12" y1="17" x2="12" y2="21"/>
+    </svg>
+  </button>
+
+  <!-- Tooltip -->
+  <div id="classroom-helper-tooltip">
+    <span class="tooltip-line">Capture board content</span>
+    <span class="tooltip-line">💡 Enable full screen for better results</span>
+  </div>
+
+  <script>
+    const captureBtn = document.getElementById('classroom-helper-capture-btn');
+    const tooltip = document.getElementById('classroom-helper-tooltip');
+    let isSidebarOpen = false;
+
+    function positionTooltip() {
+      const btnRect = captureBtn.getBoundingClientRect();
+      const tooltipRect = tooltip.getBoundingClientRect();
+      
+      let tooltipX = btnRect.left - tooltipRect.width - 12;
+      let tooltipY = btnRect.top + (btnRect.height / 2) - (tooltipRect.height / 2);
+      
+      tooltipX = Math.max(10, tooltipX);
+      tooltipY = Math.max(10, Math.min(tooltipY, window.innerHeight - tooltipRect.height - 10));
+      
+      tooltip.style.left = tooltipX + 'px';
+      tooltip.style.top = tooltipY + 'px';
+    }
+
+    let mouseEnterTimeout, mouseLeaveTimeout;
+
+    captureBtn.addEventListener('mouseenter', () => {
+      clearTimeout(mouseLeaveTimeout);
+      mouseEnterTimeout = setTimeout(() => {
+        if (isSidebarOpen) {
+          tooltip.innerHTML = `<span class="tooltip-line">Close sidebar</span>`;
+        } else {
+          tooltip.innerHTML = `
+            <span class="tooltip-line">Capture board content</span>
+            <span class="tooltip-line">💡 Enable full screen for better results</span>
+          `;
+        }
+        tooltip.classList.add('visible');
+        positionTooltip();
+      }, 50);
+    });
+
+    captureBtn.addEventListener('mouseleave', () => {
+      clearTimeout(mouseEnterTimeout);
+      mouseLeaveTimeout = setTimeout(() => {
+        tooltip.classList.remove('visible');
+      }, 100);
+    });
+
+    // Toggle sidebar state on click
+    captureBtn.addEventListener('click', () => {
+      isSidebarOpen = !isSidebarOpen;
+      captureBtn.style.background = isSidebarOpen 
+        ? 'linear-gradient(135deg, #059669, #047857)' 
+        : 'linear-gradient(135deg, #7c3aed, #5b21b6)';
+    });
+  </script>
+</body>
+</html>

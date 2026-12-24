@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Extension Check</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f8ff; }
+        .big-box { padding: 20px; margin: 10px 0; border: 3px solid; border-radius: 10px; font-size: 18px; }
+        .success { background: #d4edda; border-color: #28a745; color: #155724; }
+        .error { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        .warning { background: #fff3cd; border-color: #ffc107; color: #856404; }
+        button { padding: 15px 30px; font-size: 16px; margin: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Simple ClassRoom Helper Check</h1>
+    
+    <div id="result" class="big-box warning">
+        <strong>Checking if ClassRoom Helper is loaded...</strong>
+    </div>
+    
+    <button onclick="checkNow()">🔍 Check Extension Now</button>
+    <button onclick="location.reload()">🔄 Refresh Page</button>
+    
+    <div style="margin-top: 20px;">
+        <h3>📋 What to do:</h3>
+        <ol style="font-size: 16px;">
+            <li><strong>Go to chrome://extensions/</strong></li>
+            <li><strong>Find "ClassRoom Helper"</strong></li>
+            <li><strong>Make sure toggle is ON (blue)</strong></li>
+            <li><strong>Click "RELOAD" button</strong></li>
+            <li><strong>Come back here and click "Check Extension Now"</strong></li>
+        </ol>
+    </div>
+
+    <script>
+        function updateResult(message, type) {
+            const result = document.getElementById('result');
+            result.innerHTML = `<strong>${message}</strong>`;
+            result.className = `big-box ${type}`;
+        }
+        
+        function checkNow() {
+            console.log('=== EXTENSION CHECK STARTING ===');
+            
+            // Check 1: Extension button exists?
+            const button = document.getElementById('classroom-helper-capture-btn');
+            if (button) {
+                updateResult('✅ SUCCESS! ClassRoom Helper is loaded and working!', 'success');
+                console.log('✅ Extension button found');
+                
+                // Test button click
+                try {
+                    button.click();
+                    console.log('✅ Button click successful');
+                } catch (e) {
+                    console.log('❌ Button click failed:', e);
+                }
+                
+                return;
+            }
+            
+            // Check 2: Chrome APIs available?
+            if (typeof chrome === 'undefined') {
+                updateResult('❌ Chrome extension APIs not available', 'error');
+                console.log('❌ Chrome APIs not available');
+                return;
+            }
+            
+            // Check 3: Extension context?
+            if (!chrome.runtime || !chrome.runtime.id) {
+                updateResult('❌ Extension not loaded in Chrome', 'error');
+                console.log('❌ Extension context not available');
+                return;
+            }
+            
+            // If we get here, extension should be loaded but button missing
+            updateResult('⚠️ Extension loaded but button missing - check console for errors', 'warning');
+            console.log('⚠️ Extension context available but button not found');
+        }
+        
+        // Auto-check on page load
+        setTimeout(checkNow, 2000);
+        
+        console.log('Extension check page loaded');
+    </script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Groq API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a2e;
+            color: white;
+        }
+        h1 { color: #a855f7; }
+        button {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 10px 5px;
+            font-weight: bold;
+        }
+        button:hover { transform: scale(1.05); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        #output {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 13px;
+            max-height: 600px;
+            overflow-y: auto;
+            border: 2px solid #374151;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        .info { color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Groq API Test</h1>
+    <p>Test if the Groq API is working and generating real quiz questions</p>
+    
+    <button onclick="testAPI()" id="testBtn">🚀 Test API Now</button>
+    <button onclick="clearOutput()">🗑️ Clear</button>
+    
+    <div id="output">Click "Test API Now" to start...</div>
+
+    <script>
+        const output = document.getElementById('output');
+        const testBtn = document.getElementById('testBtn');
+        
+        function log(msg, type = 'info') {
+            const colors = { info: '#3b82f6', success: '#10b981', error: '#ef4444', warning: '#f59e0b' };
+            const time = new Date().toLocaleTimeString();
+            output.innerHTML += `<span style="color: ${colors[type]}">[${time}] ${msg}</span>\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function clearOutput() {
+            output.innerHTML = '';
+        }
+
+        async function testAPI() {
+            testBtn.disabled = true;
+            clearOutput();
+            
+            log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+            log('🎯 GROQ API TEST STARTING...', 'info');
+            log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n', 'info');
+
+            // TEST 1: Simple API Call
+            log('📝 TEST 1: Simple API Call', 'info');
+            log('Making request to /api/chat...', 'info');
+            
+            try {
+                const response1 = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: 'Say "Hello" in one word' }],
+                        model: 'llama-3.1-8b-instant',
+                        temperature: 0.7
+                    })
+                });
+
+                log(`Status: ${response1.status} ${response1.statusText}`, 
+                    response1.ok ? 'success' : 'error');
+                
+                if (!response1.ok) {
+                    const errorText = await response1.text();
+                    log(`❌ API ERROR: ${errorText}`, 'error');
+                    log('\n🔴 TEST 1 FAILED!', 'error');
+                } else {
+                    const data1 = await response1.json();
+                    const content1 = data1.choices?.[0]?.message?.content;
+                    log(`✅ AI Response: "${content1}"`, 'success');
+                    log('✅ TEST 1 PASSED!\n', 'success');
+                }
+            } catch (error) {
+                log(`❌ ERROR: ${error.message}`, 'error');
+                log('🔴 TEST 1 FAILED!\n', 'error');
+            }
+
+            // TEST 2: Quiz Generation
+            log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+            log('📝 TEST 2: Quiz Generation', 'info');
+            log('Generating 3 JavaScript questions...', 'info');
+            
+            try {
+                const prompt = `You are a quiz generator. Create exactly 3 multiple-choice questions about "JavaScript".
+
+Requirements:
+- Generate 3 multiple-choice questions
+- Each question must have exactly 4 options
+- Include a mix of difficulty: 1 easy, 1 medium, 1 hard
+- Provide clear explanations for correct answers
+
+IMPORTANT: Return ONLY a valid JSON array, no other text. Format:
+[
+  {
+    "id": "q1",
+    "type": "multiple-choice",
+    "question": "Your question here?",
+    "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
+    "correctAnswer": "Option 1",
+    "explanation": "Explanation why this is correct",
+    "difficulty": "easy"
+  }
+]`;
+
+                const response2 = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: prompt }],
+                        model: 'llama-3.1-70b-versatile',
+                        temperature: 0.7
+                    })
+                });
+
+                log(`Status: ${response2.status} ${response2.statusText}`, 
+                    response2.ok ? 'success' : 'error');
+                
+                if (!response2.ok) {
+                    const errorText = await response2.text();
+                    log(`❌ API ERROR: ${errorText}`, 'error');
+                    log('\n🔴 TEST 2 FAILED!', 'error');
+                    log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'error');
+                    log('🔴 OVERALL RESULT: API IS NOT WORKING', 'error');
+                    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'error');
+                    testBtn.disabled = false;
+                    return;
+                }
+
+                const data2 = await response2.json();
+                const content2 = data2.choices?.[0]?.message?.content;
+                
+                if (!content2) {
+                    log('❌ No content in response', 'error');
+                    log('🔴 TEST 2 FAILED!\n', 'error');
+                    testBtn.disabled = false;
+                    return;
+                }
+
+                log(`✅ Got response (${content2.length} characters)`, 'success');
+                
+                // Try to parse JSON
+                let questions;
+                try {
+                    questions = JSON.parse(content2);
+                } catch {
+                    const match = content2.match(/\[[\s\S]*\]/);
+                    if (match) {
+                        questions = JSON.parse(match[0]);
+                    } else {
+                        log('❌ Could not extract JSON from response', 'error');
+                        log('Response preview: ' + content2.substring(0, 200), 'error');
+                        log('🔴 TEST 2 FAILED!\n', 'error');
+                        testBtn.disabled = false;
+                        return;
+                    }
+                }
+
+                if (Array.isArray(questions) && questions.length > 0) {
+                    log(`✅ Parsed ${questions.length} questions\n`, 'success');
+                    
+                    questions.forEach((q, i) => {
+                        log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`, 'info');
+                        log(`❓ QUESTION ${i+1} [${q.difficulty}]:`, 'warning');
+                        log(`   ${q.question}`, 'info');
+                        log(`\n   OPTIONS:`, 'info');
+                        q.options.forEach((opt, j) => {
+                            const isCorrect = opt === q.correctAnswer;
+                            log(`   ${String.fromCharCode(65 + j)}) ${opt} ${isCorrect ? '✓ CORRECT' : ''}`, 
+                                isCorrect ? 'success' : 'info');
+                        });
+                        log(`\n   💡 Explanation: ${q.explanation}\n`, 'warning');
+                    });
+                    
+                    log('✅ TEST 2 PASSED!', 'success');
+                    log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'success');
+                    log('✅ OVERALL RESULT: API IS WORKING!', 'success');
+                    log('✅ Real AI questions are being generated!', 'success');
+                    log('✅ Quiz feature should work in the app!', 'success');
+                    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'success');
+                } else {
+                    log('❌ Invalid questions format', 'error');
+                    log('🔴 TEST 2 FAILED!', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ ERROR: ${error.message}`, 'error');
+                log('🔴 TEST 2 FAILED!', 'error');
+            }
+            
+            testBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>

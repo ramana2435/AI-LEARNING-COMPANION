@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 ClassRoom Helper - API Fix Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        
+        .status-box {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 5px solid #4CAF50;
+        }
+        
+        .error {
+            border-left-color: #f44336;
+        }
+        
+        .warning {
+            border-left-color: #ff9800;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .test-result {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        
+        .fixed-indicators {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .indicator {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .indicator.success {
+            border: 2px solid #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 ClassRoom Helper API Fix Test</h1>
+        
+        <div class="status-box">
+            <h3>✅ API Fix Applied</h3>
+            <p><strong>Issue Fixed:</strong> Invalid API Key with "meta-llama/llama-3.1-8b-instruct"</p>
+            <p><strong>Solution:</strong> Updated browser extension model names to use current Groq API format</p>
+        </div>
+        
+        <div class="fixed-indicators">
+            <div class="indicator success">
+                <h4>🔄 Models Updated</h4>
+                <p>Replaced old model names with current working ones</p>
+            </div>
+            <div class="indicator success">
+                <h4>🎯 API Compatible</h4>
+                <p>Using llama-3.1-8b-instant format</p>
+            </div>
+            <div class="indicator success">
+                <h4>🚀 Fallback Ready</h4>
+                <p>Multiple model fallback system</p>
+            </div>
+            <div class="indicator success">
+                <h4>⚡ Timeout Protection</h4>
+                <p>15-second timeout prevents hanging</p>
+            </div>
+        </div>
+
+        <div class="status-box">
+            <h3>🔍 Test Browser Extension</h3>
+            <p>Now test your browser extension:</p>
+            <ol>
+                <li><strong>Reload the extension</strong> in Chrome Extensions page</li>
+                <li><strong>Open a webpage</strong> and activate the sidebar</li>
+                <li><strong>Try the chatbot</strong> - ask "explain merge sort"</li>
+                <li><strong>Test text selection</strong> - select text and click "Explain"</li>
+            </ol>
+        </div>
+        
+        <div class="status-box">
+            <h3>📋 Updated Model List</h3>
+            <div class="test-result">✅ llama-3.1-8b-instant        (Primary - Fast)
+✅ llama-3.1-70b-versatile     (Secondary - Capable) 
+✅ llama3-8b-8192              (Fallback)
+✅ llama3-70b-8192             (Final fallback)
+
+❌ meta-llama/llama-3.1-8b-instruct  (REMOVED - Causing errors)</div>
+        </div>
+
+        <button onclick="testDoubtTreeConnection()">🌳 Test DoubtTree Web App</button>
+        <button onclick="showExtensionStatus()">🔌 Check Extension Status</button>
+        <button onclick="testAPIKey()">🔑 Test API Key Format</button>
+        
+        <div id="testResults"></div>
+    </div>
+
+    <script>
+        function testDoubtTreeConnection() {
+            const resultsDiv = document.getElementById('testResults');
+            
+            // Test if DoubtTree web app is running
+            fetch('http://localhost:4000')
+                .then(response => {
+                    if (response.ok) {
+                        resultsDiv.innerHTML = `
+                            <div class="status-box">
+                                <h4>✅ DoubtTree Web App Connection</h4>
+                                <p>Successfully connected to http://localhost:4000</p>
+                                <p><strong>Status:</strong> DoubtTree is running correctly</p>
+                            </div>`;
+                    } else {
+                        throw new Error('Not responding');
+                    }
+                })
+                .catch(error => {
+                    resultsDiv.innerHTML = `
+                        <div class="status-box warning">
+                            <h4>⚠️ DoubtTree Web App Not Running</h4>
+                            <p>Could not connect to http://localhost:4000</p>
+                            <p><strong>Solution:</strong> Run <code>START_DOUBTTREE.bat</code> to start the web app</p>
+                        </div>`;
+                });
+        }
+
+        function showExtensionStatus() {
+            const resultsDiv = document.getElementById('testResults');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                resultsDiv.innerHTML = `
+                    <div class="status-box">
+                        <h4>✅ Browser Extension Loaded</h4>
+                        <p>ClassRoom Helper extension is active</p>
+                        <p><strong>Next:</strong> Test the chatbot or text selection features</p>
+                    </div>`;
+            } else {
+                resultsDiv.innerHTML = `
+                    <div class="status-box error">
+                        <h4>❌ Extension Not Detected</h4>
+                        <p>ClassRoom Helper extension is not loaded or active</p>
+                        <p><strong>Solution:</strong></p>
+                        <ol>
+                            <li>Go to chrome://extensions/</li>
+                            <li>Enable "ClassRoom Helper"</li>
+                            <li>Click "Reload" on the extension</li>
+                            <li>Refresh this page</li>
+                        </ol>
+                    </div>`;
+            }
+        }
+
+        function testAPIKey() {
+            const resultsDiv = document.getElementById('testResults');
+            
+            if (typeof chrome !== 'undefined' && chrome.storage) {
+                chrome.storage.local.get(['groqApiKey'], (result) => {
+                    const apiKey = result.groqApiKey;
+                    
+                    if (!apiKey) {
+                        resultsDiv.innerHTML = `
+                            <div class="status-box error">
+                                <h4>❌ No API Key Found</h4>
+                                <p>Groq API key is not set in extension settings</p>
+                                <p><strong>Solution:</strong> Right-click extension icon → Options → Add your Groq API key</p>
+                            </div>`;
+                    } else if (!apiKey.startsWith('gsk_')) {
+                        resultsDiv.innerHTML = `
+                            <div class="status-box warning">
+                                <h4>⚠️ API Key Format Warning</h4>
+                                <p>API key doesn't start with 'gsk_' - this may cause issues</p>
+                                <p><strong>Current Key:</strong> ${apiKey.substring(0, 10)}...</p>
+                            </div>`;
+                    } else {
+                        resultsDiv.innerHTML = `
+                            <div class="status-box">
+                                <h4>✅ API Key Format Correct</h4>
+                                <p>API key format looks good: gsk_...</p>
+                                <p><strong>Key Preview:</strong> ${apiKey.substring(0, 10)}...${apiKey.slice(-5)}</p>
+                            </div>`;
+                    }
+                });
+            } else {
+                resultsDiv.innerHTML = `
+                    <div class="status-box error">
+                        <h4>❌ Cannot Access Extension Storage</h4>
+                        <p>This test needs to run on a page with the extension loaded</p>
+                    </div>`;
+            }
+        }
+
+        // Auto-run basic tests on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testDoubtTreeConnection();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

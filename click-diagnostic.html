@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassRoom Helper - Click Diagnostic</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      color: #1a202c;
+    }
+    
+    h1 {
+      color: #5a67d8;
+      margin-top: 0;
+      font-size: 28px;
+      border-bottom: 3px solid #5a67d8;
+      padding-bottom: 15px;
+    }
+    
+    h2 {
+      color: #667eea;
+      font-size: 20px;
+      margin-top: 30px;
+    }
+    
+    .step {
+      background: #f7fafc;
+      border-left: 4px solid #5a67d8;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    
+    .step-number {
+      display: inline-block;
+      background: #5a67d8;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 30px;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    
+    button, .button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      margin: 10px 10px 10px 0;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    button:hover, .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    #output {
+      background: #1a202c;
+      color: #0f0;
+      padding: 20px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      margin-top: 20px;
+      max-height: 500px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    
+    .output-line {
+      margin: 5px 0;
+      padding: 3px 0;
+      border-bottom: 1px solid #2d3748;
+    }
+    
+    .success { color: #48bb78; font-weight: bold; }
+    .error { color: #f56565; font-weight: bold; }
+    .warning { color: #ed8936; font-weight: bold; }
+    .info { color: #4299e1; }
+    
+    .bookmarklet-box {
+      background: #fef5e7;
+      border: 2px dashed #f39c12;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    
+    .bookmarklet-link {
+      display: inline-block;
+      background: #f39c12;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    
+    .alert {
+      background: #fed7d7;
+      border-left: 4px solid #f56565;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 20px 0;
+      color: #742a2a;
+    }
+    
+    code {
+      background: #edf2f7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      color: #d53f8c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 ClassRoom Helper - Click Diagnostic Tool</h1>
+    
+    <div class="alert">
+      <strong>⚠️ Console Paste Blocked?</strong><br>
+      No problem! This page can test your extension WITHOUT pasting into console.
+    </div>
+
+    <h2>📋 Instructions</h2>
+    
+    <div class="step">
+      <span class="step-number">1</span>
+      <strong>Keep this page open</strong> in one tab
+    </div>
+    
+    <div class="step">
+      <span class="step-number">2</span>
+      <strong>Open YouTube</strong> (or any website) in a new tab
+    </div>
+    
+    <div class="step">
+      <span class="step-number">3</span>
+      <strong>Open ClassRoom Helper sidebar</strong> by clicking the floating button
+    </div>
+    
+    <div class="step">
+      <span class="step-number">4</span>
+      <strong>Come back to this tab</strong> and click the button below:
+    </div>
+
+    <button onclick="runDiagnostic()" style="font-size: 18px; padding: 20px 40px;">
+      🚀 RUN DIAGNOSTIC NOW
+    </button>
+
+    <h2>📊 Diagnostic Output</h2>
+    <div id="output">
+      <div class="info">Waiting for diagnostic to run...</div>
+      <div class="info">Click the "RUN DIAGNOSTIC NOW" button above after opening the sidebar.</div>
+    </div>
+
+    <h2>🔧 Alternative Method: Bookmarklet</h2>
+    
+    <div class="bookmarklet-box">
+      <p><strong>If the button above doesn't work, try this:</strong></p>
+      <ol>
+        <li>Drag this link to your bookmarks bar:</li>
+      </ol>
+      <a href="javascript:(function(){const i=document.getElementById('classroom-helper-frame');if(!i){alert('❌ Sidebar not found! Open the sidebar first.');return;}const d=i.contentDocument;const b=d.getElementById('open-options-btn');if(!b){alert('❌ Button not found!');return;}const r=b.getBoundingClientRect();const s=window.getComputedStyle(b);alert('Button found!\nSize: '+r.width+'x'+r.height+'\nPointer-events: '+s.pointerEvents+'\nDisplay: '+s.display+'\n\nCheck console for more details.');console.log('Button:',b);console.log('Styles:',{display:s.display,visibility:s.visibility,opacity:s.opacity,pointerEvents:s.pointerEvents});b.addEventListener('click',()=>console.log('✅ CLICK WORKED!'),{once:true});b.click();})();" class="bookmarklet-link">
+        📌 Diagnose Button
+      </a>
+      <ol start="2">
+        <li>Open YouTube and open the sidebar</li>
+        <li>Click the bookmarklet you just saved</li>
+        <li>You'll see an alert with button info</li>
+      </ol>
+    </div>
+
+    <h2>📝 Manual Check</h2>
+    
+    <div class="step">
+      <p><strong>If neither method works, answer these questions:</strong></p>
+      <ol>
+        <li>Can you SEE the "Open Extension Settings" button in the sidebar? <strong>YES / NO</strong></li>
+        <li>When you hover over it, does the cursor change to a pointer (hand)? <strong>YES / NO</strong></li>
+        <li>When you click it, does ANYTHING happen (even an error)? <strong>YES / NO</strong></li>
+        <li>Can you click OTHER buttons in the sidebar (like the X to close)? <strong>YES / NO</strong></li>
+        <li>Is there an API key configured? (Check extension icon → right-click → Options) <strong>YES / NO</strong></li>
+      </ol>
+    </div>
+
+    <h2>🎯 Expected Results</h2>
+    <p>If the button is working, you should see:</p>
+    <ul>
+      <li>✅ "Click event fired!" in the output</li>
+      <li>✅ Extension options page opens</li>
+    </ul>
+    
+    <p>If not working, the diagnostic will show:</p>
+    <ul>
+      <li>❌ CSS blocking clicks (pointer-events: none)</li>
+      <li>❌ Element covering the button</li>
+      <li>❌ Button hidden or size 0x0</li>
+    </ul>
+
+  </div>
+
+  <script>
+    function log(message, type = 'info') {
+      const output = document.getElementById('output');
+      if (output.querySelector('.info')?.textContent.includes('Waiting for diagnostic')) {
+        output.innerHTML = '';
+      }
+      
+      const line = document.createElement('div');
+      line.className = 'output-line ' + type;
+      const timestamp = new Date().toLocaleTimeString();
+      line.textContent = '[' + timestamp + '] ' + message;
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    async function runDiagnostic() {
+      log('═══════════════════════════════════════════════', 'info');
+      log('🔍 STARTING DIAGNOSTIC', 'info');
+      log('═══════════════════════════════════════════════', 'info');
+      
+      // Try to find the sidebar in ALL tabs
+      log('Searching for ClassRoom Helper sidebar...', 'info');
+      
+      try {
+        // This won't work across tabs, so we'll provide instructions
+        const sidebar = document.getElementById('classroom-helper-sidebar');
+        const iframe = document.getElementById('classroom-helper-frame');
+        
+        if (!sidebar || !iframe) {
+          log('❌ SIDEBAR NOT FOUND ON THIS PAGE', 'error');
+          log('', 'info');
+          log('This is expected! The sidebar needs to be on a different tab.', 'warning');
+          log('', 'info');
+          log('📋 CORRECTED INSTRUCTIONS:', 'info');
+          log('', 'info');
+          log('METHOD 1: Use the Bookmarklet (Recommended)', 'info');
+          log('1. Drag the "Diagnose Button" link above to your bookmarks bar', 'info');
+          log('2. Open YouTube in a new tab', 'info');
+          log('3. Open the ClassRoom Helper sidebar', 'info');
+          log('4. Click the bookmarklet from your bookmarks', 'info');
+          log('5. An alert will show button status', 'info');
+          log('', 'info');
+          log('METHOD 2: Manual Questions', 'info');
+          log('Answer the 5 questions in the "Manual Check" section above', 'info');
+          log('', 'info');
+          return;
+        }
+        
+        log('✅ Sidebar found!', 'success');
+        
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        const button = doc.getElementById('open-options-btn');
+        
+        if (!button) {
+          log('❌ Button not found in iframe!', 'error');
+          return;
+        }
+        
+        log('✅ Button found!', 'success');
+        
+        // Check button properties
+        const rect = button.getBoundingClientRect();
+        const style = window.getComputedStyle(button);
+        
+        log('', 'info');
+        log('📍 Button Position:', 'info');
+        log(`   Size: ${rect.width}px × ${rect.height}px`, 'info');
+        log(`   Position: top=${rect.top}, left=${rect.left}`, 'info');
+        
+        log('', 'info');
+        log('🎨 Button Styles:', 'info');
+        log(`   display: ${style.display}`, 'info');
+        log(`   visibility: ${style.visibility}`, 'info');
+        log(`   opacity: ${style.opacity}`, 'info');
+        log(`   pointer-events: ${style.pointerEvents}`, style.pointerEvents === 'none' ? 'error' : 'success');
+        log(`   cursor: ${style.cursor}`, 'info');
+        
+        // Check what's at the button position
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const topElement = doc.elementFromPoint(centerX, centerY);
+        
+        log('', 'info');
+        if (topElement === button) {
+          log('✅ Button is the topmost element (not covered)', 'success');
+        } else {
+          log('❌ PROBLEM: Another element is covering the button!', 'error');
+          log(`   Covering element: ${topElement.tagName}#${topElement.id}`, 'error');
+        }
+        
+        // Test click
+        log('', 'info');
+        log('🖱️ Testing programmatic click...', 'info');
+        
+        let clicked = false;
+        button.addEventListener('click', () => {
+          clicked = true;
+          log('🎉 SUCCESS! CLICK EVENT FIRED!', 'success');
+        }, { once: true });
+        
+        button.click();
+        
+        setTimeout(() => {
+          if (!clicked) {
+            log('❌ Click event did NOT fire!', 'error');
+            log('', 'info');
+            log('DIAGNOSIS:', 'warning');
+            if (style.pointerEvents === 'none') {
+              log('→ CSS pointer-events is blocking clicks', 'error');
+            }
+            if (topElement !== button) {
+              log('→ Another element is covering the button', 'error');
+            }
+            if (rect.width === 0 || rect.height === 0) {
+              log('→ Button has zero size (hidden)', 'error');
+            }
+          }
+        }, 200);
+        
+      } catch (error) {
+        log('❌ Error: ' + error.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

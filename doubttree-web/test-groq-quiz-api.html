@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Groq Quiz API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #eee;
+        }
+        .container {
+            background: #16213e;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #a855f7;
+            margin-bottom: 10px;
+        }
+        .info {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #3b82f6;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #0f3460;
+            border: 2px solid #374151;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+        button {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 5px 10px 0;
+            transition: transform 0.2s;
+        }
+        button:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #output {
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .success {
+            color: #10b981;
+        }
+        .error {
+            color: #ef4444;
+        }
+        .warning {
+            color: #f59e0b;
+        }
+        .step {
+            margin: 15px 0;
+            padding: 10px;
+            border-left: 3px solid #6366f1;
+            background: #1e293b;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Groq Quiz API Tester</h1>
+        <p>Test the Groq API to see if it's generating real quiz questions.</p>
+
+        <div class="info">
+            <strong>ℹ️ This tool tests:</strong>
+            <ul>
+                <li>✓ API endpoint connectivity</li>
+                <li>✓ Groq API key validation</li>
+                <li>✓ Quiz generation with real AI</li>
+                <li>✓ JSON parsing and validation</li>
+            </ul>
+        </div>
+
+        <label>Topic:</label>
+        <input type="text" id="topic" placeholder="e.g., Machine Learning, Python, React" value="Machine Learning">
+
+        <label>Number of Questions:</label>
+        <input type="number" id="count" min="1" max="10" value="3">
+
+        <label>Additional Content (Optional):</label>
+        <textarea id="content" rows="3" placeholder="Paste any content you want the quiz based on..."></textarea>
+
+        <button onclick="testAPI()" id="testBtn">🚀 Generate Quiz</button>
+        <button onclick="clearOutput()">🗑️ Clear Output</button>
+
+        <div id="output"></div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const testBtn = document.getElementById('testBtn');
+
+        function log(message, type = 'info') {
+            const colors = {
+                info: '#94a3b8',
+                success: '#10b981',
+                error: '#ef4444',
+                warning: '#f59e0b'
+            };
+            
+            const timestamp = new Date().toLocaleTimeString();
+            output.innerHTML += `<div style="color: ${colors[type]};">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            output.innerHTML = '';
+        }
+
+        async function testAPI() {
+            const topic = document.getElementById('topic').value.trim();
+            const count = parseInt(document.getElementById('count').value) || 3;
+            const content = document.getElementById('content').value.trim();
+
+            if (!topic) {
+                log('❌ Please enter a topic!', 'error');
+                return;
+            }
+
+            testBtn.disabled = true;
+            clearOutput();
+
+            log('🎯 Starting Quiz API Test...', 'info');
+            log(`📚 Topic: ${topic}`, 'info');
+            log(`🔢 Questions: ${count}`, 'info');
+            if (content) log(`📄 Content provided: ${content.substring(0, 50)}...`, 'info');
+
+            try {
+                // Step 1: Prepare prompt
+                log('\n📝 Step 1: Creating AI prompt...', 'info');
+                const prompt = `You are a quiz generator. Create exactly ${count} multiple-choice questions about "${topic}".
+
+${content ? `Base the questions on this content:\n${content}\n\n` : ''}
+
+Requirements:
+- Generate ${count} multiple-choice questions
+- Each question must have exactly 4 options
+- Include a mix of difficulty: easy, medium, hard
+- Provide clear explanations for correct answers
+- Cover different aspects of the topic
+
+IMPORTANT: Return ONLY a valid JSON array, no other text. Format:
+[
+  {
+    "id": "q1",
+    "type": "multiple-choice",
+    "question": "Your question here?",
+    "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
+    "correctAnswer": "Option 1",
+    "explanation": "Explanation why this is correct",
+    "difficulty": "easy"
+  }
+]`;
+
+                log('✅ Prompt created', 'success');
+
+                // Step 2: Call API
+                log('\n🌐 Step 2: Calling /api/chat...', 'info');
+                const startTime = Date.now();
+
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: prompt }],
+                        model: 'llama-3.1-70b-versatile',
+                        temperature: 0.7,
+                    }),
+                });
+
+                const elapsed = Date.now() - startTime;
+                log(`⏱️ API responded in ${elapsed}ms`, 'info');
+                log(`📊 Status: ${response.status} ${response.statusText}`, response.ok ? 'success' : 'error');
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    log(`❌ API Error: ${errorText}`, 'error');
+                    testBtn.disabled = false;
+                    return;
+                }
+
+                // Step 3: Parse response
+                log('\n🔍 Step 3: Parsing response...', 'info');
+                const data = await response.json();
+                log('✅ JSON parsed successfully', 'success');
+
+                const aiContent = data.choices?.[0]?.message?.content;
+                if (!aiContent) {
+                    log('❌ No content in AI response!', 'error');
+                    log(`Raw data: ${JSON.stringify(data, null, 2)}`, 'error');
+                    testBtn.disabled = false;
+                    return;
+                }
+
+                log(`📦 Content length: ${aiContent.length} characters`, 'info');
+                log(`\n📄 First 300 characters of response:\n${aiContent.substring(0, 300)}...`, 'info');
+
+                // Step 4: Extract and validate questions
+                log('\n🔧 Step 4: Extracting questions...', 'info');
+                let questions;
+
+                try {
+                    questions = JSON.parse(aiContent);
+                } catch {
+                    log('⚠️ Direct JSON parse failed, trying to extract...', 'warning');
+                    const jsonMatch = aiContent.match(/\[[\s\S]*\]/);
+                    if (!jsonMatch) {
+                        log('❌ No JSON array found in response!', 'error');
+                        log(`\n📄 Full AI response:\n${aiContent}`, 'error');
+                        testBtn.disabled = false;
+                        return;
+                    }
+                    questions = JSON.parse(jsonMatch[0]);
+                }
+
+                log(`✅ Found ${questions.length} questions`, 'success');
+
+                // Step 5: Display questions
+                log('\n🎉 Step 5: Quiz Generated Successfully!', 'success');
+                log('━'.repeat(60), 'info');
+
+                questions.forEach((q, index) => {
+                    log(`\n❓ Question ${index + 1}: ${q.question}`, 'success');
+                    log(`   Difficulty: ${q.difficulty}`, 'info');
+                    q.options.forEach((opt, i) => {
+                        const isCorrect = opt === q.correctAnswer;
+                        log(`   ${String.fromCharCode(65 + i)}) ${opt} ${isCorrect ? '✓ CORRECT' : ''}`, 
+                            isCorrect ? 'success' : 'info');
+                    });
+                    log(`   💡 Explanation: ${q.explanation}`, 'warning');
+                });
+
+                log('\n━'.repeat(60), 'info');
+                log('✅ API TEST PASSED! Real AI questions generated!', 'success');
+                log('🎯 The quiz system should work in the app now.', 'success');
+
+            } catch (error) {
+                log(`\n❌ CRITICAL ERROR: ${error.message}`, 'error');
+                log(`Stack: ${error.stack}`, 'error');
+            } finally {
+                testBtn.disabled = false;
+            }
+        }
+
+        // Auto-run test on load
+        log('🔧 Quiz API Tester Ready', 'info');
+        log('Click "Generate Quiz" to test the API', 'info');
+    </script>
+</body>
+</html>

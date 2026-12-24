@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Flashcards Saving</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .flashcards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .flashcard {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .flashcard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+        }
+        .flashcard.flipped {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .flashcard-front {
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .flashcard.flipped .flashcard-front {
+            color: white;
+        }
+        .flashcard-back {
+            display: none;
+            font-size: 14px;
+            color: #666;
+            min-height: 60px;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .flashcard.flipped .flashcard-back {
+            display: flex;
+            color: white;
+        }
+        .flashcard.flipped .flashcard-front {
+            display: none;
+        }
+        .flashcard-info {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(102, 126, 234, 0.2);
+            font-size: 12px;
+            color: #999;
+        }
+        .flashcard.flipped .flashcard-info {
+            border-top-color: rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎴 Flashcards Saving Test</h1>
+        <p>This page tests if flashcards are being saved to localStorage correctly.</p>
+        
+        <button onclick="checkFlashcards()">Check Flashcards</button>
+        <button onclick="clearAllData()">Clear All Data</button>
+        
+        <div id="status"></div>
+        
+        <div id="stats" class="stats"></div>
+        
+        <div id="flashcards-container" class="flashcards-grid"></div>
+    </div>
+
+    <script>
+        function checkFlashcards() {
+            const statusDiv = document.getElementById('status');
+            const flashcardsContainer = document.getElementById('flashcards-container');
+            const statsDiv = document.getElementById('stats');
+            
+            statusDiv.innerHTML = '<div class="status info">🔍 Checking flashcards...</div>';
+            
+            try {
+                // Get all localStorage keys
+                const storeKeys = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key) storeKeys.push(key);
+                }
+                
+                // Find app store key
+                const appStoreKey = storeKeys.find(key => 
+                    key.includes('app-store') || 
+                    key.includes('doubttree') || 
+                    key.includes('zustand')
+                );
+                
+                if (!appStoreKey) {
+                    statusDiv.innerHTML = '<div class="status error">❌ No app store found!</div>';
+                    return;
+                }
+                
+                const storeData = localStorage.getItem(appStoreKey);
+                if (!storeData) {
+                    statusDiv.innerHTML = '<div class="status error">❌ No data in store!</div>';
+                    return;
+                }
+                
+                const parsedData = JSON.parse(storeData);
+                const state = parsedData.state || parsedData;
+                const topics = state.topics || [];
+                
+                // Count all flashcards
+                let totalFlashcards = 0;
+                let totalReviewCount = 0;
+                let totalCorrectCount = 0;
+                let flashcardsHTML = '';
+                
+                topics.forEach(topic => {
+                    if (topic.flashcards && topic.flashcards.length > 0) {
+                        totalFlashcards += topic.flashcards.length;
+                        
+                        topic.flashcards.forEach(flashcard => {
+                            totalReviewCount += flashcard.reviewCount || 0;
+                            totalCorrectCount += flashcard.correctCount || 0;
+                            
+                            flashcardsHTML += `
+                                <div class="flashcard" onclick="flipCard(this)">
+                                    <div class="flashcard-front">${flashcard.front}</div>
+                                    <div class="flashcard-back">${flashcard.back}</div>
+                                    <div class="flashcard-info">
+                                        Topic: ${topic.name}<br>
+                                        Reviews: ${flashcard.reviewCount || 0} | 
+                                        Correct: ${flashcard.correctCount || 0}<br>
+                                        Difficulty: ${(flashcard.difficulty || 0).toFixed(2)}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                });
+                
+                if (totalFlashcards === 0) {
+                    statusDiv.innerHTML = '<div class="status error">❌ No flashcards found! Create some in the app.</div>';
+                    flashcardsContainer.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">No flashcards yet. Go to the Flashcards view and create some!</p>';
+                    statsDiv.innerHTML = '';
+                } else {
+                    statusDiv.innerHTML = `<div class="status success">✅ Found ${totalFlashcards} flashcards across ${topics.length} topics!</div>`;
+                    
+                    // Display stats
+                    const avgAccuracy = totalReviewCount > 0 
+                        ? Math.round((totalCorrectCount / totalReviewCount) * 100) 
+                        : 0;
+                    
+                    statsDiv.innerHTML = `
+                        <div class="stat-card">
+                            <div class="stat-value">${totalFlashcards}</div>
+                            <div class="stat-label">Total Flashcards</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${totalReviewCount}</div>
+                            <div class="stat-label">Total Reviews</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${avgAccuracy}%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                    `;
+                    
+                    flashcardsContainer.innerHTML = flashcardsHTML;
+                }
+                
+            } catch (error) {
+                console.error('Error checking flashcards:', error);
+                statusDiv.innerHTML = '<div class="status error">❌ Error: ' + error.message + '</div>';
+            }
+        }
+        
+        function flipCard(card) {
+            card.classList.toggle('flipped');
+        }
+        
+        function clearAllData() {
+            if (confirm('⚠️ This will delete ALL DoubtTree data. Are you sure?')) {
+                localStorage.clear();
+                document.getElementById('status').innerHTML = '<div class="status success">✅ All data cleared! Refresh the main app.</div>';
+                document.getElementById('flashcards-container').innerHTML = '';
+                document.getElementById('stats').innerHTML = '';
+            }
+        }
+        
+        // Auto-check on load
+        window.onload = checkFlashcards;
+        
+        // Auto-refresh every 3 seconds
+        setInterval(checkFlashcards, 3000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Speech Recognition</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .status.detecting {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .transcript {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .transcript-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+        .timestamp {
+            color: #999;
+            font-size: 12px;
+        }
+        .confidence {
+            float: right;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .controls {
+            margin: 20px 0;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        .info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #0066cc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Speech Recognition Test</h1>
+        <p class="subtitle">Test the Web Speech Recognition API (Hybrid v2.0 fallback)</p>
+        
+        <div id="status" class="status detecting">
+            🔍 Ready to start
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn" onclick="startRecognition()">▶️ Start Listening</button>
+            <button id="stopBtn" onclick="stopRecognition()" disabled>⏹️ Stop</button>
+            <button onclick="clearTranscript()">🗑️ Clear</button>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="chunkCount">0</div>
+                <div class="stat-label">Chunks Captured</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="wordCount">0</div>
+                <div class="stat-label">Words</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="duration">00:00</div>
+                <div class="stat-label">Duration</div>
+            </div>
+        </div>
+        
+        <div class="transcript" id="transcript">
+            <p style="color: #999; text-align: center;">Click "Start Listening" and speak...</p>
+        </div>
+        
+        <div class="info">
+            <strong>ℹ️ How it works:</strong>
+            <ul>
+                <li>This is the fallback system for videos WITHOUT captions</li>
+                <li>Browser will ask for microphone permission</li>
+                <li>Speak clearly into your microphone</li>
+                <li>Real-time transcription appears above</li>
+                <li>Auto-restarts if it stops listening</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let recognition = null;
+        let isRecording = false;
+        let chunkCount = 0;
+        let wordCount = 0;
+        let startTime = null;
+        let durationInterval = null;
+
+        // Check browser support
+        window.addEventListener('DOMContentLoaded', () => {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                document.getElementById('status').className = 'status error';
+                document.getElementById('status').textContent = '❌ Speech Recognition not supported in this browser. Use Chrome or Edge.';
+                document.getElementById('startBtn').disabled = true;
+            } else {
+                document.getElementById('status').textContent = '✅ Speech Recognition supported. Ready to start!';
+            }
+        });
+
+        function startRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                isRecording = true;
+                startTime = Date.now();
+                document.getElementById('status').className = 'status active';
+                document.getElementById('status').textContent = '🎤 Listening... (speak now)';
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                
+                // Start duration counter
+                durationInterval = setInterval(updateDuration, 1000);
+            };
+
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    }
+                }
+                
+                if (finalTranscript) {
+                    const text = finalTranscript.trim();
+                    if (text.length >= 5) {
+                        addTranscript(text);
+                    }
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech Recognition error:', event.error);
+                document.getElementById('status').className = 'status error';
+                
+                if (event.error === 'not-allowed') {
+                    document.getElementById('status').textContent = '❌ Microphone permission denied. Please allow microphone access.';
+                } else if (event.error === 'no-speech') {
+                    document.getElementById('status').textContent = '⚠️ No speech detected. Restarting...';
+                    // Auto-restart
+                    setTimeout(() => {
+                        if (isRecording) {
+                            recognition.start();
+                        }
+                    }, 1000);
+                } else {
+                    document.getElementById('status').textContent = `❌ Error: ${event.error}`;
+                }
+            };
+
+            recognition.onend = () => {
+                console.log('Recognition ended');
+                
+                // Auto-restart if still recording
+                if (isRecording) {
+                    console.log('Auto-restarting...');
+                    setTimeout(() => {
+                        if (recognition && isRecording) {
+                            try {
+                                recognition.start();
+                            } catch (error) {
+                                console.error('Failed to restart:', error);
+                            }
+                        }
+                    }, 500);
+                }
+            };
+
+            recognition.start();
+        }
+
+        function stopRecognition() {
+            isRecording = false;
+            if (recognition) {
+                recognition.stop();
+                recognition = null;
+            }
+            
+            document.getElementById('status').className = 'status detecting';
+            document.getElementById('status').textContent = '⏹️ Stopped';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            
+            if (durationInterval) {
+                clearInterval(durationInterval);
+                durationInterval = null;
+            }
+        }
+
+        function addTranscript(text) {
+            chunkCount++;
+            wordCount += text.split(' ').length;
+            
+            const transcriptDiv = document.getElementById('transcript');
+            if (chunkCount === 1) {
+                transcriptDiv.innerHTML = ''; // Clear placeholder
+            }
+            
+            const item = document.createElement('div');
+            item.className = 'transcript-item';
+            
+            const timestamp = new Date().toLocaleTimeString();
+            
+            item.innerHTML = `
+                <span class="confidence">85%</span>
+                <div>${text}</div>
+                <div class="timestamp">${timestamp}</div>
+            `;
+            
+            transcriptDiv.appendChild(item);
+            transcriptDiv.scrollTop = transcriptDiv.scrollHeight;
+            
+            // Update stats
+            document.getElementById('chunkCount').textContent = chunkCount;
+            document.getElementById('wordCount').textContent = wordCount;
+        }
+
+        function clearTranscript() {
+            document.getElementById('transcript').innerHTML = '<p style="color: #999; text-align: center;">Click "Start Listening" and speak...</p>';
+            chunkCount = 0;
+            wordCount = 0;
+            document.getElementById('chunkCount').textContent = '0';
+            document.getElementById('wordCount').textContent = '0';
+            document.getElementById('duration').textContent = '00:00';
+        }
+
+        function updateDuration() {
+            if (startTime) {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('duration').textContent = 
+                    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+        }
+    </script>
+</body>
+</html>

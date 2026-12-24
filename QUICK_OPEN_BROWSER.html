@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opening DoubtTree...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 80px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 600px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .status {
+            color: #10b981;
+            font-size: 18px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .url {
+            background: #f3f4f6;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .redirect-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .redirect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .countdown {
+            margin-top: 20px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f4f6;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .info {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        .info h3 {
+            color: #f59e0b;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .info ul {
+            color: #78350f;
+            font-size: 14px;
+            margin-left: 20px;
+        }
+
+        .info li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 DoubtTree Website</h1>
+        <div class="status">
+            <span class="spinner"></span>
+            Server is running!
+        </div>
+        
+        <div class="url">http://localhost:3000</div>
+        
+        <button class="redirect-btn" onclick="openDoubtTree()">
+            Open DoubtTree Now →
+        </button>
+        
+        <div class="countdown" id="countdown"></div>
+
+        <div class="info">
+            <h3>📝 What is DoubtTree?</h3>
+            <ul>
+                <li><strong>AI-Powered Learning</strong> - Chat with AI to resolve doubts</li>
+                <li><strong>Knowledge Graph</strong> - Visualize topic relationships</li>
+                <li><strong>Personalized Dashboard</strong> - Track your learning progress</li>
+                <li><strong>Flashcards & Quizzes</strong> - Test your knowledge</li>
+                <li><strong>Notes & Analytics</strong> - Organize and analyze learning</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Auto-redirect after 3 seconds
+        let countdown = 3;
+        const countdownEl = document.getElementById('countdown');
+
+        function updateCountdown() {
+            if (countdown > 0) {
+                countdownEl.textContent = `Redirecting in ${countdown} seconds...`;
+                countdown--;
+                setTimeout(updateCountdown, 1000);
+            } else {
+                openDoubtTree();
+            }
+        }
+
+        function openDoubtTree() {
+            window.location.href = 'http://localhost:3000';
+        }
+
+        // Start countdown
+        updateCountdown();
+    </script>
+</body>
+</html>

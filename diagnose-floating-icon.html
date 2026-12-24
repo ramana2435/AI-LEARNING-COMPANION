@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🔍 ClassRoom Helper - Floating Icon Diagnostic</title>
+    <style>
+        body { 
+            font-family: system-ui, sans-serif; 
+            max-width: 800px; 
+            margin: 40px auto; 
+            padding: 20px;
+            background: #0f1419;
+            color: #f3f4f6;
+        }
+        .section { 
+            margin: 30px 0; 
+            padding: 20px; 
+            border: 1px solid #374151; 
+            border-radius: 8px;
+            background: #1f2937;
+        }
+        .result { 
+            font-family: monospace; 
+            background: #111827; 
+            padding: 10px; 
+            border-radius: 4px; 
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f59e0b; }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #2563eb; }
+        h1 { color: #60a5fa; }
+        h2 { color: #34d399; }
+    </style>
+</head>
+<body>
+    <h1>🔍 ClassRoom Helper - Floating Icon Diagnostic</h1>
+    
+    <div class="section">
+        <h2>📋 Quick Checklist</h2>
+        <div id="checklist">
+            <p>👤 <strong>Manual Checks (You need to verify these):</strong></p>
+            <ul>
+                <li>Extension is loaded in chrome://extensions/</li>
+                <li>Extension has a green toggle (enabled)</li>
+                <li>You refreshed the page after any extension changes</li>
+                <li>No browser popup blocker interfering</li>
+                <li>You're on a regular webpage (not chrome:// or extension pages)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🤖 Automated Diagnostics</h2>
+        <button onclick="runFullDiagnostic()">🔍 Run Complete Diagnostic</button>
+        <button onclick="forceRecreateIcon()">🔨 Force Recreate Floating Icon</button>
+        <button onclick="testExtensionContext()">⚙️ Test Extension Context</button>
+        
+        <div id="diagnosticResults"></div>
+    </div>
+
+    <div class="section">
+        <h2>🛠️ Manual Fixes</h2>
+        <div id="manualFixes">
+            <h3>Fix 1: Extension Reload</h3>
+            <p>1. Go to chrome://extensions/</p>
+            <p>2. Find "ClassRoom Helper"</p>
+            <p>3. Click the reload button (🔄)</p>
+            <p>4. Refresh this page</p>
+            
+            <h3>Fix 2: Hard Reset</h3>
+            <p>1. Go to chrome://extensions/</p>
+            <p>2. Turn OFF ClassRoom Helper</p>
+            <p>3. Turn it back ON</p>
+            <p>4. Refresh this page</p>
+            
+            <h3>Fix 3: Clear Extension Data</h3>
+            <p>1. Right-click extension icon → "Options"</p>
+            <p>2. Clear any stored data</p>
+            <p>3. Reload extension</p>
+            <p>4. Refresh this page</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🎯 Expected Result</h2>
+        <p><strong>Floating Icon Should:</strong></p>
+        <ul>
+            <li>✅ Appear in bottom-right corner of every webpage</li>
+            <li>✅ Have purple gradient background with camera icon</li>
+            <li>✅ Show tooltip on hover: "Capture board content"</li>
+            <li>✅ Open sidebar when clicked</li>
+            <li>✅ Move left when sidebar is open</li>
+        </ul>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('diagnosticResults');
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : type === 'warning' ? 'warning' : '';
+            results.innerHTML += `<div class="result ${className}">${message}</div>`;
+            console.log(`[Diagnostic] ${message}`);
+        }
+
+        function clearResults() {
+            document.getElementById('diagnosticResults').innerHTML = '';
+        }
+
+        async function runFullDiagnostic() {
+            clearResults();
+            log('🔍 Starting ClassRoom Helper Floating Icon Diagnostic...', 'info');
+            
+            // Check if extension context exists
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                log('✅ Chrome extension API is available', 'success');
+                
+                try {
+                    // Test extension context
+                    if (chrome.runtime.id) {
+                        log(`✅ Extension ID: ${chrome.runtime.id}`, 'success');
+                    } else {
+                        log('❌ Extension ID is missing - extension context invalid', 'error');
+                        log('🔧 FIX: Reload the extension in chrome://extensions/', 'warning');
+                        return;
+                    }
+                } catch (e) {
+                    log(`❌ Extension context error: ${e.message}`, 'error');
+                    return;
+                }
+            } else {
+                log('❌ Chrome extension API not available', 'error');
+                log('🔧 This diagnostic must be run on a webpage with the extension loaded', 'warning');
+                return;
+            }
+
+            // Check for content script injection
+            if (typeof window.classroomHelperDebug !== 'undefined') {
+                log('✅ Content script is loaded and debug interface available', 'success');
+                
+                // Get extension state
+                const state = window.classroomHelperDebug.getState();
+                log(`📊 Extension State:
+- Sidebar Open: ${state.isSidebarOpen}
+- Capture Button Exists: ${state.captureBtn}
+- Iframe Exists: ${state.iframe}  
+- Tooltip Exists: ${state.tooltip}
+- Button Classes: ${state.captureBtnClassList}
+- Iframe Classes: ${state.iframeClassList}`, 'info');
+                
+            } else {
+                log('❌ Content script not loaded or debug interface missing', 'error');
+                log('🔧 FIX: The content script may not have loaded properly', 'warning');
+            }
+
+            // Check for floating icon in DOM
+            const floatingIcon = document.getElementById('classroom-helper-capture-btn');
+            if (floatingIcon) {
+                log('✅ Floating icon found in DOM', 'success');
+                log(`📍 Icon position: ${floatingIcon.style.position || 'fixed'}`, 'info');
+                log(`👁️ Icon visibility: ${getComputedStyle(floatingIcon).display}`, 'info');
+                log(`📏 Icon z-index: ${getComputedStyle(floatingIcon).zIndex}`, 'info');
+                
+                // Check if icon is actually visible
+                const rect = floatingIcon.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    log('✅ Icon has visible dimensions', 'success');
+                } else {
+                    log('❌ Icon exists but has no visible dimensions', 'error');
+                }
+            } else {
+                log('❌ Floating icon NOT found in DOM', 'error');
+                log('🔧 This is the main issue - the icon element is missing', 'warning');
+            }
+
+            // Check for sidebar iframe
+            const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+            if (sidebar) {
+                log('✅ Sidebar iframe found in DOM', 'success');
+            } else {
+                log('❌ Sidebar iframe NOT found in DOM', 'error');
+            }
+
+            // Check for extension styles
+            const styles = document.getElementById('classroom-helper-styles');
+            if (styles) {
+                log('✅ Extension styles are loaded', 'success');
+            } else {
+                log('❌ Extension styles NOT found', 'error');
+            }
+
+            // Final recommendation
+            if (!floatingIcon) {
+                log(`
+🚨 DIAGNOSIS: Floating icon is missing from DOM
+
+🔧 RECOMMENDED FIXES:
+1. Go to chrome://extensions/
+2. Find "ClassRoom Helper" 
+3. Click reload button (🔄)
+4. Refresh this page
+5. If still not working, turn extension OFF then ON`, 'warning');
+            } else {
+                log('✅ Floating icon diagnostic completed - icon appears to be working', 'success');
+            }
+        }
+
+        function forceRecreateIcon() {
+            clearResults();
+            log('🔨 Attempting to force recreate floating icon...', 'info');
+            
+            if (typeof window.classroomHelperDebug !== 'undefined') {
+                // Remove existing elements
+                const existingIcon = document.getElementById('classroom-helper-capture-btn');
+                const existingTooltip = document.getElementById('classroom-helper-tooltip');
+                const existingIframe = document.getElementById('classroom-helper-sidebar-iframe');
+                
+                if (existingIcon) {
+                    existingIcon.remove();
+                    log('🗑️ Removed existing floating icon', 'info');
+                }
+                if (existingTooltip) {
+                    existingTooltip.remove();
+                    log('🗑️ Removed existing tooltip', 'info');
+                }
+                if (existingIframe) {
+                    existingIframe.remove();
+                    log('🗑️ Removed existing iframe', 'info');
+                }
+
+                // Force recreation by reloading content script
+                log('⚠️ Content script needs to be reinjected by the extension', 'warning');
+                log('🔧 Please reload the extension in chrome://extensions/ then refresh this page', 'info');
+                
+            } else {
+                log('❌ Cannot recreate - content script debug interface not available', 'error');
+                log('🔧 Extension needs to be reloaded', 'warning');
+            }
+        }
+
+        function testExtensionContext() {
+            clearResults();
+            log('⚙️ Testing extension context...', 'info');
+            
+            if (typeof chrome === 'undefined') {
+                log('❌ Chrome API not available', 'error');
+                return;
+            }
+
+            if (!chrome.runtime) {
+                log('❌ Chrome runtime not available', 'error');
+                return;
+            }
+
+            if (!chrome.runtime.id) {
+                log('❌ Extension context invalidated', 'error');
+                log('🔧 Extension was likely reloaded - refresh this page', 'warning');
+                return;
+            }
+
+            log('✅ Extension context is valid', 'success');
+
+            // Test messaging
+            try {
+                chrome.runtime.sendMessage({action: 'test'}, (response) => {
+                    if (chrome.runtime.lastError) {
+                        log(`❌ Messaging error: ${chrome.runtime.lastError.message}`, 'error');
+                    } else {
+                        log('✅ Extension messaging works', 'success');
+                    }
+                });
+            } catch (e) {
+                log(`❌ Messaging exception: ${e.message}`, 'error');
+            }
+        }
+
+        // Auto-run diagnostic on page load
+        setTimeout(() => {
+            log('🚀 Auto-running diagnostic...', 'info');
+            runFullDiagnostic();
+        }, 1000);
+    </script>
+</body>
+</html>

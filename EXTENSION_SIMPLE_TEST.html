@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassRoom Helper Extension Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            background: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        .success { background: #d1f2eb; color: #0e6b47; border: 1px solid #abebc6; }
+        .error { background: #fadbd8; color: #a93226; border: 1px solid #f1948a; }
+        .warning { background: #fdf2e9; color: #d68910; border: 1px solid #f8c471; }
+        .info { background: #ebf3fd; color: #1f4e79; border: 1px solid #aed6f1; }
+        
+        .test-text {
+            background: #fff;
+            border: 2px dashed #ddd;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .highlight-instruction {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>🧪 ClassRoom Helper Extension Test</h1>
+    <p>This page helps you test if your ClassRoom Helper extension is working properly.</p>
+
+    <div class="test-section">
+        <h2>📋 Step 1: Extension Loading Test</h2>
+        <div id="extension-status" class="status info">Testing extension loading...</div>
+        <p><strong>What to look for:</strong></p>
+        <ul>
+            <li>✅ A violet button should appear in the bottom-right corner of this page</li>
+            <li>✅ The button should have a camera/screen icon</li>
+            <li>❌ If no button appears, the extension is not loaded</li>
+        </ul>
+        <button onclick="checkExtensionButton()">Check for Extension Button</button>
+    </div>
+
+    <div class="test-section">
+        <h2>🎯 Step 2: Sidebar Test</h2>
+        <div id="sidebar-status" class="status info">Click the violet button to test sidebar</div>
+        <p><strong>Instructions:</strong></p>
+        <ol>
+            <li>Click the violet button in the bottom-right corner</li>
+            <li>A sidebar should slide in from the right side</li>
+            <li>Look for "Open Extension Settings" button in the sidebar</li>
+            <li>Click it to test if settings page opens</li>
+        </ol>
+        <button onclick="testSidebarManually()">Manual Sidebar Test</button>
+    </div>
+
+    <div class="test-section">
+        <h2>🔍 Step 3: Text Selection & DoubtTree Popup Test</h2>
+        <div id="popup-status" class="status info">Test text selection below</div>
+        
+        <div class="highlight-instruction">
+            <strong>📝 Instructions:</strong> Select the text below with your mouse (drag to highlight). 
+            A "DoubtTree" popup should appear asking if you want to "Open in DoubtTree".
+        </div>
+        
+        <div class="test-text" id="test-text">
+            This is test content for text selection. Try selecting this sentence to see if the DoubtTree popup appears. 
+            The extension should detect when you highlight text and show you an option to open it in the DoubtTree web application.
+            Make sure to select at least a few words or a complete sentence for the popup to trigger.
+        </div>
+        
+        <button onclick="testTextSelection()">Simulate Text Selection</button>
+    </div>
+
+    <div class="test-section">
+        <h2>🔧 Step 4: Troubleshooting</h2>
+        <div id="troubleshoot-status" class="status info">Run diagnostic checks</div>
+        <p><strong>Common Issues & Solutions:</strong></p>
+        <ul>
+            <li><strong>No violet button:</strong> Extension not loaded → Reload extension in chrome://extensions/</li>
+            <li><strong>Button but no sidebar:</strong> JavaScript error → Check browser console (F12)</li>
+            <li><strong>No DoubtTree popup:</strong> Event listeners not working → Refresh page after reloading extension</li>
+            <li><strong>Settings button not working:</strong> Runtime context lost → Restart Chrome</li>
+        </ul>
+        
+        <button onclick="runDiagnostics()">Run Full Diagnostics</button>
+        <button onclick="openExtensionsPage()">Open Extensions Page</button>
+    </div>
+
+    <div class="test-section">
+        <h2>📊 Test Results</h2>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let testResults = [];
+
+        function logResult(test, status, message) {
+            testResults.push({ test, status, message, timestamp: new Date().toLocaleTimeString() });
+            updateResults();
+        }
+
+        function updateResults() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = testResults.map(result => 
+                `<div class="status ${result.status}">
+                    [${result.timestamp}] ${result.test}: ${result.message}
+                </div>`
+            ).join('');
+        }
+
+        function checkExtensionButton() {
+            const button = document.getElementById('classroom-helper-capture-btn');
+            const statusDiv = document.getElementById('extension-status');
+            
+            if (button) {
+                statusDiv.className = 'status success';
+                statusDiv.textContent = '✅ Extension button found! Extension is loaded correctly.';
+                logResult('Button Check', 'success', 'Violet capture button found on page');
+            } else {
+                statusDiv.className = 'status error';
+                statusDiv.textContent = '❌ Extension button NOT found. Extension may not be loaded.';
+                logResult('Button Check', 'error', 'Violet capture button missing - extension not loaded');
+            }
+        }
+
+        function testSidebarManually() {
+            const statusDiv = document.getElementById('sidebar-status');
+            statusDiv.className = 'status warning';
+            statusDiv.textContent = '🔄 Manual test: Click the violet button and check if sidebar opens with settings button.';
+            logResult('Sidebar Test', 'warning', 'Manual test initiated - check sidebar manually');
+        }
+
+        function testTextSelection() {
+            const testText = document.getElementById('test-text');
+            const statusDiv = document.getElementById('popup-status');
+            
+            // Simulate text selection
+            const range = document.createRange();
+            const selection = window.getSelection();
+            
+            range.selectNode(testText.childNodes[0]);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            
+            statusDiv.className = 'status warning';
+            statusDiv.textContent = '🔄 Text selected! Check if DoubtTree popup appears now.';
+            logResult('Text Selection', 'warning', 'Text selection simulated - check for DoubtTree popup');
+            
+            // Clear selection after a moment
+            setTimeout(() => {
+                selection.removeAllRanges();
+            }, 3000);
+        }
+
+        function runDiagnostics() {
+            logResult('Diagnostics', 'info', 'Starting comprehensive diagnostics...');
+            
+            // Check for extension elements
+            checkExtensionButton();
+            
+            // Check for Chrome runtime
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                logResult('Chrome Runtime', 'success', 'Chrome extension APIs available');
+            } else {
+                logResult('Chrome Runtime', 'error', 'Chrome extension APIs not available');
+            }
+            
+            // Check for iframe
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            if (iframe) {
+                logResult('Sidebar iframe', 'success', 'Sidebar iframe element found');
+            } else {
+                logResult('Sidebar iframe', 'error', 'Sidebar iframe element missing');
+            }
+            
+            // Check for tooltip
+            const tooltip = document.getElementById('classroom-helper-tooltip');
+            if (tooltip) {
+                logResult('Tooltip', 'success', 'Extension tooltip element found');
+            } else {
+                logResult('Tooltip', 'error', 'Extension tooltip element missing');
+            }
+            
+            logResult('Diagnostics', 'info', 'Diagnostics complete - check results above');
+        }
+
+        function openExtensionsPage() {
+            logResult('Extensions Page', 'info', 'Opening Chrome extensions page...');
+            window.open('chrome://extensions/', '_blank');
+        }
+
+        // Auto-run initial check after page loads
+        setTimeout(() => {
+            checkExtensionButton();
+        }, 2000);
+
+        // Listen for text selection events to detect DoubtTree popup
+        document.addEventListener('mouseup', () => {
+            const selection = window.getSelection().toString().trim();
+            if (selection.length > 5) {
+                setTimeout(() => {
+                    // Check if DoubtTree popup appeared
+                    const popup = document.querySelector('#doubttree-popup');
+                    const statusDiv = document.getElementById('popup-status');
+                    
+                    if (popup && !popup.classList.contains('hidden')) {
+                        statusDiv.className = 'status success';
+                        statusDiv.textContent = '✅ DoubtTree popup detected! Text selection is working.';
+                        logResult('DoubtTree Popup', 'success', 'Popup appeared after text selection');
+                    } else {
+                        statusDiv.className = 'status error';
+                        statusDiv.textContent = '❌ No DoubtTree popup appeared. Check extension loading.';
+                        logResult('DoubtTree Popup', 'error', 'No popup appeared despite text selection');
+                    }
+                }, 500);
+            }
+        });
+
+        // Check periodically for extension loading
+        setInterval(() => {
+            const button = document.getElementById('classroom-helper-capture-btn');
+            if (button && !document.querySelector('.extension-loaded-notice')) {
+                const notice = document.createElement('div');
+                notice.className = 'status success extension-loaded-notice';
+                notice.textContent = '🎉 Extension loaded successfully during page view!';
+                document.querySelector('.test-section').appendChild(notice);
+                logResult('Auto-Detection', 'success', 'Extension button appeared during monitoring');
+            }
+        }, 3000);
+    </script>
+</body>
+</html>

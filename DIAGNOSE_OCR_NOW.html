@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>🔍 OCR Diagnostics</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    h1 { color: #667eea; margin-top: 0; }
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 5px;
+    }
+    button:hover { background: #5568d3; }
+    .log {
+      background: #1e1e1e;
+      color: #0f0;
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      max-height: 400px;
+      overflow-y: auto;
+      margin-top: 15px;
+      white-space: pre-wrap;
+    }
+    .status {
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    .warning { background: #fff3cd; color: #856404; }
+    .info { background: #d1ecf1; color: #0c5460; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 OCR Diagnostics</h1>
+    <p>This will check why Board OCR is not working.</p>
+    
+    <button onclick="runDiagnostics()">🚀 Run Complete Diagnostics</button>
+    <button onclick="clearLog()">🗑️ Clear Log</button>
+    
+    <div id="status"></div>
+    <div id="log" class="log">Ready to diagnose...\n</div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const statusEl = document.getElementById('status');
+
+    function log(message) {
+      const time = new Date().toLocaleTimeString();
+      logEl.textContent += `[${time}] ${message}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+      console.log(message);
+    }
+
+    function showStatus(message, type) {
+      statusEl.innerHTML = `<div class="status ${type}">${message}</div>`;
+    }
+
+    function clearLog() {
+      logEl.textContent = 'Log cleared...\n';
+      statusEl.innerHTML = '';
+    }
+
+    async function runDiagnostics() {
+      clearLog();
+      log('═══════════════════════════════════════');
+      log('🔬 STARTING OCR DIAGNOSTICS');
+      log('═══════════════════════════════════════\n');
+
+      // Test 1: Check if extension is loaded
+      log('TEST 1: Checking extension API...');
+      if (typeof chrome === 'undefined' || !chrome.runtime) {
+        log('❌ ERROR: Chrome extension API not available!');
+        showStatus('❌ Extension API not available', 'error');
+        return;
+      }
+      log('✅ Chrome extension API available');
+      log(`Extension ID: ${chrome.runtime.id}\n`);
+
+      // Test 2: Check API Key
+      log('TEST 2: Checking Groq API Key...');
+      await new Promise((resolve) => {
+        chrome.storage.local.get(['groqApiKey'], (result) => {
+          if (result.groqApiKey && result.groqApiKey.trim()) {
+            log(`✅ API Key configured (length: ${result.groqApiKey.length})`);
+            log(`First 10 chars: ${result.groqApiKey.substring(0, 10)}...\n`);
+          } else {
+            log('❌ NO API KEY CONFIGURED!');
+            log('This is why OCR is failing!\n');
+            showStatus('❌ NO API KEY - Configure in Extension Options', 'error');
+          }
+          resolve();
+        });
+      });
+
+      // Test 3: Ping background worker
+      log('TEST 3: Pinging background service worker...');
+      await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ action: 'ping', test: true }, (response) => {
+          if (chrome.runtime.lastError) {
+            log(`❌ Background worker ERROR: ${chrome.runtime.lastError.message}`);
+            showStatus('❌ Background service worker not responding', 'error');
+          } else {
+            log('✅ Background worker responded');
+            log(`Response: ${JSON.stringify(response)}\n`);
+          }
+          resolve();
+        });
+      });
+
+      // Test 4: Check board content storage
+      log('TEST 4: Checking stored board content...');
+      await new Promise((resolve) => {
+        chrome.storage.local.get(['boardContent', 'lastCaptureTimestamp'], (result) => {
+          if (result.boardContent) {
+            log(`✅ Board content exists (${result.boardContent.length} chars)`);
+            log(`Last capture: ${new Date(result.lastCaptureTimestamp).toLocaleString()}`);
+            log(`First 100 chars: ${result.boardContent.substring(0, 100)}...\n`);
+          } else {
+            log('⚠️ No board content in storage (never captured or cleared)\n');
+          }
+          resolve();
+        });
+      });
+
+      // Test 5: Test OCR directly
+      log('TEST 5: Testing OCR directly...');
+      log('Creating test image...');
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, 800, 600);
+      ctx.fillStyle = 'black';
+      ctx.font = '48px Arial';
+      ctx.fillText('TEST OCR IMAGE', 200, 300);
+      
+      const testDataUrl = canvas.toDataURL('image/jpeg');
+      log(`Test image created (${(testDataUrl.length / 1024).toFixed(2)} KB)`);
+      log('Sending to background for OCR...\n');
+
+      await new Promise((resolve) => {
+        chrome.runtime.sendMessage(
+          { action: 'performOCR', dataUrl: testDataUrl },
+          (response) => {
+            if (chrome.runtime.lastError) {
+              log(`❌ OCR ERROR: ${chrome.runtime.lastError.message}`);
+              showStatus('❌ OCR failed - check service worker console', 'error');
+            } else if (response && response.success) {
+              log('✅ OCR SUCCESS!');
+              log(`Extracted text: "${response.text}"`);
+              log(`Confidence: ${response.confidence}`);
+              log(`Method: ${response.method}\n`);
+              showStatus('✅ OCR is working!', 'success');
+            } else {
+              log(`⚠️ OCR returned but failed: ${response.error || 'Unknown error'}`);
+              showStatus('⚠️ OCR method available but failed', 'warning');
+            }
+            resolve();
+          }
+        );
+      });
+
+      log('═══════════════════════════════════════');
+      log('🏁 DIAGNOSTICS COMPLETE');
+      log('═══════════════════════════════════════\n');
+      log('📋 SUMMARY:');
+      log('- Check service worker console at chrome://extensions/');
+      log('- Look for background script errors');
+      log('- If NO API KEY → Configure in Extension Options');
+      log('- If background not responding → Reload extension');
+    }
+  </script>
+</body>
+</html>

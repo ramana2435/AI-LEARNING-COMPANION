@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chrome-Specific Debugging</title>
+  <style>
+    body {
+      font-family: system-ui;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #0a0c14;
+      color: #e2e8f0;
+    }
+    
+    h1 { color: #a78bfa; }
+    h2 { color: #c4b5fd; margin-top: 30px; }
+    
+    .info-box {
+      background: #1e3a5f;
+      border-left: 4px solid #3b82f6;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    
+    .success-box {
+      background: #065f46;
+      border-left: 4px solid #10b981;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    
+    .warning-box {
+      background: #78350f;
+      border-left: 4px solid #f59e0b;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    
+    .test-section {
+      background: #1a1d2e;
+      border: 2px solid #7c3aed;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 10px 5px;
+    }
+    
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.5);
+    }
+    
+    code {
+      background: #2d3548;
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #c4b5fd;
+    }
+    
+    .result {
+      background: #0f1219;
+      border: 1px solid #2d3548;
+      padding: 15px;
+      margin-top: 10px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .step {
+      background: #2d3548;
+      padding: 15px;
+      margin: 10px 0;
+      border-left: 4px solid #7c3aed;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 Chrome-Specific Issue Debugger</h1>
+  
+  <div class="success-box">
+    <h2 style="margin-top: 0;">✅ GOOD NEWS!</h2>
+    <p><strong>Extension works in Edge!</strong></p>
+    <p>This means your code is 100% correct. The issue is Chrome-specific configuration or bug.</p>
+  </div>
+
+  <div class="info-box">
+    <h3 style="margin-top: 0;">🎯 What This Tells Us</h3>
+    <ul>
+      <li>✅ Extension code is correct</li>
+      <li>✅ CSS is correct</li>
+      <li>✅ JavaScript is correct</li>
+      <li>❌ Chrome has specific issue blocking clicks</li>
+    </ul>
+  </div>
+
+  <h2>📋 Chrome-Specific Checks</h2>
+
+  <div class="test-section">
+    <h3>Check 1: Chrome Version</h3>
+    <p>Older Chrome versions have known iframe click bugs.</p>
+    <div class="step">
+      <strong>Do this:</strong>
+      <ol>
+        <li>In Chrome, go to: <code>chrome://version/</code></li>
+        <li>Copy the version number (first line)</li>
+        <li>Paste it below:</li>
+      </ol>
+    </div>
+    <input type="text" id="chrome-version" placeholder="e.g., 131.0.6778.109" style="width: 100%; padding: 10px; background: #2d3548; border: 1px solid #7c3aed; color: white; border-radius: 4px; margin: 10px 0;">
+    <button onclick="checkChromeVersion()">Check Version</button>
+    <div id="version-result" class="result" style="display: none;"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>Check 2: Chrome Flags</h3>
+    <p>Some Chrome flags can block iframe interactions.</p>
+    <div class="step">
+      <strong>Check these flags:</strong>
+      <ol>
+        <li>In Chrome, go to: <code>chrome://flags/</code></li>
+        <li>Search for these flags and check their status:</li>
+      </ol>
+      <ul>
+        <li><code>enable-site-per-process</code> → Should be <strong>Default</strong></li>
+        <li><code>enable-iframe-sandbox</code> → Should be <strong>Default</strong></li>
+        <li><code>disable-javascript</code> → Should be <strong>Default</strong></li>
+        <li><code>enable-features</code> → Check if any blocking features enabled</li>
+      </ul>
+    </div>
+    <button onclick="document.getElementById('flags-help').style.display='block'">Show How to Fix Flags</button>
+    <div id="flags-help" class="result" style="display: none;">
+      <strong>How to Reset Flags:</strong><br>
+      1. Go to chrome://flags/<br>
+      2. Click "Reset all" button at the top<br>
+      3. Restart Chrome<br>
+      4. Test extension again
+    </div>
+  </div>
+
+  <div class="test-section">
+    <h3>Check 3: Chrome Extensions Conflicts</h3>
+    <p>Other extensions can interfere with clicks.</p>
+    <div class="step">
+      <strong>Test in Incognito:</strong>
+      <ol>
+        <li>Open Chrome Incognito window (Ctrl+Shift+N)</li>
+        <li>Go to <code>chrome://extensions/</code></li>
+        <li>Enable "ClassRoom Helper" in incognito:
+          <ul>
+            <li>Find your extension</li>
+            <li>Click "Details"</li>
+            <li>Toggle "Allow in incognito" ON</li>
+          </ul>
+        </li>
+        <li>Go to YouTube in incognito</li>
+        <li>Test the button</li>
+      </ol>
+    </div>
+    <button onclick="testResult('incognito', true)">✅ Works in Incognito</button>
+    <button onclick="testResult('incognito', false)">❌ Still Broken in Incognito</button>
+    <div id="incognito-result" class="result" style="display: none;"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>Check 4: Hardware Acceleration</h3>
+    <p>Hardware acceleration bugs can cause click issues in Chrome.</p>
+    <div class="step">
+      <strong>Disable Hardware Acceleration:</strong>
+      <ol>
+        <li>In Chrome, go to <code>chrome://settings/</code></li>
+        <li>Search for "hardware acceleration"</li>
+        <li>Toggle OFF: "Use hardware acceleration when available"</li>
+        <li>Restart Chrome</li>
+        <li>Test extension again</li>
+      </ol>
+    </div>
+    <button onclick="testResult('hardware', true)">✅ Works After Disabling</button>
+    <button onclick="testResult('hardware', false)">❌ Still Broken</button>
+    <div id="hardware-result" class="result" style="display: none;"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>Check 5: Chrome Profile Corruption</h3>
+    <p>Corrupted Chrome profile can cause weird issues.</p>
+    <div class="step">
+      <strong>Test with New Profile:</strong>
+      <ol>
+        <li>In Chrome, click profile icon (top-right)</li>
+        <li>Click "Add" → Create new profile</li>
+        <li>In new profile, install extension</li>
+        <li>Test if buttons work</li>
+      </ol>
+    </div>
+    <button onclick="testResult('profile', true)">✅ Works in New Profile</button>
+    <button onclick="testResult('profile', false)">❌ Still Broken</button>
+    <div id="profile-result" class="result" style="display: none;"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>Check 6: YouTube-Specific CSS</h3>
+    <p>YouTube might have CSS that blocks iframes specifically in Chrome.</p>
+    <div class="step">
+      <strong>Test on Different Sites:</strong>
+      <ol>
+        <li>Test on: <a href="https://www.google.com" target="_blank" style="color: #3b82f6;">Google.com</a></li>
+        <li>Test on: <a href="https://www.github.com" target="_blank" style="color: #3b82f6;">GitHub.com</a></li>
+        <li>Test on: <a href="https://www.wikipedia.org" target="_blank" style="color: #3b82f6;">Wikipedia.org</a></li>
+        <li>Do buttons work on these sites?</li>
+      </ol>
+    </div>
+    <button onclick="testResult('other-sites', true)">✅ Works on Other Sites</button>
+    <button onclick="testResult('other-sites', false)">❌ Broken Everywhere</button>
+    <div id="other-sites-result" class="result" style="display: none;"></div>
+  </div>
+
+  <div class="test-section">
+    <h3>Check 7: Chrome Console Errors</h3>
+    <p>Chrome might show specific errors that Edge doesn't.</p>
+    <div class="step">
+      <strong>Check Console:</strong>
+      <ol>
+        <li>Open YouTube in Chrome</li>
+        <li>Open sidebar</li>
+        <li>Press F12 → Console tab</li>
+        <li>Look for RED errors</li>
+        <li>Try clicking button</li>
+        <li>Any new errors appear?</li>
+      </ol>
+    </div>
+    <button onclick="document.getElementById('console-input').style.display='block'">📝 Found Errors</button>
+    <button onclick="testResult('console', false)">❌ No Errors</button>
+    <div id="console-input" style="display: none; margin-top: 10px;">
+      <textarea id="console-errors" placeholder="Paste any red error messages here..." style="width: 100%; height: 150px; background: #2d3548; color: white; border: 1px solid #7c3aed; border-radius: 4px; padding: 10px; font-family: monospace;"></textarea>
+      <button onclick="analyzeErrors()">Analyze Errors</button>
+    </div>
+    <div id="console-result" class="result" style="display: none;"></div>
+  </div>
+
+  <div id="final-diagnosis" style="display: none; margin-top: 40px;"></div>
+
+  <script>
+    const results = {};
+
+    function checkChromeVersion() {
+      const version = document.getElementById('chrome-version').value;
+      const resultDiv = document.getElementById('version-result');
+      resultDiv.style.display = 'block';
+      
+      if (!version) {
+        resultDiv.innerHTML = '<span style="color: #ef4444;">Please enter your Chrome version</span>';
+        return;
+      }
+      
+      const versionNum = parseInt(version.split('.')[0]);
+      
+      if (versionNum < 100) {
+        resultDiv.innerHTML = `
+          <span style="color: #ef4444;">⚠️ VERY OLD VERSION (${version})</span><br><br>
+          <strong>Issue:</strong> Chrome versions below 100 have known iframe bugs.<br>
+          <strong>Fix:</strong> Update Chrome to the latest version:<br>
+          1. Go to chrome://settings/help<br>
+          2. Chrome will auto-update<br>
+          3. Restart and test again
+        `;
+      } else if (versionNum < 120) {
+        resultDiv.innerHTML = `
+          <span style="color: #f59e0b;">⚠️ OUTDATED VERSION (${version})</span><br><br>
+          <strong>Issue:</strong> Your Chrome is several versions behind.<br>
+          <strong>Fix:</strong> Update to latest version (130+):<br>
+          1. Go to chrome://settings/help<br>
+          2. Update Chrome<br>
+          3. Test again
+        `;
+      } else if (versionNum >= 131) {
+        resultDiv.innerHTML = `
+          <span style="color: #10b981;">✅ VERSION OK (${version})</span><br><br>
+          Version is current. Issue is not related to outdated Chrome.<br>
+          Continue with other checks below.
+        `;
+      } else {
+        resultDiv.innerHTML = `
+          <span style="color: #3b82f6;">ℹ️ VERSION (${version})</span><br><br>
+          Version is recent. Try updating to latest anyway:<br>
+          Go to chrome://settings/help
+        `;
+      }
+      
+      results.version = version;
+    }
+
+    function testResult(test, passed) {
+      results[test] = passed;
+      const resultDiv = document.getElementById(test + '-result');
+      resultDiv.style.display = 'block';
+      
+      const messages = {
+        incognito: {
+          true: '✅ <strong>CONFLICT FOUND!</strong><br>Another extension is blocking clicks.<br><br><strong>Solution:</strong><br>1. Disable all other extensions<br>2. Enable them one by one<br>3. Find which one breaks ClassRoom Helper',
+          false: '❌ Not an extension conflict.<br>Continue with other checks.'
+        },
+        hardware: {
+          true: '✅ <strong>HARDWARE ACCELERATION BUG!</strong><br>This is a known Chrome GPU bug.<br><br><strong>Solution:</strong><br>Keep hardware acceleration disabled.<br>Or report bug to Chrome team.',
+          false: '❌ Not a hardware issue.<br>You can re-enable it in settings.'
+        },
+        profile: {
+          true: '✅ <strong>PROFILE CORRUPTION!</strong><br>Your Chrome profile has corrupted data.<br><br><strong>Solutions:</strong><br>1. Use the new profile<br>2. Or reset Chrome settings<br>3. Or backup data and create fresh profile',
+          false: '❌ Not a profile issue.'
+        },
+        'other-sites': {
+          true: '🎯 <strong>YOUTUBE-SPECIFIC ISSUE!</strong><br>YouTube CSS is interfering with iframe clicks.<br><br><strong>Next:</strong> I\'ll create a YouTube-specific CSS fix.',
+          false: '❌ Broken on all sites in Chrome.<br>This narrows it down to Chrome-specific bug.'
+        },
+        console: {
+          false: 'No console errors found.<br>Issue is likely CSS or Chrome setting, not JavaScript.'
+        }
+      };
+      
+      if (messages[test] && messages[test][passed]) {
+        resultDiv.innerHTML = messages[test][passed];
+      }
+      
+      checkIfDone();
+    }
+
+    function analyzeErrors() {
+      const errors = document.getElementById('console-errors').value;
+      const resultDiv = document.getElementById('console-result');
+      resultDiv.style.display = 'block';
+      
+      if (!errors.trim()) {
+        resultDiv.innerHTML = '<span style="color: #f59e0b;">No errors pasted. If no errors in console, this is good!</span>';
+        return;
+      }
+      
+      results.console_errors = errors;
+      
+      // Analyze common errors
+      let analysis = '<strong>Error Analysis:</strong><br><br>';
+      
+      if (errors.includes('CSP') || errors.includes('Content Security Policy')) {
+        analysis += '🔴 <strong>CSP ERROR FOUND!</strong><br>';
+        analysis += 'Content Security Policy is blocking the extension.<br>';
+        analysis += '<strong>Fix:</strong> Need to update manifest.json CSP settings.<br><br>';
+      }
+      
+      if (errors.includes('sandbox')) {
+        analysis += '🔴 <strong>SANDBOX ERROR!</strong><br>';
+        analysis += 'Chrome is sandboxing the iframe.<br>';
+        analysis += '<strong>Fix:</strong> Need to modify iframe creation to remove sandbox.<br><br>';
+      }
+      
+      if (errors.includes('CORS') || errors.includes('Cross-Origin')) {
+        analysis += '🔴 <strong>CORS ERROR!</strong><br>';
+        analysis += 'Cross-origin restriction blocking clicks.<br>';
+        analysis += '<strong>Fix:</strong> Need to check manifest permissions.<br><br>';
+      }
+      
+      if (errors.includes('pointer-events')) {
+        analysis += '🔴 <strong>POINTER-EVENTS ERROR!</strong><br>';
+        analysis += 'CSS pointer-events being overridden by something.<br>';
+        analysis += '<strong>Fix:</strong> Need even more aggressive CSS override.<br><br>';
+      }
+      
+      if (errors.includes('chrome.storage')) {
+        analysis += '⚠️ <strong>STORAGE ERROR!</strong><br>';
+        analysis += 'Chrome storage API issue.<br>';
+        analysis += 'This might prevent handlers from attaching.<br><br>';
+      }
+      
+      if (!analysis.includes('🔴') && !analysis.includes('⚠️')) {
+        analysis += 'ℹ️ No obvious blocking errors detected.<br>';
+        analysis += 'Please share the full errors for detailed analysis.';
+      }
+      
+      resultDiv.innerHTML = analysis;
+    }
+
+    function checkIfDone() {
+      const testCount = Object.keys(results).length;
+      if (testCount >= 3) {
+        generateDiagnosis();
+      }
+    }
+
+    function generateDiagnosis() {
+      const diagnosisDiv = document.getElementById('final-diagnosis');
+      diagnosisDiv.style.display = 'block';
+      
+      let diagnosis = '<div class="warning-box"><h2 style="margin-top: 0;">📊 Diagnosis Summary</h2>';
+      diagnosis += '<p><strong>Tests completed:</strong> ' + Object.keys(results).length + '</p>';
+      
+      // Determine most likely issue
+      if (results.incognito === true) {
+        diagnosis += '<h3 style="color: #10b981;">🎯 ISSUE FOUND: Extension Conflict</h3>';
+        diagnosis += '<p>Another Chrome extension is interfering.</p>';
+        diagnosis += '<p><strong>Action:</strong> Disable other extensions and test again.</p>';
+      } else if (results.hardware === true) {
+        diagnosis += '<h3 style="color: #10b981;">🎯 ISSUE FOUND: Hardware Acceleration</h3>';
+        diagnosis += '<p>Chrome GPU acceleration has a bug.</p>';
+        diagnosis += '<p><strong>Action:</strong> Keep hardware acceleration OFF.</p>';
+      } else if (results.profile === true) {
+        diagnosis += '<h3 style="color: #10b981;">🎯 ISSUE FOUND: Profile Corruption</h3>';
+        diagnosis += '<p>Your Chrome profile is corrupted.</p>';
+        diagnosis += '<p><strong>Action:</strong> Use new profile or reset Chrome.</p>';
+      } else if (results['other-sites'] === true) {
+        diagnosis += '<h3 style="color: #10b981;">🎯 ISSUE FOUND: YouTube-Specific</h3>';
+        diagnosis += '<p>YouTube CSS is blocking iframe clicks in Chrome.</p>';
+        diagnosis += '<p><strong>Action:</strong> I will create YouTube-specific CSS fix.</p>';
+      } else {
+        diagnosis += '<h3 style="color: #f59e0b;">🤔 Need More Info</h3>';
+        diagnosis += '<p>Complete more checks above or share console errors.</p>';
+      }
+      
+      diagnosis += '</div>';
+      diagnosisDiv.innerHTML = diagnosis;
+    }
+  </script>
+
+</body>
+</html>

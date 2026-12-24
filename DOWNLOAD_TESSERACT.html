@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Tesseract.js Files</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .file-item {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .file-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .file-item.downloaded {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .file-size {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .download-btn.downloaded {
+            background: #28a745;
+            cursor: default;
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .status-pending {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .status-downloading {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .status-done {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-error {
+            background: #dc3545;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .progress-bar.active {
+            display: block;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: progress-animation 1.5s ease-in-out infinite;
+        }
+
+        @keyframes progress-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .download-all-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .download-all-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .instructions {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .instructions h3 {
+            color: #856404;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .instructions ol {
+            color: #856404;
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .icon {
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📥 Download Tesseract.js Files</h1>
+        <p class="subtitle">Click the buttons below to download each file</p>
+
+        <!-- File 1 -->
+        <div class="file-item" id="file1-container">
+            <div class="file-name">
+                📄 tesseract.min.js
+                <span class="status-badge status-pending" id="status1">Pending</span>
+            </div>
+            <div class="file-size">Main Tesseract.js library (~1.5 MB)</div>
+            <button class="download-btn" id="btn1" onclick="downloadFile(1)">
+                <span class="icon">⬇️</span>
+                <span>Download File 1</span>
+            </button>
+            <div class="progress-bar" id="progress1">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- File 2 -->
+        <div class="file-item" id="file2-container">
+            <div class="file-name">
+                📄 tesseract-worker.min.js
+                <span class="status-badge status-pending" id="status2">Pending</span>
+            </div>
+            <div class="file-size">Worker script (~200 KB)</div>
+            <button class="download-btn" id="btn2" onclick="downloadFile(2)">
+                <span class="icon">⬇️</span>
+                <span>Download File 2</span>
+            </button>
+            <div class="progress-bar" id="progress2">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- File 3 -->
+        <div class="file-item" id="file3-container">
+            <div class="file-name">
+                📄 tesseract-core.wasm.js
+                <span class="status-badge status-pending" id="status3">Pending</span>
+            </div>
+            <div class="file-size">Core WASM module (~2 MB)</div>
+            <button class="download-btn" id="btn3" onclick="downloadFile(3)">
+                <span class="icon">⬇️</span>
+                <span>Download File 3</span>
+            </button>
+            <div class="progress-bar" id="progress3">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Download All Button -->
+        <button class="download-all-btn" onclick="downloadAll()">
+            <span>⚡ Download All Files (One Click!)</span>
+        </button>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3>📋 After Downloading:</h3>
+            <ol>
+                <li>Make sure all 3 files are in your Downloads folder</li>
+                <li>Move them to: <code>c:\Users\maddili ramana\Desktop\classroom helper CSI\</code></li>
+                <li>Run <strong>UPDATE_TESSERACT_CONFIG.bat</strong></li>
+                <li>Reload your Chrome extension</li>
+                <li>Test the OCR capture button! ✅</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        const files = [
+            {
+                url: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js',
+                filename: 'tesseract.min.js'
+            },
+            {
+                url: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/worker.min.js',
+                filename: 'tesseract-worker.min.js'
+            },
+            {
+                url: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/tesseract-core-simd.wasm.js',
+                filename: 'tesseract-core.wasm.js'
+            }
+        ];
+
+        let downloadedCount = 0;
+
+        function updateStatus(fileNum, status, message) {
+            const statusEl = document.getElementById(`status${fileNum}`);
+            const btnEl = document.getElementById(`btn${fileNum}`);
+            const containerEl = document.getElementById(`file${fileNum}-container`);
+            const progressEl = document.getElementById(`progress${fileNum}`);
+
+            statusEl.className = `status-badge status-${status}`;
+            statusEl.textContent = message;
+
+            if (status === 'downloading') {
+                progressEl.classList.add('active');
+                btnEl.disabled = true;
+            } else if (status === 'done') {
+                progressEl.classList.remove('active');
+                btnEl.classList.add('downloaded');
+                btnEl.innerHTML = '<span class="icon">✅</span><span>Downloaded!</span>';
+                btnEl.disabled = true;
+                containerEl.classList.add('downloaded');
+                downloadedCount++;
+
+                if (downloadedCount === 3) {
+                    setTimeout(() => {
+                        alert('🎉 All files downloaded successfully!\n\nNow move them to your project folder and run UPDATE_TESSERACT_CONFIG.bat');
+                    }, 500);
+                }
+            } else if (status === 'error') {
+                progressEl.classList.remove('active');
+                btnEl.disabled = false;
+            }
+        }
+
+        async function downloadFile(fileNum) {
+            const file = files[fileNum - 1];
+            const btnEl = document.getElementById(`btn${fileNum}`);
+
+            updateStatus(fileNum, 'downloading', 'Downloading...');
+
+            try {
+                // Fetch the file
+                const response = await fetch(file.url);
+                
+                if (!response.ok) {
+                    throw new Error('Download failed');
+                }
+
+                // Get the blob
+                const blob = await response.blob();
+
+                // Create download link
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = file.filename;
+                document.body.appendChild(a);
+                a.click();
+                
+                // Cleanup
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                updateStatus(fileNum, 'done', 'Downloaded ✓');
+            } catch (error) {
+                console.error('Download error:', error);
+                updateStatus(fileNum, 'error', 'Error - Retry');
+                alert(`Failed to download ${file.filename}. Please try again.`);
+            }
+        }
+
+        async function downloadAll() {
+            for (let i = 1; i <= 3; i++) {
+                await downloadFile(i);
+                // Small delay between downloads
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+        }
+    </script>
+</body>
+</html>

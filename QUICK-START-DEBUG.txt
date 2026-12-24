@@ -1,0 +1,68 @@
+═══════════════════════════════════════════════════════════════
+  🚨 CLASSROOM HELPER - QUICK DEBUG START
+═══════════════════════════════════════════════════════════════
+
+PROBLEM: "Open Extension Settings" button not responding
+
+SOLUTION: Run diagnostic scripts to identify the exact cause
+
+═══════════════════════════════════════════════════════════════
+  ⚡ FASTEST TEST (START HERE)
+═══════════════════════════════════════════════════════════════
+
+1. Open YouTube (or any website)
+2. Click floating button → sidebar opens
+3. Press F12 → Open Console tab
+4. Open file: SIMPLE-CLICK-TEST.js
+5. Copy ALL contents
+6. Paste in Console
+7. Press Enter
+8. Read output
+9. Try clicking button manually
+10. Send back console output
+
+Expected output if working: "🎉 SUCCESS! Click event fired!"
+
+═══════════════════════════════════════════════════════════════
+  🔍 DEEP DIAGNOSTIC (IF NEEDED)
+═══════════════════════════════════════════════════════════════
+
+Same steps as above, but use: URGENT-CLICK-DIAGNOSTIC.js
+
+This runs 7 comprehensive tests and will show EXACTLY what's wrong.
+
+═══════════════════════════════════════════════════════════════
+  📋 WHAT TO SEND BACK
+═══════════════════════════════════════════════════════════════
+
+1. Full console output (ALL text)
+2. Screenshot of sidebar + DevTools
+3. Which diagnostic you ran
+4. Whether manual click shows anything
+
+═══════════════════════════════════════════════════════════════
+  ℹ️ WHY THIS MATTERS
+═══════════════════════════════════════════════════════════════
+
+Without this button:
+  → Can't set API key
+  → Can't use any extension features
+  → Extension is completely unusable
+
+This is the #1 priority blocker.
+
+═══════════════════════════════════════════════════════════════
+  📁 FILES CREATED
+═══════════════════════════════════════════════════════════════
+
+✓ SIMPLE-CLICK-TEST.js           (Quick 30-second test)
+✓ URGENT-CLICK-DIAGNOSTIC.js     (Full 7-part diagnostic)
+✓ diagnose-iframe-clicks.html    (Visual testing page)
+✓ CLICK-DEBUG-INSTRUCTIONS.md    (Detailed instructions)
+✓ This file                      (Quick reference)
+
+═══════════════════════════════════════════════════════════════
+
+START WITH: SIMPLE-CLICK-TEST.js → Fastest way to find the issue!
+
+═══════════════════════════════════════════════════════════════

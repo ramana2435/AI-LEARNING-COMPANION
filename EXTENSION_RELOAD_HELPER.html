@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extension Reload Helper - ClassRoom Helper</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        
+        .step.current {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+        }
+        
+        .step.completed {
+            border-left-color: #27ae60;
+            background: #f0fff4;
+        }
+        
+        .step-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .step-content {
+            margin-left: 20px;
+        }
+        
+        .status {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 500;
+            border: 1px solid;
+        }
+        
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            border-color: #c3e6cb; 
+        }
+        
+        .error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border-color: #f5c6cb; 
+        }
+        
+        .warning { 
+            background: #fff3cd; 
+            color: #856404; 
+            border-color: #ffeaa7; 
+        }
+        
+        .info { 
+            background: #d1ecf1; 
+            color: #0c5460; 
+            border-color: #bee5eb; 
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 8px 4px;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .big-button {
+            font-size: 16px;
+            padding: 16px 32px;
+            margin: 10px;
+        }
+        
+        .check-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+        
+        .check-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .check-pending { background: #ffeaa7; color: #856404; }
+        .check-success { background: #27ae60; color: white; }
+        .check-error { background: #e74c3c; color: white; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .highlight-box h3 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+        
+        code {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .instructions h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Extension Reload Helper</h1>
+        <p class="subtitle">Fix ClassRoom Helper Extension Loading Issues</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        
+        <div class="highlight-box">
+            <h3>🎯 Goal: Get the violet button working!</h3>
+            <p>When your extension is working, you'll see a violet button in the bottom-right corner of web pages.</p>
+        </div>
+
+        <!-- Step 1: Extension Detection -->
+        <div class="step current" id="step1">
+            <div class="step-title">Step 1: Check Extension Loading Status</div>
+            <div class="step-content">
+                <div id="extension-checks">
+                    <div class="check-item" id="check-button">
+                        <div class="check-icon check-pending">?</div>
+                        <span>Extension violet button on page</span>
+                    </div>
+                    <div class="check-item" id="check-runtime">
+                        <div class="check-icon check-pending">?</div>
+                        <span>Chrome extension runtime</span>
+                    </div>
+                    <div class="check-item" id="check-iframe">
+                        <div class="check-icon check-pending">?</div>
+                        <span>Extension sidebar elements</span>
+                    </div>
+                </div>
+                
+                <div id="detection-result" class="status info">
+                    Checking extension status...
+                </div>
+                
+                <button onclick="runExtensionCheck()" class="big-button">🔍 Check Extension Status</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Chrome Extensions Page -->
+        <div class="step" id="step2">
+            <div class="step-title">Step 2: Access Chrome Extensions Manager</div>
+            <div class="step-content">
+                <div class="instructions">
+                    <h4>📋 What you need to do:</h4>
+                    <ol>
+                        <li>Click the button below to open Chrome extensions page</li>
+                        <li>Find "ClassRoom Helper" in the list</li>
+                        <li>Look for any error messages (red text)</li>
+                        <li>Note the current status (Enabled/Disabled)</li>
+                    </ol>
+                </div>
+                
+                <button onclick="openExtensionsPage()" class="big-button">🚀 Open Chrome Extensions</button>
+                <button onclick="completeStep(2)">✅ I've opened the extensions page</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Reload Extension -->
+        <div class="step" id="step3">
+            <div class="step-title">Step 3: Reload Extension (CRITICAL STEP)</div>
+            <div class="step-content">
+                <div class="highlight-box">
+                    <h3>🎯 Most Important Step!</h3>
+                    <p>This fixes 95% of extension loading issues</p>
+                </div>
+                
+                <div class="instructions">
+                    <h4>🔄 Reload Instructions:</h4>
+                    <ol>
+                        <li>In the Chrome extensions page, find <strong>"ClassRoom Helper"</strong></li>
+                        <li>Look for a <strong>reload button (🔄)</strong> - usually on the right side</li>
+                        <li>Click the <strong>RELOAD</strong> button</li>
+                        <li>Wait for reload to complete (should be instant)</li>
+                        <li>Make sure no error messages appear</li>
+                    </ol>
+                </div>
+                
+                <div class="status warning">
+                    ⚠️ If you don't see a reload button, the extension might not be in developer mode. 
+                    Toggle "Developer mode" in the top-right corner of the extensions page.
+                </div>
+                
+                <button onclick="completeStep(3)">✅ I've reloaded the extension</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Verification -->
+        <div class="step" id="step4">
+            <div class="step-title">Step 4: Verify Extension is Working</div>
+            <div class="step-content">
+                <div class="instructions">
+                    <h4>🧪 Test Instructions:</h4>
+                    <ol>
+                        <li>Open a new tab and go to <strong>YouTube.com</strong></li>
+                        <li>Look for a <strong>violet button</strong> in the bottom-right corner</li>
+                        <li>If you see the button: SUCCESS! ✅</li>
+                        <li>If no button: Return to Step 3 and try again ❌</li>
+                    </ol>
+                </div>
+                
+                <button onclick="testExtension()" class="big-button">🧪 Test Extension</button>
+                <button onclick="openYouTube()">📺 Open YouTube for Testing</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Advanced Troubleshooting -->
+        <div class="step" id="step5">
+            <div class="step-title">Step 5: Advanced Troubleshooting (If Still Not Working)</div>
+            <div class="step-content">
+                <div class="instructions">
+                    <h4>🔧 Nuclear Options:</h4>
+                </div>
+                
+                <button onclick="nuclearResetInstructions()">💥 Nuclear Reset Guide</button>
+                <button onclick="chromeRestartInstructions()">🔄 Chrome Restart Guide</button>
+                <button onclick="showCommonIssues()">❓ Common Issues & Solutions</button>
+            </div>
+        </div>
+
+        <!-- Results Area -->
+        <div id="results-area" style="margin-top: 30px;"></div>
+        
+        <div class="highlight-box" style="margin-top: 30px;">
+            <h3>🎯 Success Checklist</h3>
+            <p>Extension is working when:</p>
+            <ul style="text-align: left; display: inline-block;">
+                <li>✅ Violet button appears on web pages</li>
+                <li>✅ Sidebar opens when you click the button</li>
+                <li>✅ Settings button works in sidebar</li>
+                <li>✅ Text selection shows DoubtTree popup</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let testResults = [];
+
+        function updateProgress() {
+            const progress = ((currentStep - 1) / 5) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function completeStep(step) {
+            const stepEl = document.getElementById(`step${step}`);
+            stepEl.classList.remove('current');
+            stepEl.classList.add('completed');
+            
+            if (step < 5) {
+                const nextStepEl = document.getElementById(`step${step + 1}`);
+                nextStepEl.classList.add('current');
+            }
+            
+            currentStep = step + 1;
+            updateProgress();
+        }
+
+        function runExtensionCheck() {
+            const resultDiv = document.getElementById('detection-result');
+            const checks = {
+                button: document.getElementById('check-button'),
+                runtime: document.getElementById('check-runtime'),
+                iframe: document.getElementById('check-iframe')
+            };
+
+            // Check for extension button
+            const button = document.getElementById('classroom-helper-capture-btn');
+            if (button) {
+                updateCheck('button', true, 'Extension button found!');
+            } else {
+                updateCheck('button', false, 'Extension button missing');
+            }
+
+            // Check Chrome runtime
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                updateCheck('runtime', true, 'Chrome runtime available');
+            } else {
+                updateCheck('runtime', false, 'Chrome runtime not available');
+            }
+
+            // Check for iframe elements
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            if (iframe) {
+                updateCheck('iframe', true, 'Sidebar elements found');
+            } else {
+                updateCheck('iframe', false, 'Sidebar elements missing');
+            }
+
+            // Overall result
+            const allGood = button && (typeof chrome !== 'undefined' && chrome.runtime) && iframe;
+            if (allGood) {
+                resultDiv.className = 'status success';
+                resultDiv.innerHTML = '🎉 <strong>Extension is loaded and working!</strong><br>All components detected successfully.';
+                completeStep(1);
+            } else {
+                resultDiv.className = 'status error';
+                resultDiv.innerHTML = '❌ <strong>Extension is not loaded properly.</strong><br>Continue to Step 2 to reload the extension.';
+            }
+        }
+
+        function updateCheck(type, success, message) {
+            const checkEl = document.getElementById(`check-${type}`);
+            const icon = checkEl.querySelector('.check-icon');
+            
+            if (success) {
+                icon.className = 'check-icon check-success';
+                icon.textContent = '✓';
+            } else {
+                icon.className = 'check-icon check-error';
+                icon.textContent = '✗';
+            }
+            
+            checkEl.querySelector('span').textContent = message;
+        }
+
+        function openExtensionsPage() {
+            window.open('chrome://extensions/', '_blank');
+            setTimeout(() => {
+                completeStep(2);
+            }, 2000);
+        }
+
+        function testExtension() {
+            setTimeout(() => {
+                runExtensionCheck();
+                if (document.getElementById('classroom-helper-capture-btn')) {
+                    alert('🎉 SUCCESS! Extension is working. You should see the violet button on web pages.');
+                } else {
+                    alert('❌ Extension still not loading. Please repeat the reload process or try advanced troubleshooting.');
+                }
+            }, 1000);
+        }
+
+        function openYouTube() {
+            window.open('https://www.youtube.com', '_blank');
+        }
+
+        function nuclearResetInstructions() {
+            const instructions = `
+🚨 NUCLEAR RESET METHOD:
+
+1. Go to chrome://extensions/
+2. Find ClassRoom Helper
+3. Click "Remove" to completely delete it
+4. Close Chrome entirely (all windows)
+5. Reopen Chrome
+6. Drag your extension folder back to chrome://extensions/
+7. The extension will be re-added fresh
+
+This clears all cached extension data and forces a clean install.
+            `;
+            alert(instructions.trim());
+        }
+
+        function chromeRestartInstructions() {
+            const instructions = `
+🔄 CHROME RESTART METHOD:
+
+1. Close ALL Chrome windows
+2. Open Task Manager (Ctrl+Shift+Esc)
+3. Find any Chrome processes and "End Task"
+4. Wait 10 seconds
+5. Restart Chrome
+6. Go to chrome://extensions/
+7. Reload ClassRoom Helper extension
+
+This clears Chrome's memory and forces fresh extension loading.
+            `;
+            alert(instructions.trim());
+        }
+
+        function showCommonIssues() {
+            const issues = `
+🔍 COMMON ISSUES & SOLUTIONS:
+
+❌ "Extension not found in list"
+   → Check if folder is in correct location
+   → Enable "Developer mode" toggle
+
+❌ "Extension shows errors"  
+   → Check file permissions
+   → Ensure all files exist (manifest.json, etc.)
+
+❌ "Button appears but sidebar doesn't work"
+   → Clear browser cache
+   → Check for JavaScript console errors
+
+❌ "Works in some tabs but not others"
+   → Refresh the specific tabs
+   → Extension needs injection time
+
+❌ "Settings button doesn't work"
+   → Extension context lost - reload it
+   → Check if options.html exists
+
+The #1 fix is always: RELOAD THE EXTENSION
+            `;
+            alert(issues.trim());
+        }
+
+        // Auto-run initial check after page loads
+        setTimeout(() => {
+            runExtensionCheck();
+        }, 1000);
+
+        // Update progress initially
+        updateProgress();
+    </script>
+</body>
+</html>

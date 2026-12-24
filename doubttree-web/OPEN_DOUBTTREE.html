@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtTree AI - Quick Launch</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 50px;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .logo svg {
+            width: 50px;
+            height: 50px;
+            fill: white;
+        }
+
+        h1 {
+            font-size: 36px;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        .launch-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .launch-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .launch-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .status {
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status.checking {
+            display: block;
+            background: #edf2f7;
+            color: #4a5568;
+        }
+
+        .status.success {
+            display: block;
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status.error {
+            display: block;
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .features {
+            margin-top: 40px;
+            text-align: left;
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .features h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .features ul {
+            list-style: none;
+        }
+
+        .features li {
+            color: #4a5568;
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .features li:before {
+            content: "✨";
+            position: absolute;
+            left: 0;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5zm0 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-10c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/>
+            </svg>
+        </div>
+
+        <h1>DoubtTree AI</h1>
+        <p class="subtitle">AI-Powered Multilingual Educational Platform</p>
+
+        <button class="launch-btn" id="launchBtn" onclick="launchApp()">
+            <span id="btnText">🚀 Open DoubtTree AI</span>
+        </button>
+
+        <div class="status" id="status"></div>
+
+        <div class="features">
+            <h3>✨ Features Available:</h3>
+            <ul>
+                <li><strong>Content Generator</strong> - AI educational content in 6 languages</li>
+                <li><strong>Quality Evaluation</strong> - Assess content with 6 transparent checks</li>
+                <li><strong>Curriculum Manager</strong> - Structured learning paths</li>
+                <li><strong>Study Tools</strong> - Notes, flashcards, quizzes</li>
+                <li><strong>Knowledge Graph</strong> - Visual learning connections</li>
+                <li><strong>Analytics</strong> - Track your progress</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const APP_URL = 'http://localhost:3000';
+
+        async function checkServer() {
+            try {
+                const response = await fetch(APP_URL, { 
+                    method: 'HEAD',
+                    mode: 'no-cors'
+                });
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function launchApp() {
+            const btn = document.getElementById('launchBtn');
+            const btnText = document.getElementById('btnText');
+            const status = document.getElementById('status');
+
+            // Disable button
+            btn.disabled = true;
+            btnText.innerHTML = '<span class="spinner"></span> Checking server...';
+            status.className = 'status checking';
+            status.textContent = '🔍 Checking if server is running...';
+
+            // Check if server is running
+            const isRunning = await checkServer();
+
+            if (isRunning) {
+                status.className = 'status success';
+                status.textContent = '✅ Server is running! Opening application...';
+                
+                // Open app
+                setTimeout(() => {
+                    window.open(APP_URL, '_blank');
+                    
+                    // Reset button
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btnText.textContent = '🚀 Open DoubtTree AI';
+                        status.style.display = 'none';
+                    }, 2000);
+                }, 500);
+
+            } else {
+                status.className = 'status error';
+                status.innerHTML = `
+                    ❌ Server is not running!<br><br>
+                    <strong>To start the server:</strong><br>
+                    1. Open terminal/command prompt<br>
+                    2. Navigate to doubttree-web folder<br>
+                    3. Run: <code>npm run dev</code><br>
+                    4. Wait for "Ready" message<br>
+                    5. Click this button again
+                `;
+
+                // Reset button
+                btn.disabled = false;
+                btnText.textContent = '🔄 Try Again';
+            }
+        }
+
+        // Auto-check on page load
+        window.addEventListener('load', async () => {
+            const isRunning = await checkServer();
+            const status = document.getElementById('status');
+            
+            if (isRunning) {
+                status.className = 'status success';
+                status.textContent = '✅ Server is ready! Click the button to open DoubtTree AI.';
+            }
+        });
+    </script>
+</body>
+</html>

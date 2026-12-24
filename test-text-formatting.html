@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test OCR Text Formatting - ClassRoom Helper</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .panel {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .panel h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            resize: vertical;
+        }
+        
+        .output {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px 5px 10px 0;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .example {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e7f3ff;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .example h4 {
+            margin: 0 0 10px 0;
+            color: #0056b3;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📝 OCR Text Formatting Tester</h1>
+    <p class="subtitle">Test the enhanced text structure formatting for ClassRoom Helper</p>
+    
+    <div class="info">
+        <strong>What's New:</strong> The extension now automatically structures and formats captured text to make it more readable and organized. Test the formatting improvements below!
+    </div>
+
+    <div class="container">
+        <div class="panel">
+            <h2>📥 Raw OCR Input</h2>
+            <textarea id="rawInput" placeholder="Paste unstructured text here (like raw OCR output)...">INTRODUCTION TO CALCULUS
+
+differentiation rules
+1.power rule d/dx(x^n)=nx^(n-1)
+2.product rule d/dx(uv)=u'v+uv'
+3.chain rule d/dx(f(g(x)))=f'(g(x))g'(x)
+
+EXAMPLES
+find derivative of f(x)=3x^2+2x+1
+solution: f'(x)=6x+2
+
+integration techniques
+*substitution method
+*integration by parts
+*partial fractions
+
+FUNDAMENTAL THEOREM OF CALCULUS
+if F'(x)=f(x) then ∫[a to b]f(x)dx=F(b)-F(a)
+
+KEY CONCEPTS
+"Derivative": rate of change at a point
+"Integral": area under the curve
+"Limit": value a function approaches</textarea>
+            
+            <button onclick="formatText()">🔄 Format Text</button>
+            <button onclick="loadExample1()">📚 Math Example</button>
+            <button onclick="loadExample2()">🧪 Science Example</button>
+            <button onclick="clearText()">🗑️ Clear</button>
+        </div>
+
+        <div class="panel">
+            <h2>📤 Formatted Output</h2>
+            <div id="formattedOutput" class="output">
+                Click "Format Text" to see the structured result...
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <h2>📋 Formatting Features</h2>
+        
+        <div class="example">
+            <h4>✅ Automatic Heading Detection</h4>
+            <p>ALL CAPS or Title Case text → <code># Headings</code></p>
+        </div>
+        
+        <div class="example">
+            <h4>✅ List Formatting</h4>
+            <p>Bullet points and numbered lists are properly structured</p>
+        </div>
+        
+        <div class="example">
+            <h4>✅ Mathematical Content</h4>
+            <p>Equations and formulas get proper spacing and formatting</p>
+        </div>
+        
+        <div class="example">
+            <h4>✅ Educational Structure</h4>
+            <p>Definitions, examples, and key concepts are highlighted</p>
+        </div>
+        
+        <div class="example">
+            <h4>✅ Proper Spacing</h4>
+            <p>Appropriate paragraph breaks and section separation</p>
+        </div>
+    </div>
+
+    <script>
+        // Copy of the formatExtractedText function from background.js
+        function formatExtractedText(rawText) {
+            if (!rawText || typeof rawText !== 'string') {
+                return rawText;
+            }
+
+            let formatted = rawText;
+
+            // Step 1: Normalize line endings and remove excessive whitespace
+            formatted = formatted
+                .replace(/\r\n/g, '\n')
+                .replace(/\r/g, '\n')
+                .replace(/\t/g, '  ')
+                .replace(/[ \u00A0]+/g, ' ') // Replace multiple spaces and non-breaking spaces
+                .trim();
+
+            // Step 2: Detect and format headings (text that appears to be titles)
+            const lines = formatted.split('\n');
+            const processedLines = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                
+                if (!line) {
+                    processedLines.push('');
+                    continue;
+                }
+
+                // Detect main headings (short lines, often all caps or title case)
+                if (isLikelyHeading(line, i, lines)) {
+                    // Add spacing before heading (except at start)
+                    if (processedLines.length > 0 && processedLines[processedLines.length - 1] !== '') {
+                        processedLines.push('');
+                    }
+                    
+                    // Format as markdown heading
+                    const level = determineHeadingLevel(line, i, lines);
+                    processedLines.push(`${'#'.repeat(level)} ${line}`);
+                    
+                    // Add spacing after heading
+                    processedLines.push('');
+                    continue;
+                }
+
+                // Detect and format bullet points
+                if (isBulletPoint(line)) {
+                    line = formatBulletPoint(line);
+                }
+                
+                // Detect and format numbered lists
+                else if (isNumberedListItem(line)) {
+                    line = formatNumberedListItem(line);
+                }
+                
+                // Detect mathematical expressions and equations
+                else if (containsMathematicalContent(line)) {
+                    line = formatMathematicalContent(line);
+                }
+
+                // Add proper paragraph spacing
+                if (line && i > 0 && lines[i - 1].trim() && !isContinuation(line, lines[i - 1])) {
+                    // Add spacing for new paragraphs/sections
+                    const prevLine = processedLines[processedLines.length - 1];
+                    if (prevLine && !prevLine.startsWith('#') && prevLine !== '') {
+                        processedLines.push('');
+                    }
+                }
+
+                processedLines.push(line);
+            }
+
+            // Step 3: Final cleanup and structure optimization
+            let result = processedLines.join('\n');
+            
+            // Remove excessive blank lines but preserve intentional spacing
+            result = result.replace(/\n{4,}/g, '\n\n\n');
+
+            // Step 4: Format special educational content
+            result = formatEducationalContent(result);
+
+            return result.trim();
+        }
+
+        function isLikelyHeading(line, index, lines) {
+            const text = line.trim();
+            
+            if (!text) return false;
+            if (text.length < 3 || text.length > 100) return false;
+            
+            const headingPatterns = [
+                /^[A-Z][A-Z\s\d]{2,}$/,           // ALL CAPS
+                /^[A-Z][a-z]+(\s+[A-Z][a-z]+)*:?$/, // Title Case
+                /^\d+\.?\s+[A-Z]/,                // Numbered sections
+                /^[IVX]+\.\s+[A-Z]/,             // Roman numerals
+                /^(Chapter|Section|Part|Unit|Lesson)\s+\d+/i,
+                /^[A-Z][^.!?]*[^.!?]$/           // Sentence without ending punctuation
+            ];
+            
+            for (const pattern of headingPatterns) {
+                if (pattern.test(text)) {
+                    return true;
+                }
+            }
+            
+            const prevEmpty = index === 0 || !lines[index - 1].trim();
+            const nextEmpty = index === lines.length - 1 || !lines[index + 1].trim();
+            
+            if (prevEmpty && nextEmpty && text.length < 50) {
+                return true;
+            }
+            
+            return false;
+        }
+
+        function determineHeadingLevel(line, index, lines) {
+            const text = line.trim();
+            
+            if (text.length < 30 && (index === 0 || /^[A-Z][A-Z\s]+$/.test(text))) {
+                return 1;
+            }
+            
+            if (/^(Chapter|Section|Part|Unit|Lesson)\s+\d+/i.test(text) || /^\d+\.\s+[A-Z]/.test(text)) {
+                return 2;
+            }
+            
+            return 3;
+        }
+
+        function isBulletPoint(line) {
+            return /^[•\-\*]\s+/.test(line.trim()) || /^\s*[•\-\*]\s+/.test(line);
+        }
+
+        function formatBulletPoint(line) {
+            return line.replace(/^[•\-\*]\s*/, '• ').replace(/^\s*/, '');
+        }
+
+        function isNumberedListItem(line) {
+            return /^\d+[\.\)]\s+/.test(line.trim()) || /^\s*\d+[\.\)]\s+/.test(line);
+        }
+
+        function formatNumberedListItem(line) {
+            return line.replace(/^(\d+)[\.\)]\s*/, '$1. ').replace(/^\s*/, '');
+        }
+
+        function containsMathematicalContent(line) {
+            const mathPatterns = [
+                /[=\+\-\*\/\^]/,              // Basic math operators
+                /\b\d+[\s]*[x×]\s*\d+/,       // Multiplication
+                /\b\d+\/\d+/,                 // Fractions
+                /\b\w\s*=\s*\d+/,            // Equations
+                /[∑∫∂√π]/,                   // Mathematical symbols
+                /\b(sin|cos|tan|log|ln)\s*\(/i, // Functions
+            ];
+            
+            return mathPatterns.some(pattern => pattern.test(line));
+        }
+
+        function formatMathematicalContent(line) {
+            return line
+                .replace(/([^=])=([^=])/g, '$1 = $2')
+                .replace(/\+/g, ' + ')
+                .replace(/(?<!\s)-(?!\s)/g, ' - ')
+                .replace(/\*/g, ' × ')
+                .replace(/\//g, ' ÷ ')
+                .replace(/\s{2,}/g, ' ');
+        }
+
+        function isContinuation(currentLine, previousLine) {
+            if (!previousLine || !currentLine) return false;
+            
+            if (/[.!?]$/.test(previousLine.trim())) return false;
+            if (/^[a-z]/.test(currentLine.trim())) return true;
+            
+            return false;
+        }
+
+        function formatEducationalContent(text) {
+            text = text.replace(/^([A-Z][a-zA-Z\s]+):\s*(.+)$/gm, '**$1**: $2');
+            text = text.replace(/"([^"]+)"/g, '**"$1"**');
+            return text;
+        }
+
+        function formatText() {
+            const input = document.getElementById('rawInput').value;
+            const output = document.getElementById('formattedOutput');
+            
+            if (!input.trim()) {
+                output.innerHTML = '<em style="color: #666;">Please enter some text to format...</em>';
+                return;
+            }
+            
+            const formatted = formatExtractedText(input);
+            
+            // Convert markdown to HTML for display
+            const htmlOutput = formatted
+                .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/^• (.+)$/gm, '<li>$1</li>')
+                .replace(/^(\d+)\. (.+)$/gm, '<li>$1. $2</li>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/^/, '<p>')
+                .replace(/$/, '</p>')
+                .replace(/<p><\/p>/g, '')
+                .replace(/<p>(<h[1-6]>)/g, '$1')
+                .replace(/(<\/h[1-6]>)<\/p>/g, '$1')
+                .replace(/<p>(<li>)/g, '<ul>$1')
+                .replace(/(<\/li>)<\/p>/g, '$1</ul>');
+            
+            output.innerHTML = htmlOutput;
+        }
+
+        function loadExample1() {
+            document.getElementById('rawInput').value = `INTRODUCTION TO CALCULUS
+
+differentiation rules
+1.power rule d/dx(x^n)=nx^(n-1)
+2.product rule d/dx(uv)=u'v+uv'
+3.chain rule d/dx(f(g(x)))=f'(g(x))g'(x)
+
+EXAMPLES
+find derivative of f(x)=3x^2+2x+1
+solution: f'(x)=6x+2
+
+integration techniques
+*substitution method
+*integration by parts
+*partial fractions
+
+FUNDAMENTAL THEOREM OF CALCULUS
+if F'(x)=f(x) then ∫[a to b]f(x)dx=F(b)-F(a)
+
+KEY CONCEPTS
+"Derivative": rate of change at a point
+"Integral": area under the curve
+"Limit": value a function approaches`;
+        }
+
+        function loadExample2() {
+            document.getElementById('rawInput').value = `CHEMICAL REACTIONS
+
+TYPES OF REACTIONS
+1)synthesis reactions A+B→AB
+2)decomposition reactions AB→A+B
+3)single replacement A+BC→AC+B
+4)double replacement AB+CD→AD+CB
+
+BALANCING EQUATIONS
+*count atoms on each side
+*adjust coefficients
+*check your work
+
+EXAMPLE PROBLEM
+balance: H2+O2→H2O
+solution: 2H2+O2→2H2O
+
+IMPORTANT DEFINITIONS
+"Reactants": substances that undergo change
+"Products": substances formed in reaction
+"Catalyst": speeds up reaction without being consumed
+
+LAW OF CONSERVATION OF MASS
+mass is neither created nor destroyed in chemical reactions
+total mass of reactants = total mass of products`;
+        }
+
+        function clearText() {
+            document.getElementById('rawInput').value = '';
+            document.getElementById('formattedOutput').innerHTML = 'Click "Format Text" to see the structured result...';
+        }
+    </script>
+</body>
+</html>

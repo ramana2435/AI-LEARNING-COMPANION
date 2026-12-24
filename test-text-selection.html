@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Text Selection for DoubtTree Popup</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f8ff; }
+        .test-area { 
+            background: white; padding: 20px; margin: 20px 0; 
+            border-radius: 8px; border: 2px solid #007bff; 
+        }
+        .highlight { background: yellow; padding: 2px; font-weight: bold; }
+        .debug { 
+            background: #000; color: #0f0; padding: 15px; 
+            font-family: monospace; font-size: 12px;
+            border-radius: 8px; margin: 10px 0; 
+            max-height: 300px; overflow-y: auto;
+        }
+        .status { 
+            padding: 15px; margin: 10px 0; border-radius: 8px; 
+            border: 2px solid; font-weight: 500;
+        }
+        .success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border-color: #bee5eb; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Text Selection Test for DoubtTree Popup</h1>
+    
+    <div class="status info" id="status">
+        <strong>Status:</strong> Loading test...
+    </div>
+
+    <div class="test-area">
+        <h2>📝 Test Text - Highlight Any of These:</h2>
+        
+        <p>Try selecting: <span class="highlight">machine learning algorithms</span> - This should trigger the DoubtTree popup</p>
+        
+        <p>Also test: <span class="highlight">artificial intelligence systems</span> and <span class="highlight">neural network architectures</span></p>
+        
+        <p>Longer text: <span class="highlight">deep learning models for computer vision</span> should also work</p>
+        
+        <p><strong>Instructions:</strong> Drag your mouse to select any highlighted text above. Watch the debug log below for detailed information.</p>
+    </div>
+
+    <div class="debug" id="debug-log">
+        <div><strong>🐛 Debug Log (Real-time monitoring):</strong></div>
+        <div id="log-content">Waiting for extension and text selection...</div>
+    </div>
+
+    <div class="test-area">
+        <h2>✅ Success Criteria:</h2>
+        <ul>
+            <li><strong>Extension Loaded:</strong> Violet button appears (bottom-right)</li>
+            <li><strong>Text Selection:</strong> Console shows "Selected text: [your text]"</li>
+            <li><strong>Criteria Met:</strong> Text is 5+ chars and multi-word</li>
+            <li><strong>Sidebar Opens:</strong> Extension sidebar appears on right</li>
+            <li><strong>Popup Appears:</strong> DoubtTree popup shows in sidebar</li>
+        </ul>
+    </div>
+
+    <script>
+        let logCount = 0;
+        
+        function log(message, type = 'info') {
+            const logContent = document.getElementById('log-content');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            
+            let color = type === 'error' ? '#ff4444' : 
+                       type === 'success' ? '#44ff44' : 
+                       type === 'warning' ? '#ffaa00' : '#00ff00';
+            
+            entry.style.color = color;
+            entry.innerHTML = `[${time}] ${message}`;
+            logContent.appendChild(entry);
+            
+            logCount++;
+            if (logCount > 50) {
+                logContent.removeChild(logContent.firstElementChild);
+                logCount--;
+            }
+            
+            logContent.scrollTop = logContent.scrollHeight;
+            console.log(`[Text Selection Test] ${message}`);
+        }
+
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.innerHTML = `<strong>Status:</strong> ${message}`;
+            status.className = `status ${type}`;
+        }
+
+        function checkExtension() {
+            const btn = document.getElementById('classroom-helper-capture-btn');
+            const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+            
+            if (btn && iframe) {
+                log('✅ Extension detected - button and iframe found', 'success');
+                updateStatus('Extension loaded correctly - ready to test', 'success');
+                return true;
+            } else {
+                log('❌ Extension NOT detected - missing elements', 'error');
+                updateStatus('Extension not loaded - please reload extension', 'error');
+                return false;
+            }
+        }
+
+        // Monitor text selection
+        document.addEventListener('mouseup', (e) => {
+            // Small delay to ensure selection is finalized
+            setTimeout(() => {
+                const selectedText = window.getSelection().toString().trim();
+                
+                if (selectedText.length === 0) {
+                    log('📝 No text selected (empty selection)');
+                    return;
+                }
+                
+                log(`📝 Text selected: "${selectedText}" (${selectedText.length} chars)`, 'info');
+                
+                // Check criteria
+                if (selectedText.length < 5) {
+                    log('❌ Text too short (< 5 characters) - popup won\'t trigger', 'warning');
+                    updateStatus('Text too short - need 5+ characters', 'error');
+                    return;
+                }
+                
+                const wordCount = selectedText.split(' ').length;
+                log(`📊 Word count: ${wordCount}`);
+                
+                if (wordCount < 2) {
+                    log('❌ Single word selected - use double-click for explanations', 'warning');
+                    updateStatus('Single word - try multi-word selection', 'error');
+                    return;
+                }
+                
+                log('✅ Selection meets all criteria - should trigger DoubtTree popup!', 'success');
+                updateStatus(`Valid selection: "${selectedText}" - popup should appear`, 'success');
+                
+                // Check if extension is loaded
+                const extensionOK = checkExtension();
+                if (!extensionOK) {
+                    log('❌ Cannot trigger popup - extension not loaded properly', 'error');
+                    return;
+                }
+                
+                // Wait and check for sidebar opening
+                setTimeout(() => {
+                    const sidebar = document.getElementById('classroom-helper-sidebar-iframe');
+                    if (sidebar && sidebar.classList.contains('open')) {
+                        log('🎉 SUCCESS: Sidebar opened automatically!', 'success');
+                        log('🔍 Now look for DoubtTree popup inside the sidebar', 'info');
+                    } else {
+                        log('❌ ISSUE: Sidebar did not open - check console for errors', 'error');
+                        log('💡 Try: 1) Reload extension 2) Refresh page 3) Check for JavaScript errors', 'warning');
+                    }
+                }, 1500);
+                
+            }, 150);
+        });
+
+        // Listen for extension messages
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.action) {
+                log(`📨 Extension message received: ${event.data.action}`, 'success');
+                
+                if (event.data.action === 'showDoubtTreePopup') {
+                    log('🌳 DoubtTree popup message detected!', 'success');
+                    updateStatus('DoubtTree popup triggered successfully!', 'success');
+                }
+            }
+        });
+
+        // Initialize
+        log('🚀 Text selection test page loaded');
+        log('📋 Instructions: Highlight any yellow text above');
+        
+        // Check extension status
+        setTimeout(() => {
+            checkExtension();
+        }, 2000);
+        
+        // Periodic check
+        setInterval(() => {
+            if (document.getElementById('classroom-helper-capture-btn')) {
+                updateStatus('Extension loaded - ready for testing', 'success');
+            } else {
+                updateStatus('Extension not detected - check if loaded', 'error');
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

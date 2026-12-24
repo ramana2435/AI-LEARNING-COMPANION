@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Phase 6 Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px 10px 10px 0;
+            transition: all 0.3s;
+        }
+        .test-button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .test-button:active {
+            transform: translateY(0);
+        }
+        .test-button.secondary {
+            background: #48bb78;
+        }
+        .test-button.secondary:hover {
+            background: #38a169;
+        }
+        .test-button.danger {
+            background: #f56565;
+        }
+        .test-button.danger:hover {
+            background: #e53e3e;
+        }
+        .output {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .output.error {
+            background: #fff5f5;
+            border-color: #fc8181;
+            color: #c53030;
+        }
+        .output.success {
+            background: #f0fff4;
+            border-color: #68d391;
+            color: #2f855a;
+        }
+        .log-entry {
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+        }
+        .log-entry.info { border-left: 4px solid #4299e1; }
+        .log-entry.success { border-left: 4px solid #48bb78; }
+        .log-entry.error { border-left: 4px solid #f56565; }
+        .log-entry.warning { border-left: 4px solid #ed8936; }
+        .timestamp {
+            color: #718096;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        .lecture-content {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .code-sample {
+            background: #2d3748;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .instructions {
+            background: #bee3f8;
+            border-left: 4px solid #4299e1;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #2c5282;
+        }
+        .instructions ol {
+            margin-left: 20px;
+        }
+        .instructions li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Phase 6 Quick Test</h1>
+        <p class="subtitle">Test Groq AI Note Generation with One Click</p>
+
+        <div class="instructions">
+            <h3>📋 Quick Instructions:</h3>
+            <ol>
+                <li>Make sure DoubtTree extension is loaded</li>
+                <li>Click "Run Full Test" button below</li>
+                <li>Watch the output for results</li>
+                <li>Check for Telugu content and preserved technical terms</li>
+            </ol>
+        </div>
+
+        <div>
+            <button class="test-button" onclick="runFullTest()">🚀 Run Full Test</button>
+            <button class="test-button secondary" onclick="testExtensionConnection()">🔌 Test Extension Connection</button>
+            <button class="test-button secondary" onclick="checkCurrentState()">📦 Check Current State</button>
+            <button class="test-button danger" onclick="clearOutput()">🗑️ Clear Output</button>
+        </div>
+
+        <div id="output" class="output"></div>
+
+        <div class="lecture-content">
+            <h3>📚 Test Lecture Content (JavaScript Arrays)</h3>
+            <p>
+                Hello students! Today we're learning about JavaScript array methods. 
+                The map method transforms arrays, filter selects elements, and reduce 
+                aggregates values.
+            </p>
+            <div class="code-sample">
+const numbers = [1, 2, 3, 4, 5];
+const doubled = numbers.map(x => x * 2);
+console.log(doubled); // [2, 4, 6, 8, 10]
+            </div>
+            <p>
+                Time complexity: O(n) for iteration. Space complexity: O(n) for new array.
+                Important APIs: Promise.all(), fetch(), Array.prototype.map().
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerHTML = `<span class="timestamp">${timestamp}</span>${message}`;
+            output.appendChild(entry);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            output.innerHTML = '';
+            log('Output cleared', 'info');
+        }
+
+        async function testExtensionConnection() {
+            log('🔍 Testing extension connection...', 'info');
+            
+            try {
+                chrome.runtime.sendMessage({action: 'ping'}, response => {
+                    if (chrome.runtime.lastError) {
+                        log('❌ Extension not found: ' + chrome.runtime.lastError.message, 'error');
+                        log('💡 Make sure DoubtTree extension is installed and enabled', 'warning');
+                    } else if (response) {
+                        log('✅ Extension is connected and responding', 'success');
+                    } else {
+                        log('⚠️ Extension responded but no data returned', 'warning');
+                    }
+                });
+            } catch (error) {
+                log('❌ Error: ' + error.message, 'error');
+            }
+        }
+
+        async function checkCurrentState() {
+            log('📦 Checking current class session state...', 'info');
+            
+            chrome.storage.local.get(['classSessionState'], result => {
+                if (result.classSessionState) {
+                    const state = result.classSessionState;
+                    log(`Status: ${state.status}`, 'info');
+                    log(`Language: ${state.languageName} (${state.selectedLanguage})`, 'info');
+                    log(`Speech entries: ${state.lectureContext?.speechTranscripts?.length || 0}`, 'info');
+                    log(`Visual entries: ${state.lectureContext?.visualCaptures?.length || 0}`, 'info');
+                    
+                    if (state.generatedNotes) {
+                        log('✅ Generated notes found!', 'success');
+                        log(`Title: ${state.generatedNotes.title}`, 'info');
+                        log(`Sections: ${state.generatedNotes.sections?.length || 0}`, 'info');
+                        validateTeluguContent(state.generatedNotes);
+                    } else {
+                        log('⚠️ No generated notes found', 'warning');
+                    }
+                } else {
+                    log('⚠️ No active class session', 'warning');
+                }
+            });
+        }
+
+        function validateTeluguContent(notes) {
+            log('🔍 Validating Telugu content...', 'info');
+            
+            const content = JSON.stringify(notes);
+            const hasTeluguScript = /[\u0C00-\u0C7F]/.test(content);
+            const hasTechnicalTerms = /JavaScript|React|API|const|map|filter/.test(content);
+            const hasCode = /```|`/.test(notes.rawMarkdown || '');
+            const hasFormulas = /O\(/.test(content);
+            
+            if (hasTeluguScript) {
+                log('✅ Telugu script detected in output', 'success');
+            } else {
+                log('❌ No Telugu script found - language generation may have failed', 'error');
+            }
+            
+            if (hasTechnicalTerms) {
+                log('✅ Technical terms preserved', 'success');
+            } else {
+                log('⚠️ Technical terms may be missing', 'warning');
+            }
+            
+            if (hasCode) {
+                log('✅ Code blocks preserved', 'success');
+            }
+            
+            if (hasFormulas) {
+                log('✅ Formulas preserved', 'success');
+            }
+            
+            // Sample Telugu check
+            if (notes.overview && /[\u0C00-\u0C7F]/.test(notes.overview)) {
+                log('✅ Overview contains Telugu content', 'success');
+                log(`Preview: ${notes.overview.substring(0, 100)}...`, 'info');
+            } else {
+                log('❌ Overview is not in Telugu', 'error');
+            }
+        }
+
+        async function runFullTest() {
+            clearOutput();
+            log('🚀 Starting Phase 6 full test...', 'info');
+            log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+            
+            // Step 1: Test connection
+            await new Promise(resolve => {
+                testExtensionConnection();
+                setTimeout(resolve, 1000);
+            });
+            
+            // Step 2: Generate test notes
+            log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+            log('📝 Generating test notes with Groq API...', 'info');
+            
+            const testContext = {
+                speechTranscripts: [
+                    {
+                        timestamp: new Date().toISOString(),
+                        text: 'Hello students! Today we are learning about JavaScript array methods. The map method creates a new array by applying a function to each element.'
+                    },
+                    {
+                        timestamp: new Date(Date.now() + 5000).toISOString(),
+                        text: 'The filter method is used to create a new array with elements that pass a test. It is very useful for data filtering operations.'
+                    },
+                    {
+                        timestamp: new Date(Date.now() + 10000).toISOString(),
+                        text: 'Time complexity of array access is O of 1. Space complexity is O of n where n is the array length.'
+                    }
+                ],
+                visualCaptures: [
+                    {
+                        timestamp: new Date().toISOString(),
+                        type: 'screenshot',
+                        text: 'const numbers = [1, 2, 3, 4, 5];\nconst doubled = numbers.map(num => num * 2);\nconsole.log(doubled);'
+                    },
+                    {
+                        timestamp: new Date(Date.now() + 7000).toISOString(),
+                        type: 'ocr',
+                        text: 'const ages = [12, 18, 25, 30, 16];\nconst adults = ages.filter(age => age >= 18);'
+                    }
+                ]
+            };
+            
+            chrome.runtime.sendMessage({
+                action: 'generateClassNotes',
+                sessionId: 'test-' + Date.now(),
+                outputLanguage: 'te',
+                languageName: 'తెలుగు',
+                lectureContext: testContext
+            }, response => {
+                log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+                
+                if (chrome.runtime.lastError) {
+                    log('❌ API Error: ' + chrome.runtime.lastError.message, 'error');
+                    return;
+                }
+                
+                if (response.success) {
+                    log('✅ Notes generated successfully!', 'success');
+                    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+                    
+                    const notes = response.notes;
+                    log(`📝 Title: ${notes.title}`, 'info');
+                    log(`📊 Sections: ${notes.sections?.length || 0}`, 'info');
+                    log(`🎯 Learning Objectives: ${notes.learningObjectives?.length || 0}`, 'info');
+                    log(`⚡ Important Points: ${notes.importantPoints?.length || 0}`, 'info');
+                    
+                    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+                    validateTeluguContent(notes);
+                    
+                    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+                    log('🎉 Test complete! Check validation results above.', 'success');
+                    
+                } else {
+                    log('❌ Note generation failed', 'error');
+                    log('Error: ' + response.error, 'error');
+                    
+                    if (response.error.includes('API key')) {
+                        log('💡 Make sure Groq API key is configured in extension settings', 'warning');
+                    }
+                }
+            });
+        }
+
+        // Auto-run connection test on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                log('👋 Welcome to Phase 6 Quick Test', 'info');
+                log('Click "Run Full Test" to start testing', 'info');
+            }, 500);
+        });
+    </script>
+</body>
+</html>

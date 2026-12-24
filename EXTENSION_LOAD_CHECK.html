@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extension Load Check</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .check {
+      background: white;
+      padding: 20px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border-left: 4px solid #999;
+    }
+    .check.success {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+    .check.error {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+    button {
+      background: #7c3aed;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+    }
+    button:hover {
+      background: #6d28d9;
+    }
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 15px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 Extension Load Status Check</h1>
+  <p>This page checks if ClassRoom Helper extension is properly loaded.</p>
+
+  <div id="results"></div>
+
+  <button onclick="runCheck()">Run Check</button>
+  <button onclick="testDirectMessage()">Test Direct Message to Background</button>
+  <button onclick="testViaContentScript()">Test Via Content Script</button>
+
+  <h3>Console Output:</h3>
+  <pre id="console-output"></pre>
+
+  <script>
+    const results = document.getElementById('results');
+    const consoleOutput = document.getElementById('console-output');
+
+    function log(message) {
+      console.log(message);
+      consoleOutput.textContent += message + '\n';
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+    function addCheck(title, success, message) {
+      const div = document.createElement('div');
+      div.className = `check ${success ? 'success' : 'error'}`;
+      div.innerHTML = `
+        <strong>${success ? '✅' : '❌'} ${title}</strong><br>
+        <small>${message}</small>
+      `;
+      results.appendChild(div);
+    }
+
+    function runCheck() {
+      results.innerHTML = '';
+      consoleOutput.textContent = '';
+      log('=== CHECKING EXTENSION STATUS ===\n');
+
+      // Check 1: Purple button exists
+      const captureBtn = document.getElementById('classroom-helper-capture-btn');
+      if (captureBtn) {
+        addCheck('Content Script Loaded', true, 'Purple floating button found on page');
+        log('✅ Purple button found: ' + captureBtn.id);
+      } else {
+        addCheck('Content Script Loaded', false, 'Purple button NOT found - Extension may not be loaded or injected');
+        log('❌ Purple button NOT found');
+        log('   → Extension might not be loaded');
+        log('   → Or content script not injected on this page');
+      }
+
+      // Check 2: Sidebar iframe
+      const iframe = document.getElementById('classroom-helper-sidebar-iframe');
+      if (iframe) {
+        addCheck('Sidebar Iframe', true, 'Sidebar iframe exists');
+        log('✅ Sidebar iframe found: ' + iframe.src);
+      } else {
+        addCheck('Sidebar Iframe', false, 'Sidebar not created yet (click purple button first)');
+        log('ℹ️ Sidebar iframe not found (normal if button not clicked yet)');
+      }
+
+      // Check 3: chrome.runtime available
+      if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id) {
+        addCheck('Chrome Runtime', true, 'chrome.runtime available, Extension ID: ' + chrome.runtime.id);
+        log('✅ chrome.runtime available');
+        log('   Extension ID: ' + chrome.runtime.id);
+      } else {
+        addCheck('Chrome Runtime', false, 'chrome.runtime not available');
+        log('❌ chrome.runtime not available');
+      }
+
+      // Check 4: Can send messages
+      if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+        addCheck('Message API', true, 'chrome.runtime.sendMessage is available');
+        log('✅ chrome.runtime.sendMessage available');
+      } else {
+        addCheck('Message API', false, 'Cannot send messages to background');
+        log('❌ chrome.runtime.sendMessage not available');
+      }
+
+      log('\n=== CHECK COMPLETE ===\n');
+    }
+
+    function testDirectMessage() {
+      log('\n=== TESTING DIRECT MESSAGE TO BACKGROUND ===\n');
+      
+      if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.sendMessage) {
+        log('❌ chrome.runtime.sendMessage not available');
+        addCheck('Direct Message Test', false, 'chrome.runtime API not available');
+        return;
+      }
+
+      log('→ Sending message { action: "openOptions" } to background...');
+      
+      chrome.runtime.sendMessage({ action: 'openOptions' }, (response) => {
+        if (chrome.runtime.lastError) {
+          log('❌ Error: ' + chrome.runtime.lastError.message);
+          addCheck('Direct Message Test', false, chrome.runtime.lastError.message);
+        } else {
+          log('✅ Message sent successfully');
+          log('   Response: ' + JSON.stringify(response));
+          addCheck('Direct Message Test', true, 'Message sent, check if options page opened');
+        }
+      });
+
+      setTimeout(() => {
+        log('\nℹ️ If options page opened in new tab, the background script is working!');
+      }, 500);
+    }
+
+    function testViaContentScript() {
+      log('\n=== TESTING VIA CONTENT SCRIPT (postMessage) ===\n');
+      
+      log('→ Sending postMessage to content script...');
+      window.postMessage({ action: 'openOptions' }, '*');
+      log('✅ postMessage sent');
+      
+      setTimeout(() => {
+        log('\nℹ️ Check if options page opened...');
+        log('   If YES: content.js is working ✅');
+        log('   If NO: content.js might not be listening or background script issue ❌');
+      }, 500);
+    }
+
+    // Listen for response messages
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.action) {
+        log('\n📨 Received message: ' + JSON.stringify(event.data));
+      }
+    });
+
+    // Auto-run check on load
+    window.addEventListener('load', () => {
+      setTimeout(runCheck, 500);
+    });
+  </script>
+</body>
+</html>

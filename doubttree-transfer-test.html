@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoubtTree Transfer Test - YouTube Tutorial</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #0f0f23;
+            color: #fff;
+        }
+        
+        .video-container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        .video-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .video-thumbnail {
+            width: 120px;
+            height: 68px;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .video-info h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .video-meta {
+            color: #aaa;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        .content-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 4px solid #7c3aed;
+        }
+        
+        .highlight-text {
+            background: rgba(124, 58, 237, 0.2);
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: text;
+        }
+        
+        .highlight-text:hover {
+            background: rgba(124, 58, 237, 0.3);
+        }
+        
+        .test-instructions {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .test-instructions h3 {
+            margin-top: 0;
+            color: #34d399;
+        }
+        
+        .test-case {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .test-case h4 {
+            margin: 0 0 10px 0;
+            color: #60a5fa;
+        }
+        
+        .timestamp {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .platform-badge {
+            background: #ff0000;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <!-- Simulated YouTube Interface -->
+        <div class="video-header">
+            <div class="video-thumbnail">▶️</div>
+            <div class="video-info">
+                <h1>Advanced Algorithms: Dijkstra's Shortest Path Algorithm</h1>
+                <div class="video-meta">
+                    <span class="platform-badge">YouTube</span>
+                    CS Education Channel • 847K subscribers • 1.2M views • 3 weeks ago
+                </div>
+            </div>
+        </div>
+
+        <div class="test-instructions">
+            <h3>🧪 Module 1B Testing Instructions</h3>
+            <p><strong>Testing Enhanced Data Transfer:</strong></p>
+            <ol>
+                <li>Open ClassRoom Helper extension sidebar</li>
+                <li>Capture content or start a chat conversation</li>
+                <li><strong>Highlight long text</strong> (>50 chars) from the content below</li>
+                <li>In the DoubtTree popup, click <strong>"Open in DoubtTree"</strong></li>
+                <li><strong>Check browser console</strong> for transfer preparation logs</li>
+                <li><strong>Expected behavior:</strong>
+                    <ul>
+                        <li>Button shows "⏳ Preparing..." temporarily</li>
+                        <li>Success notification appears</li>
+                        <li>Deep link opens with platform detection</li>
+                        <li>Transfer data includes video context</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <!-- Test Case 1: Algorithm Explanation -->
+        <div class="content-section">
+            <h2>📚 <span class="timestamp">02:34</span> Algorithm Overview</h2>
+            <p>
+                <span class="highlight-text">Dijkstra's algorithm is a graph search algorithm that finds the shortest path between nodes in a weighted graph with non-negative edge weights</span>. 
+                The algorithm was conceived by computer scientist Edsger Dijkstra in 1956 and published three years later.
+            </p>
+            
+            <div class="test-case">
+                <h4>Test Case 1A: Basic Algorithm Description</h4>
+                <p>Expected Parent Topic: "Algorithms" or "Dijkstra"</p>
+                <p>Expected Platform Detection: YouTube</p>
+                <p>Expected Video Context: title, timestamp, channel info</p>
+            </div>
+        </div>
+
+        <!-- Test Case 2: Implementation Details -->
+        <div class="content-section">
+            <h2>⚙️ <span class="timestamp">05:47</span> Implementation Details</h2>
+            <p>
+                <span class="highlight-text">The algorithm maintains a priority queue of vertices ordered by their current shortest distance from the source vertex. Initially, all vertices except the source have infinite distance, and the source vertex has distance zero</span>.
+            </p>
+            
+            <p>
+                The implementation typically uses a <span class="highlight-text">min-heap data structure to efficiently extract the vertex with minimum distance at each step of the algorithm</span>.
+            </p>
+
+            <div class="test-case">
+                <h4>Test Case 2A: Implementation Priority Queue</h4>
+                <p>Expected Parent Topic: "Dijkstra" or "Implementation"</p>
+                <p>Expected Child Topic Suggestion: "Priority Queue" or "Min Heap"</p>
+            </div>
+
+            <div class="test-case">
+                <h4>Test Case 2B: Min-Heap Data Structure</h4>
+                <p>Expected Parent Topic: "Data Structures" or "Priority Queue"</p>
+                <p>Expected Child Topic Suggestion: "Min Heap"</p>
+            </div>
+        </div>
+
+        <!-- Test Case 3: Complexity Analysis -->
+        <div class="content-section">
+            <h2>📊 <span class="timestamp">08:15</span> Time Complexity Analysis</h2>
+            <p>
+                <span class="highlight-text">The time complexity of Dijkstra's algorithm depends on the implementation of the priority queue. Using a binary heap, the time complexity is O((V + E) log V), where V is the number of vertices and E is the number of edges</span>.
+            </p>
+            
+            <p>
+                With a Fibonacci heap, <span class="highlight-text">the time complexity can be improved to O(E + V log V), which is asymptotically optimal for dense graphs</span>.
+            </p>
+
+            <div class="test-case">
+                <h4>Test Case 3A: Binary Heap Complexity</h4>
+                <p>Expected Platform Detection: YouTube with video timestamp</p>
+                <p>Expected Video Context: Current time ~8:15, total duration</p>
+            </div>
+
+            <div class="test-case">
+                <h4>Test Case 3B: Fibonacci Heap Optimization</h4>
+                <p>Expected Transfer Data: Rich context with chat history</p>
+                <p>Expected Validation: All required fields present</p>
+            </div>
+        </div>
+
+        <!-- Test Case 4: Real-World Applications -->
+        <div class="content-section">
+            <h2>🌐 <span class="timestamp">12:03</span> Real-World Applications</h2>
+            <p>
+                <span class="highlight-text">Dijkstra's algorithm is widely used in network routing protocols, GPS navigation systems, social networking analysis, and flight reservation systems to find the shortest or least-cost paths</span>.
+            </p>
+
+            <div class="test-case">
+                <h4>Test Case 4A: GPS Navigation Application</h4>
+                <p>Expected Deep Link: Includes source=extension parameter</p>
+                <p>Expected Transfer ID: Format dt_{timestamp}_{random}</p>
+                <p>Expected Storage: 24-hour expiration set</p>
+            </div>
+        </div>
+
+        <!-- Debug Information Section -->
+        <div class="content-section" style="border-left-color: #f59e0b;">
+            <h2>🔍 Debug Information</h2>
+            <p><strong>Current URL:</strong> <code id="current-url"></code></p>
+            <p><strong>Platform Detection:</strong> <code id="platform-detected">YouTube</code></p>
+            <p><strong>Video Context Available:</strong> <code id="video-context">Yes (simulated)</code></p>
+            <p><strong>Timestamp:</strong> <code id="timestamp"></code></p>
+            
+            <h3>Expected Transfer Package Structure:</h3>
+            <pre style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 6px; font-size: 12px; overflow-x: auto;"><code>{
+  "transferId": "dt_1703123456789_abc123",
+  "parentTopic": "Algorithms",
+  "childTopic": "Priority Queue Implementation", 
+  "selectedText": "The algorithm maintains a priority queue...",
+  "timestamp": 1703123456789,
+  "source": {
+    "url": "https://youtube.com/watch?v=example",
+    "title": "Advanced Algorithms: Dijkstra's...",
+    "platform": "YouTube",
+    "videoContext": {
+      "hasVideo": true,
+      "currentTime": 347,
+      "videoId": "example",
+      "channelName": "CS Education Channel"
+    }
+  },
+  "validation": {
+    "isValid": true,
+    "errors": [],
+    "warnings": ["No board content available"]
+  }
+}</code></pre>
+        </div>
+    </div>
+
+    <script>
+        // Update debug info
+        document.getElementById('current-url').textContent = window.location.href;
+        document.getElementById('timestamp').textContent = new Date().toISOString();
+        
+        // Simulate video element for testing
+        const video = document.createElement('video');
+        video.currentTime = 495; // 8:15
+        video.duration = 1800; // 30 minutes
+        video.style.display = 'none';
+        document.body.appendChild(video);
+        
+        console.log('DoubtTree Transfer Test Page Loaded');
+        console.log('Simulated Video Context:', {
+            hasVideo: true,
+            currentTime: video.currentTime,
+            duration: video.duration,
+            platform: 'YouTube'
+        });
+    </script>
+</body>
+</html>

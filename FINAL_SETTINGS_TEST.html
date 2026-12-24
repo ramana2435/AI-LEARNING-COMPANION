@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🔧 Final Settings Button Test</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .panel {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 600px;
+      width: 100%;
+    }
+    h1 {
+      color: #667eea;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    .big-button {
+      width: 100%;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 10px 0;
+      transition: all 0.2s;
+      color: white;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.5);
+    }
+    .btn-secondary {
+      background: #6c757d;
+    }
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+    .log {
+      background: #1e1e1e;
+      color: #0f0;
+      padding: 20px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 20px;
+      white-space: pre-wrap;
+    }
+    .result {
+      margin: 15px 0;
+      padding: 15px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    .info { background: #d1ecf1; color: #0c5460; }
+    .test-steps {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .test-steps ol {
+      margin-left: 20px;
+    }
+    .test-steps li {
+      margin: 8px 0;
+      line-height: 1.6;
+    }
+    code {
+      background: #e9ecef;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>🔧 Settings Button Diagnostic</h1>
+    <p class="subtitle">Click each test in order to diagnose the issue</p>
+
+    <button class="big-button btn-primary" onclick="runCompleteTest()">
+      🚀 Run Complete Diagnostic
+    </button>
+
+    <button class="big-button btn-secondary" onclick="clearResults()">
+      🗑️ Clear Results
+    </button>
+
+    <div id="results"></div>
+
+    <div class="test-steps">
+      <strong>📋 Manual Check Required:</strong>
+      <ol>
+        <li>After clicking test button, press <code>F12</code> to open DevTools</li>
+        <li>Go to <code>chrome://extensions/</code> in a new tab</li>
+        <li>Find "ClassRoom Helper" and click <strong>"service worker"</strong> link</li>
+        <li>Look for background script errors in that console</li>
+        <li>Return here and check the log below</li>
+      </ol>
+    </div>
+
+    <div id="log" class="log">Waiting for test...\n</div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const resultsEl = document.getElementById('results');
+
+    function log(msg) {
+      const time = new Date().toLocaleTimeString();
+      logEl.textContent += `[${time}] ${msg}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+      console.log(msg);
+    }
+
+    function showResult(message, type) {
+      const div = document.createElement('div');
+      div.className = `result ${type}`;
+      div.textContent = message;
+      resultsEl.appendChild(div);
+    }
+
+    function clearResults() {
+      resultsEl.innerHTML = '';
+      logEl.textContent = 'Log cleared...\n';
+    }
+
+    async function runCompleteTest() {
+      clearResults();
+      log('═══════════════════════════════════════');
+      log('🔬 STARTING COMPLETE DIAGNOSTIC TEST');
+      log('═══════════════════════════════════════\n');
+
+      // Test 1: Check Extension API
+      log('TEST 1: Checking Chrome Extension API...');
+      if (typeof chrome === 'undefined') {
+        log('❌ ERROR: chrome object not available!');
+        showResult('❌ Test 1 Failed: Chrome Extension API not available', 'error');
+        return;
+      }
+      log('✅ chrome object exists');
+      
+      if (!chrome.runtime) {
+        log('❌ ERROR: chrome.runtime not available!');
+        showResult('❌ Test 1 Failed: chrome.runtime not available', 'error');
+        return;
+      }
+      log('✅ chrome.runtime exists');
+      log('✅ Extension ID: ' + chrome.runtime.id);
+      showResult('✅ Test 1 Passed: Chrome Extension API available', 'success');
+
+      // Test 2: Check Manifest
+      log('\nTEST 2: Checking manifest configuration...');
+      const manifest = chrome.runtime.getManifest();
+      log('Extension: ' + manifest.name + ' v' + manifest.version);
+      log('Manifest version: ' + manifest.manifest_version);
+      
+      const optionsPage = manifest.options_page;
+      if (!optionsPage) {
+        log('❌ ERROR: No options_page in manifest!');
+        showResult('❌ Test 2 Failed: options_page not defined in manifest.json', 'error');
+        return;
+      }
+      log('✅ options_page: ' + optionsPage);
+      
+      const optionsURL = chrome.runtime.getURL(optionsPage);
+      log('✅ Full options URL: ' + optionsURL);
+      showResult('✅ Test 2 Passed: Options page configured correctly', 'success');
+
+      // Test 3: Test Background Communication
+      log('\nTEST 3: Testing background script communication...');
+      
+      await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ action: 'ping', test: 'diagnostic' }, (response) => {
+          if (chrome.runtime.lastError) {
+            log('❌ Background communication FAILED!');
+            log('Error: ' + chrome.runtime.lastError.message);
+            showResult('❌ Test 3 Failed: Background script not responding - ' + chrome.runtime.lastError.message, 'error');
+          } else {
+            log('✅ Background script responded: ' + JSON.stringify(response));
+            showResult('✅ Test 3 Passed: Background script is active', 'success');
+          }
+          resolve();
+        });
+      });
+
+      // Test 4: Direct openOptionsPage Call
+      log('\nTEST 4: Testing direct chrome.runtime.openOptionsPage()...');
+      
+      await new Promise((resolve) => {
+        chrome.runtime.openOptionsPage(() => {
+          if (chrome.runtime.lastError) {
+            log('❌ openOptionsPage() FAILED!');
+            log('Error: ' + chrome.runtime.lastError.message);
+            showResult('❌ Test 4 Failed: ' + chrome.runtime.lastError.message, 'error');
+          } else {
+            log('✅ openOptionsPage() succeeded!');
+            showResult('✅ Test 4 Passed: Options page should have opened!', 'success');
+          }
+          resolve();
+        });
+      });
+
+      // Test 5: Send openOptions message to background
+      log('\nTEST 5: Testing openOptions message to background script...');
+      
+      await new Promise((resolve) => {
+        log('Sending { action: "openOptions" } to background...');
+        chrome.runtime.sendMessage({ action: 'openOptions' }, (response) => {
+          if (chrome.runtime.lastError) {
+            log('❌ openOptions message FAILED!');
+            log('Error: ' + chrome.runtime.lastError.message);
+            showResult('❌ Test 5 Failed: Message to background failed - ' + chrome.runtime.lastError.message, 'error');
+          } else if (response && response.success) {
+            log('✅ Background responded with success!');
+            log('Response: ' + JSON.stringify(response));
+            showResult('✅ Test 5 Passed: Background processed openOptions successfully!', 'success');
+          } else {
+            log('⚠️ Background responded but with error');
+            log('Response: ' + JSON.stringify(response));
+            showResult('⚠️ Test 5 Partial: Background responded but returned error - ' + (response?.error || 'unknown'), 'info');
+          }
+          resolve();
+        });
+      });
+
+      // Test 6: Alternative method (chrome.tabs.create)
+      log('\nTEST 6: Testing alternative method (chrome.tabs.create)...');
+      
+      await new Promise((resolve) => {
+        chrome.tabs.create({ url: optionsURL }, (tab) => {
+          if (chrome.runtime.lastError) {
+            log('❌ chrome.tabs.create FAILED!');
+            log('Error: ' + chrome.runtime.lastError.message);
+            showResult('❌ Test 6 Failed: ' + chrome.runtime.lastError.message, 'error');
+          } else {
+            log('✅ chrome.tabs.create succeeded!');
+            log('Opened in tab ID: ' + tab.id);
+            showResult('✅ Test 6 Passed: Options opened via chrome.tabs.create', 'success');
+          }
+          resolve();
+        });
+      });
+
+      log('\n═══════════════════════════════════════');
+      log('🏁 DIAGNOSTIC TEST COMPLETE');
+      log('═══════════════════════════════════════');
+      log('\n📊 Check the results above');
+      log('📋 Also check the service worker console at chrome://extensions/');
+    }
+  </script>
+</body>
+</html>
