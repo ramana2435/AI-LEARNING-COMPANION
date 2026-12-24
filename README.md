@@ -1,6 +1,6 @@
 # AI-LEARNING-COMPANION
  An AI-powered Learning Companion that helps students understand complex concepts through intelligent doubt-solving, personalized explanations, and an interactive learning experience.
-# 🌳 DOUBTTREE AI – AI-Powered Learning Companion
+# DOUBTTREE AI – AI-Powered Learning Companion
 
 ### Learn Better. Understand Faster. Never Stop Exploring.
 
